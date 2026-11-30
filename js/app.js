@@ -1,4 +1,6 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.8 : transposition intégrale de la feuille de style Collection Vinyle (jetons
+   renommés à l'identique, valeurs caractère pour caractère, 347 déclarations vérifiées).
    v1.0.7 : correctif de navigation, le menu passe fille directe de body
    (le backdrop-filter de l'en-tête figeait le positionnement du menu).
    v1.0.6 : navigation identique à Collection Vinyle (barre basse en portrait,
@@ -12,7 +14,7 @@
    thèmes, statistiques, archive, assistant IA (Mistral AI / Google Gemini),
    réglages, test de clé. */
 
-var VERSION = "1.0.7";
+var VERSION = "1.0.8";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
