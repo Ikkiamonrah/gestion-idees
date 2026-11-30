@@ -1,8 +1,8 @@
 /* Gestion des idées — application autonome (localStorage)
-   v1.0.1 : éditeur complet, priorités, tri/filtres, thèmes, statistiques,
-   archive, assistant IA (Mistral AI / Google Gemini), réglages. */
+   v1.0.2 : éditeur complet, priorités, tri/filtres, thèmes, statistiques,
+   archive, assistant IA (Mistral AI / Google Gemini), réglages, test de clé. */
 
-var VERSION = "1.0.1";
+var VERSION = "1.0.2";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -557,6 +557,27 @@ function enregistrerReglagesIA() {
   $("ia-statut").classList.remove("cachee");
 }
 
+function testerCleIA() {
+  var provider = $("ia-provider").value;
+  var cle = $("ia-cle").value.trim();
+  var statut = $("test-ia-statut");
+  statut.classList.remove("cachee");
+  if (!cle) {
+    statut.textContent = "Renseignez d'abord une clé API.";
+    return;
+  }
+  $("btn-test-ia").disabled = true;
+  statut.textContent = "Test en cours…";
+  var appel = provider === "gemini" ? appelerGemini : appelerMistral;
+  appel("Réponds uniquement par le mot OK.", cle).then(function (reponse) {
+    $("btn-test-ia").disabled = false;
+    statut.textContent = "Clé validée : " + (provider === "gemini" ? "Google Gemini" : "Mistral AI") + " a répondu (" + reponse.trim().slice(0, 40) + ").";
+  }).catch(function (e) {
+    $("btn-test-ia").disabled = false;
+    statut.textContent = "Échec du test : " + e.message + ". Vérifiez la clé, le fournisseur sélectionné et la connexion réseau.";
+  });
+}
+
 function exporterDonnees() {
   var charge = new Blob([JSON.stringify({ version: VERSION, idees: idees }, null, 2)], { type: "application/json" });
   var lien = document.createElement("a");
@@ -655,6 +676,7 @@ function brancherEvenements() {
   $("ia-lancer").addEventListener("click", lancerIA);
   $("ia-appliquer").addEventListener("click", appliquerIA);
   $("btn-reglages-ia").addEventListener("click", enregistrerReglagesIA);
+  $("btn-test-ia").addEventListener("click", testerCleIA);
   $("btn-export").addEventListener("click", exporterDonnees);
   $("btn-import").addEventListener("change", function () {
     if (this.files && this.files[0]) importerDonnees(this.files[0]);
