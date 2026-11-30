@@ -1,4 +1,6 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.9 : correctif des barres de statistiques (piste et remplissage en div,
+   les span ignoraient largeur et hauteur), suivi des actions en cours vs archivées.
    v1.0.8 : transposition intégrale de la feuille de style Collection Vinyle (jetons
    renommés à l'identique, valeurs caractère pour caractère, 347 déclarations vérifiées).
    v1.0.7 : correctif de navigation, le menu passe fille directe de body
@@ -14,7 +16,7 @@
    thèmes, statistiques, archive, assistant IA (Mistral AI / Google Gemini),
    réglages, test de clé. */
 
-var VERSION = "1.0.8";
+var VERSION = "1.0.9";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -409,9 +411,11 @@ function degradeTeinte(h) {
 
 function ligneGraph(etiquette, valeur, max, couleur) {
   var pct = max > 0 ? Math.round(valeur / max * 100) : 0;
+  /* Piste et remplissage en div (comme Collection Vinyle) : en span, les
+     propriétés largeur et hauteur sont ignorées et les barres restent vides. */
   return '<div class="ligne-graph">' +
     '<span class="etiquette">' + echapper(etiquette) + '</span>' +
-    '<span class="barre-piste"><span class="barre-valeur" style="width:' + pct + '%;' + (couleur ? 'background:' + couleur + ';' : '') + '"></span></span>' +
+    '<div class="barre-piste"><div class="barre-valeur" style="width:' + pct + '%;' + (couleur ? 'background:' + couleur + ';' : '') + '"></div></div>' +
     '<span class="valeur">' + valeur + '</span>' +
     '</div>';
 }
@@ -425,6 +429,14 @@ function rendreStatistiques() {
     carte(total, "Total") +
     carte(actives.length, "Actives") +
     carte(archivees, "Archivées");
+
+  /* Suivi des actions : en cours vs archivées, avec parts en pourcentage. */
+  var pctEnCours = total > 0 ? Math.round(actives.length / total * 100) : 0;
+  var pctArchivees = total > 0 ? Math.round(archivees / total * 100) : 0;
+  var maxSuivi = Math.max(actives.length, archivees);
+  $("graph-suivi").innerHTML =
+    ligneGraph("En cours (" + pctEnCours + " %)", actives.length, maxSuivi, degradeTeinte(262)) +
+    ligneGraph("Archivées (" + pctArchivees + " %)", archivees, maxSuivi, "#94a3b8");
 
   var teintesStatut = { nouvelle: degradeTeinte(262), etude: degradeTeinte(25), acceptee: degradeTeinte(152), refusee: degradeTeinte(0) };
   var parStatut = STATUTS.filter(function (s) { return s.id !== "soldee"; }).map(function (s) {
