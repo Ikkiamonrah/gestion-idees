@@ -1,7 +1,7 @@
 /* Service worker de l'application « Gestion des idées ».
    Stratégie : cache d'abord pour les ressources locales, mise à jour en arrière-plan. */
 
-const CACHE = "gestion-idees-v25";
+const CACHE = "gestion-idees-v26";
 
 const RESSOURCES = [
   "./",
