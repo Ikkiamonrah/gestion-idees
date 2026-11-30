@@ -1,4 +1,8 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.11 : éditeur de texte enrichi pour les descriptions (gras, italique,
+   souligné, listes à puces et numérotées, HTML assaini à l'affichage comme à
+   l'enregistrement) et modification des idées archivées (bouton Modifier dans
+   l'archive, statut Soldée éditable, changement de statut = désarchivage).
    v1.0.10 : uniformisation typographique, les contrôles de formulaire (boutons,
    champs, listes déroulantes) héritent de la police de l'application au lieu de
    la police native du navigateur ; le champ de recherche s'aligne sur le
@@ -20,7 +24,7 @@
    thèmes, statistiques, archive, assistant IA (Mistral AI / Google Gemini),
    réglages, test de clé. */
 
-var VERSION = "1.0.10";
+var VERSION = "1.0.11";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -124,6 +128,80 @@ function echapper(t) {
   var d = document.createElement("div");
   d.textContent = t == null ? "" : t;
   return d.innerHTML;
+}
+
+/* ---------- Éditeur de texte enrichi (descriptions) ----------
+   Les descriptions peuvent être mises en forme (gras, italique, souligné,
+   listes). Le HTML est assaini à l'enregistrement comme à l'affichage :
+   seules les balises de mise en forme sont conservées, tout le reste est
+   ignoré ou réduit à son texte, et le texte est systématiquement échappé. */
+
+function assainirNoeud(noeud, dansListe) {
+  var sortie = "";
+  for (var n = noeud.firstChild; n; n = n.nextSibling) sortie += assainirFragment(n, dansListe);
+  return sortie;
+}
+
+function assainirFragment(n, dansListe) {
+  if (n.nodeType === 3) return echapper(n.nodeValue);
+  if (n.nodeType !== 1) return "";
+  var tag = n.tagName;
+  var contenu = function () { return assainirNoeud(n, false); };
+  if (tag === "BR") return "<br>";
+  if (tag === "UL" || tag === "OL") return "<" + tag.toLowerCase() + ">" + assainirNoeud(n, true) + "</" + tag.toLowerCase() + ">";
+  if (tag === "LI" && dansListe) return "<li>" + assainirNoeud(n, false) + "</li>";
+  if (tag === "B" || tag === "STRONG") return "<b>" + contenu() + "</b>";
+  if (tag === "I" || tag === "EM") return "<i>" + contenu() + "</i>";
+  if (tag === "U") return "<u>" + contenu() + "</u>";
+  if (tag === "SCRIPT" || tag === "STYLE" || tag === "TEMPLATE" || tag === "IFRAME" ||
+      tag === "OBJECT" || tag === "EMBED" || tag === "SVG" || tag === "IMG" || tag === "A") return "";
+  /* Div et autres conteneurs de bloc : déballés, un saut de ligne marque la séparation */
+  return contenu() + "<br>";
+}
+
+function assainirHTML(html) {
+  var zone = document.createElement("div");
+  zone.innerHTML = html;
+  return assainirNoeud(zone, false).replace(/(?:<br>)+$/i, "").replace(/^(?:<br>)+/i, "");
+}
+
+function contientBaliseMiseEnForme(t) {
+  return /<(b|strong|i|em|u|ul|ol|li|br|p)[\s/>]/i.test(t);
+}
+
+/* Affichage et édition : HTML assaini si mise en forme, texte échappé sinon. */
+function descriptionHTML(t) {
+  if (!t) return "";
+  if (contientBaliseMiseEnForme(t)) return assainirHTML(t);
+  return echapper(t).replace(/\n/g, "<br>");
+}
+
+/* Texte brut (recherche, assistant IA) : balises retirées. */
+function texteBrut(t) {
+  if (!t) return "";
+  if (!contientBaliseMiseEnForme(t)) return t;
+  return t.replace(/<[^>]*>/g, " ").replace(/&nbsp;/gi, " ").replace(/\s+/g, " ").trim();
+}
+
+/* Lecture d'une zone d'édition : HTML assaini, vide si aucune saisie. */
+function lireEditeur(zone) {
+  if (!zone.textContent.trim() && !zone.innerHTML.replace(/<br\s*\/?>/gi, "").trim()) return "";
+  return assainirHTML(zone.innerHTML);
+}
+
+function brancherEditeur(zoneId, barreId) {
+  var zone = $(zoneId);
+  $(barreId).addEventListener("mousedown", function (e) {
+    var b = e.target.closest("button[data-format]");
+    if (!b) return;
+    e.preventDefault();
+    zone.focus();
+    document.execCommand(b.getAttribute("data-format"), false, null);
+  });
+  zone.addEventListener("input", function () {
+    /* Zone vidée : retirer le <br> résiduel pour restaurer le texte indicatif */
+    if (!zone.textContent.trim() && zone.innerHTML.replace(/<br\s*\/?>/gi, "").trim() === "") zone.innerHTML = "";
+  });
 }
 
 function statutInfo(id) {
@@ -252,7 +330,7 @@ function rendreListe() {
       (filtreStatut === "tous" || i.statut === filtreStatut) &&
       (cat === "toutes" || i.categorie === cat) &&
       (prio === "toutes" || i.priorite === prio) &&
-      (!q || (i.titre + " " + i.description + " " + i.auteur).toLowerCase().indexOf(q) >= 0);
+      (!q || (i.titre + " " + texteBrut(i.description) + " " + i.auteur).toLowerCase().indexOf(q) >= 0);
   });
   visibles = trierIdees(visibles);
 
@@ -270,6 +348,7 @@ function carteIdee(i, archive) {
       '<button class="btn-discret" data-action="editer">Modifier</button>';
   } else {
     boutons =
+      '<button class="btn-discret" data-action="editer">Modifier</button>' +
       '<button class="btn-discret" data-action="restaurer">Restaurer</button>' +
       '<button class="btn-discret" data-action="purger">Supprimer définitivement</button>';
   }
@@ -282,7 +361,7 @@ function carteIdee(i, archive) {
           (i.categorie ? '<span class="badge">' + echapper(i.categorie) + '</span>' : '') +
           '<span class="badge statut ' + st.classe + '">' + st.label + '</span>' +
         '</div>' +
-        (i.description ? '<p class="description">' + echapper(i.description) + '</p>' : '') +
+        (i.description ? '<div class="description">' + descriptionHTML(i.description) + '</div>' : '') +
         '<div class="meta">' +
           '<span>' + echapper(i.auteur) + ' · ' + i.date + (i.dateMaj ? ' · modifiée le ' + i.dateMaj : '') + (archive && i.dateArchive ? ' · archivée le ' + i.dateArchive : '') + '</span>' +
           (archive ? "" :
@@ -324,7 +403,7 @@ function ajouterIdee() {
   idees.unshift(completer({
     id: nouvelId(),
     titre: titre,
-    description: $("description").value.trim(),
+    description: lireEditeur($("description")),
     categorie: $("categorie").value.trim(),
     auteur: $("auteur").value.trim() || "Anonyme",
     statut: "nouvelle",
@@ -334,7 +413,7 @@ function ajouterIdee() {
   sauvegarder();
   $("titre").value = "";
   $("auteur").value = "";
-  $("description").value = "";
+  $("description").innerHTML = "";
   $("priorite").value = "normale";
   rendre();
 }
@@ -369,6 +448,15 @@ function purger(id) {
   rendreArchive();
 }
 
+function remplirStatutsEdition(i) {
+  /* Idée archivée : le statut « Soldée » reste sélectionnable ; la modifier
+     en choisissant un autre statut la désarchive. */
+  var liste = STATUTS.filter(function (s) { return i.archivee || s.id !== "soldee"; });
+  $("edit-statut").innerHTML = liste.map(function (s) {
+    return '<option value="' + s.id + '"' + (s.id === i.statut ? ' selected' : '') + '>' + s.label + '</option>';
+  }).join("");
+}
+
 function ouvrirEdition(id) {
   var i = trouver(id);
   if (!i) return;
@@ -377,8 +465,8 @@ function ouvrirEdition(id) {
   $("edit-auteur").value = i.auteur;
   $("edit-categorie").value = i.categorie;
   $("edit-priorite").value = i.priorite;
-  $("edit-statut").value = i.statut;
-  $("edit-description").value = i.description;
+  remplirStatutsEdition(i);
+  $("edit-description").innerHTML = descriptionHTML(i.description);
   $("modale-edit").classList.remove("cachee");
   $("edit-titre").focus();
 }
@@ -398,7 +486,12 @@ function enregistrerEdition() {
   i.categorie = $("edit-categorie").value.trim();
   i.priorite = $("edit-priorite").value;
   i.statut = $("edit-statut").value;
-  i.description = $("edit-description").value.trim();
+  i.description = lireEditeur($("edit-description"));
+  if (i.archivee && i.statut !== "soldee") {
+    /* Statut modifié depuis l'archive : l'idée redevient active. */
+    i.archivee = false;
+    i.dateArchive = "";
+  }
   i.dateMaj = aujourdhui();
   sauvegarder();
   fermerEdition();
@@ -495,12 +588,12 @@ function promptIA(idee, action) {
   if (action === "reformuler") {
     return "Tu es assistant qualité dans une usine. Réécris clairement et professionnellement l'idée suivante. " +
       "Réponds STRICTEMENT au format :\nTITRE: <titre reformulé court>\nDESCRIPTION: <2 à 3 phrases>\n" +
-      "Idée : " + idee.titre + "\nDescription : " + (idee.description || "(vide)");
+      "Idée : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
   }
   if (action === "plan") {
     return "Propose un plan d'action en 4 à 6 étapes numérotées, concises, pour mettre en oeuvre l'idée suivante " +
       "(contexte industriel : production, qualité, sécurité). Réponds uniquement les étapes.\n" +
-      "Idée : " + idee.titre + "\nDescription : " + (idee.description || "(vide)");
+      "Idée : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
   }
   if (action === "categoriser") {
     var cats = categoriesUtilisees();
@@ -508,10 +601,10 @@ function promptIA(idee, action) {
       ? "Parmi les catégories déjà utilisées : " + cats.join(", ") + ", réponds uniquement la catégorie la plus adaptée à cette idée, sans autre texte."
       : "Propose une catégorie pertinente pour cette idée, en un ou deux mots maximum, sans autre texte.";
     return consigne + "\n" +
-      "Idée : " + idee.titre + "\nDescription : " + (idee.description || "(vide)");
+      "Idée : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
   }
   return "Analyse cette idée d'amélioration continue en trois listes courtes : Bénéfices, Risques, Complexité (estimation faible/moyenne/élevée). Réponds de façon concise.\n" +
-    "Idée : " + idee.titre + "\nDescription : " + (idee.description || "(vide)");
+    "Idée : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
 }
 
 function appelerMistral(prompt, cle) {
@@ -729,9 +822,13 @@ function brancherEvenements() {
     var carte = e.target.closest(".idee");
     if (!carte) return;
     var id = carte.getAttribute("data-id");
-    if (e.target.closest('[data-action="restaurer"]')) restaurer(id);
+    if (e.target.closest('[data-action="editer"]')) ouvrirEdition(id);
+    else if (e.target.closest('[data-action="restaurer"]')) restaurer(id);
     else if (e.target.closest('[data-action="purger"]')) purger(id);
   });
+
+  brancherEditeur("description", "barre-format");
+  brancherEditeur("edit-description", "barre-format-edit");
 
   $("edit-annuler").addEventListener("click", fermerEdition);
   $("edit-enregistrer").addEventListener("click", enregistrerEdition);

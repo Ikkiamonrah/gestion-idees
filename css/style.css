@@ -187,12 +187,30 @@ button:disabled { opacity: .5; }
 /* Grilles de saisie : mise en page propre à l'application, champs au standard
    (les marges du standard sont portées par l'espacement de la grille) */
 .grille-formulaire { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 10px; align-items: start; }
-.grille-formulaire textarea { grid-column: 1 / -1; }
+.grille-formulaire .editeur { grid-column: 1 / -1; }
 .grille-formulaire > * { margin-bottom: 0; }
 .grille-ia { display: grid; grid-template-columns: 2fr 2fr auto; gap: 10px; align-items: start; }
 .grille-ia > * { margin-bottom: 0; }
 .grille-reglages { display: grid; grid-template-columns: 110px 1fr; gap: 10px; align-items: center; }
 .grille-reglages > * { margin-bottom: 0; }
+
+/* Éditeur de texte enrichi (descriptions) : barre de mise en forme et zone
+   d'édition composées à partir des primitives Collection Vinyle (champ 15 px,
+   boutons secondaires discrets de la barre de filtres) */
+.barre-format { grid-column: 1 / -1; display: flex; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
+.barre-format button { flex: 0 0 auto; background: var(--input); color: var(--muted); border: 1px solid var(--line);
+  border-radius: 8px; padding: 5px 10px; font-size: 12.5px; cursor: pointer; }
+.barre-format button:active { color: var(--accenttx); border-color: rgba(139, 92, 246, 0.5); }
+.editeur { width: 100%; min-height: 92px; background: var(--input); border: 1px solid var(--line);
+  color: var(--fg); border-radius: 11px; padding: 11px 12px; font-size: 15px; margin-bottom: 10px;
+  outline: none; overflow-y: auto; word-wrap: break-word; }
+.editeur:focus { border-color: var(--accent); }
+.editeur:empty::before { content: attr(data-placeholder); color: var(--muted2); pointer-events: none; }
+.editeur b, .editeur strong { font-weight: 700; }
+.editeur ul, .editeur ol { margin: 6px 0; padding-left: 22px; }
+.editeur li { margin: 2px 0; }
+.description ul, .description ol { margin: 4px 0; padding-left: 20px; }
+.description li { margin: 2px 0; }
 
 /* Sélecteur de statut au fil des cartes : = Collection Vinyle .fbar select = */
 select.mini { font-size: 12.5px; padding: 8px 22px 8px 9px; margin: 0; width: auto; min-width: 0;
@@ -268,7 +286,7 @@ select.mini { font-size: 12.5px; padding: 8px 22px 8px 9px; margin: 0; width: au
 /* Smartphone : grilles de saisie propres à l'application */
 @media (max-width: 767px) {
   .grille-formulaire { grid-template-columns: 1fr 1fr; }
-  .grille-formulaire textarea { grid-column: 1 / -1; }
+  .grille-formulaire .editeur { grid-column: 1 / -1; }
   #btn-ajouter { grid-column: 1 / -1; }
   .grille-ia { grid-template-columns: 1fr; }
   .barre-outils select { flex: 1 1 45%; }

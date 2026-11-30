@@ -66,7 +66,16 @@
             <option value="urgente">Priorité urgente</option>
           </select>
           <button id="btn-ajouter" class="btn-succes">Ajouter l'idée</button>
-          <textarea id="description" rows="4" placeholder="Description (contexte, bénéfice attendu)" spellcheck="true" lang="fr"></textarea>
+          <div class="barre-format" id="barre-format" role="toolbar" aria-label="Mise en forme de la description">
+            <button type="button" data-format="bold" title="Gras" aria-label="Gras"><b>G</b></button>
+            <button type="button" data-format="italic" title="Italique" aria-label="Italique"><i>I</i></button>
+            <button type="button" data-format="underline" title="Souligné" aria-label="Souligné"><u>U</u></button>
+            <button type="button" data-format="insertUnorderedList" title="Liste à puces" aria-label="Liste à puces">• Puces</button>
+            <button type="button" data-format="insertOrderedList" title="Liste numérotée" aria-label="Liste numérotée">1. Numéros</button>
+          </div>
+          <div id="description" class="editeur" contenteditable="true" role="textbox" aria-multiline="true"
+               aria-label="Description" spellcheck="true" lang="fr"
+               data-placeholder="Description (contexte, bénéfice attendu)"></div>
         </div>
         <datalist id="liste-categories"></datalist>
       </section>
@@ -203,7 +212,16 @@
           <option value="acceptee">Acceptée</option>
           <option value="refusee">Refusée</option>
         </select>
-        <textarea id="edit-description" rows="5" placeholder="Description" spellcheck="true" lang="fr"></textarea>
+        <div class="barre-format" id="barre-format-edit" role="toolbar" aria-label="Mise en forme de la description">
+          <button type="button" data-format="bold" title="Gras" aria-label="Gras"><b>G</b></button>
+          <button type="button" data-format="italic" title="Italique" aria-label="Italique"><i>I</i></button>
+          <button type="button" data-format="underline" title="Souligné" aria-label="Souligné"><u>U</u></button>
+          <button type="button" data-format="insertUnorderedList" title="Liste à puces" aria-label="Liste à puces">• Puces</button>
+          <button type="button" data-format="insertOrderedList" title="Liste numérotée" aria-label="Liste numérotée">1. Numéros</button>
+        </div>
+        <div id="edit-description" class="editeur" contenteditable="true" role="textbox" aria-multiline="true"
+             aria-label="Description" spellcheck="true" lang="fr"
+             data-placeholder="Description"></div>
       </div>
       <div class="ligne-boutons">
         <button id="edit-annuler">Annuler</button>
