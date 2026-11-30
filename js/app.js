@@ -1,4 +1,7 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.18 : fichiers de sauvegarde Drive renommés « sav_gestion_idees_AAAA-MM-JJ.json »
+   (un fichier par journée, mis à jour en cas de nouvel envoi le même jour au lieu
+   de créer un doublon).
    v1.0.17 : envoi et chargement de la sauvegarde JSON depuis Google Drive
    (autorisation OAuth Google, scope drive.file limité aux fichiers créés par
    l'application, jeton gardé en mémoire) et sauvegarde planifiée au choix
@@ -44,7 +47,7 @@
    thèmes, statistiques, archive, assistant IA (Mistral AI / Google Gemini),
    réglages, test de clé. */
 
-var VERSION = "1.0.17";
+var VERSION = "1.0.18";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -879,26 +882,52 @@ function contenuSauvegarde() {
   return JSON.stringify({ version: VERSION, idees: idees }, null, 2);
 }
 
+function nomSauvegardeDrive() {
+  return "sav_gestion_idees_" + aujourdhui() + ".json";
+}
+
 function envoyerVersDrive() {
   if (!jetonDrive) {
     statutDrive("Autorisez d'abord l'accès Drive.");
     return;
   }
   statutDrive("Envoi vers Drive en cours…");
-  var bordure = "gedi" + Date.now();
-  var meta = JSON.stringify({ name: "gestion-idees-sauvegarde-" + Date.now() + ".json", mimeType: "application/json" });
-  var corps = "--" + bordure + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + meta +
-    "\r\n--" + bordure + "\r\nContent-Type: application/json\r\n\r\n" + contenuSauvegarde() +
-    "\r\n--" + bordure + "--";
-  fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name", {
-    method: "POST",
-    headers: { "Authorization": "Bearer " + jetonDrive, "Content-Type": "multipart/related; boundary=" + bordure },
-    body: corps
+  var nom = nomSauvegardeDrive();
+  var q = encodeURIComponent("name = '" + nom + "' and trashed = false");
+  fetch("https://www.googleapis.com/drive/v3/files?q=" + q + "&fields=files(id,name)", {
+    headers: { "Authorization": "Bearer " + jetonDrive }
   }).then(function (r) {
     if (!r.ok) throw new Error("Drive : erreur " + r.status);
     return r.json();
   }).then(function (d) {
-    statutDrive("Sauvegarde envoyée sur Drive : " + d.name + ".");
+    var existant = (d.files && d.files[0]) || null;
+    /* Fichier du jour déjà présent : son contenu est remplacé, sinon un
+       nouveau fichier daté est créé (un seul fichier par journée). */
+    if (existant) {
+      return fetch("https://www.googleapis.com/upload/drive/v3/files/" + encodeURIComponent(existant.id) + "?uploadType=media&fields=id,name", {
+        method: "PATCH",
+        headers: { "Authorization": "Bearer " + jetonDrive, "Content-Type": "application/json" },
+        body: contenuSauvegarde()
+      }).then(function (r2) {
+        if (!r2.ok) throw new Error("Drive : erreur " + r2.status);
+        return r2.json();
+      });
+    }
+    var bordure = "gedi" + Date.now();
+    var meta = JSON.stringify({ name: nom, mimeType: "application/json" });
+    var corps = "--" + bordure + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + meta +
+      "\r\n--" + bordure + "\r\nContent-Type: application/json\r\n\r\n" + contenuSauvegarde() +
+      "\r\n--" + bordure + "--";
+    return fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name", {
+      method: "POST",
+      headers: { "Authorization": "Bearer " + jetonDrive, "Content-Type": "multipart/related; boundary=" + bordure },
+      body: corps
+    }).then(function (r2) {
+      if (!r2.ok) throw new Error("Drive : erreur " + r2.status);
+      return r2.json();
+    });
+  }).then(function (f) {
+    statutDrive("Sauvegarde envoyée sur Drive : " + f.name + ".");
   }).catch(function (e) {
     statutDrive("Échec de l'envoi : " + e.message + ". Vérifiez l'autorisation et la connexion.");
   });
@@ -910,7 +939,7 @@ function chargerDepuisDrive() {
     return;
   }
   statutDrive("Recherche des sauvegardes sur Drive…");
-  var q = encodeURIComponent("name contains 'gestion-idees-sauvegarde-' and trashed = false");
+  var q = encodeURIComponent("name contains 'sav_gestion_idees_' and trashed = false");
   fetch("https://www.googleapis.com/drive/v3/files?q=" + q + "&orderBy=modifiedTime desc&pageSize=10&fields=files(id,name,modifiedTime)", {
     headers: { "Authorization": "Bearer " + jetonDrive }
   }).then(function (r) {
