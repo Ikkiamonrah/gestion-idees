@@ -75,7 +75,6 @@
         <select id="tri">
           <option value="recent">Tri : plus récentes</option>
           <option value="ancien">Tri : plus anciennes</option>
-          <option value="votes">Tri : votes</option>
           <option value="priorite">Tri : priorité</option>
           <option value="titre">Tri : titre</option>
         </select>
@@ -168,7 +167,7 @@
         <h3>Données</h3>
         <div class="ligne-boutons">
           <button id="btn-export">Exporter (JSON)</button>
-          <label class="btn-fichier">Importer (JSON)<input type="file" id="btn-import" accept="application/json" hidden /></label>
+          <label class="btn-fichier">Importer (JSON)<input type="file" id="btn-import" accept=".json,application/json" /></label>
           <button id="btn-raz" class="btn-danger">Réinitialiser</button>
         </div>
         <p class="aide">Les données sont conservées localement dans ce navigateur. L'export permet de les transférer vers un autre appareil.</p>
