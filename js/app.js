@@ -1,4 +1,7 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.15 : manifeste aligné sur le thème de l'application (theme_color et
+   background_color passés du bleu #2563eb du gabarif initial au fond sombre
+   #0b0d14), le bleu teintait la bande système en bas de l'écran sur Android.
    v1.0.14 : onglet IA enrichi (challenger l'idée, indicateurs de suivi KPI
    applicables à la description, résumé pour la direction) ; modale de
    modification élargie (640 px), intitulés visibles, titre et description sur
@@ -32,7 +35,7 @@
    thèmes, statistiques, archive, assistant IA (Mistral AI / Google Gemini),
    réglages, test de clé. */
 
-var VERSION = "1.0.14";
+var VERSION = "1.0.15";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
