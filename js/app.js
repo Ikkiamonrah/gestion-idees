@@ -1,4 +1,6 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.7 : correctif de navigation, le menu passe fille directe de body
+   (le backdrop-filter de l'en-tête figeait le positionnement du menu).
    v1.0.6 : navigation identique à Collection Vinyle (barre basse en portrait,
    barre latérale à gauche sur PC et en paysage), suppression du système de
    vote, correctif du bouton d'import, calage typographique complet.
@@ -10,7 +12,7 @@
    thèmes, statistiques, archive, assistant IA (Mistral AI / Google Gemini),
    réglages, test de clé. */
 
-var VERSION = "1.0.6";
+var VERSION = "1.0.7";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -279,7 +281,7 @@ function carteIdee(i, archive) {
           '<select class="mini" data-action="statut">' +
             STATUTS.map(function (s) { return '<option value="' + s.id + '"' + (s.id === i.statut ? ' selected' : '') + '>' + s.label + '</option>'; }).join("") +
           '</select>') +
-          boutons + 
+          boutons +
         '</div>' +
       '</div>' +
     '</div>'
