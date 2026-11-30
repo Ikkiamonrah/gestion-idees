@@ -1,4 +1,7 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.16 : bouton « Rafraîchir l'application » dans les Réglages, il vide le
+   cache technique du service worker, le désinstalle, puis recharge la
+   dernière version publiée sans toucher aux idées ni aux réglages.
    v1.0.15 : manifeste aligné sur le thème de l'application (theme_color et
    background_color passés du bleu #2563eb du gabarif initial au fond sombre
    #0b0d14), le bleu teintait la bande système en bas de l'écran sur Android.
@@ -35,7 +38,7 @@
    thèmes, statistiques, archive, assistant IA (Mistral AI / Google Gemini),
    réglages, test de clé. */
 
-var VERSION = "1.0.15";
+var VERSION = "1.0.16";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -811,6 +814,26 @@ function reinitialiser() {
   remplirSelectIA();
 }
 
+function rafraichirApplication() {
+  /* Bouton des Réglages : vide le cache technique du service worker, le
+     désinstalle, puis recharge la page pour télécharger la dernière version
+     publiée. Les idées et les réglages (localStorage) ne sont pas touchés. */
+  var etape = function () { window.location.reload(); };
+  if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+    navigator.serviceWorker.getRegistrations().then(function (inscrits) {
+      return Promise.all(inscrits.map(function (r) { return r.unregister(); }));
+    }).then(function () {
+      if (window.caches && window.caches.keys) {
+        return window.caches.keys().then(function (cles) {
+          return Promise.all(cles.map(function (c) { return window.caches.delete(c); }));
+        });
+      }
+    }).then(etape).catch(etape);
+  } else {
+    etape();
+  }
+}
+
 /* ---------- Événements ---------- */
 
 function brancherEvenements() {
@@ -884,6 +907,7 @@ function brancherEvenements() {
     this.value = "";
   });
   $("btn-raz").addEventListener("click", reinitialiser);
+  $("btn-rafraichir").addEventListener("click", rafraichirApplication);
 }
 
 /* ---------- Démarrage ---------- */
