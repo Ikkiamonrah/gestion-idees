@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestion des idées</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Gestion des idées</h1>
+      <p>Collecte, évaluation et suivi des propositions d'amélioration.</p>
+    </header>
+
+    <section class="stats" id="stats"></section>
+
+    <section class="card form-card">
+      <h2>Soumettre une idée</h2>
+      <div class="form-grid">
+        <input type="text" id="titre" placeholder="Titre de l'idée *" />
+        <input type="text" id="auteur" placeholder="Auteur" />
+        <select id="categorie">
+          <option>Production</option>
+          <option>Qualité</option>
+          <option>Sécurité</option>
+          <option>Organisation</option>
+          <option>Autre</option>
+        </select>
+        <button id="btn-ajouter">Ajouter l'idée</button>
+        <textarea id="description" rows="3" placeholder="Description (contexte, bénéfice attendu)"></textarea>
+      </div>
+    </section>
+
+    <section class="toolbar">
+      <input type="search" id="recherche" placeholder="Rechercher…" />
+      <div class="filtres" id="filtres"></div>
+    </section>
+
+    <section id="liste" class="liste"></section>
+    <p id="vide" class="vide hidden">Aucune idée ne correspond à ces critères.</p>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
