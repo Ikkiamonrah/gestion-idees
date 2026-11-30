@@ -1,6 +1,6 @@
-/* GÃ©nÃ©ration des icÃ´nes PNG de l'application (sans dÃ©pendance externe).
-   UtilisÃ© par le workflow GitHub Pages : node tools/generate-icons.js
-   Ãcrit les fichiers dans icons/ Ã  la racine du dÃ©pÃ´t. */
+/* Génération des icônes PNG de l'application (sans dépendance externe).
+   Utilisé par le workflow GitHub Pages : node tools/generate-icons.js
+   Écrit les fichiers dans icons/ à la racine du dépôt. */
 
 const fs = require("fs");
 const path = require("path");
@@ -48,7 +48,7 @@ function encodePNG(width, height, rgba) {
   return Buffer.concat([sig, chunk("IHDR", ihdr), chunk("IDAT", idat), chunk("IEND", Buffer.alloc(0))]);
 }
 
-/* ---------- GÃ©omÃ©trie ---------- */
+/* ---------- Géométrie ---------- */
 function inRoundedRect(x, y, w, h, r) {
   if (x < 0 || y < 0 || x > w || y > h) return false;
   const cx = Math.min(Math.max(x, r), w - r);
@@ -70,13 +70,13 @@ function inTrapezoid(x, y, topY, botY, topHalf, botHalf, cx) {
   return Math.abs(x - cx) <= half;
 }
 
-/* ---------- Dessin de l'icÃ´ne (ampoule sur fond dÃ©gradÃ© bleu) ---------- */
+/* ---------- Dessin de l'icône (ampoule sur fond dégradé bleu) ---------- */
 const BG_HAUT = [59, 130, 246];  // bleu-500
 const BG_BAS = [29, 78, 216];    // bleu-700
 const BLANC = [255, 255, 255];
 
 function drawIcon(size, maskable) {
-  const ss = 3; // surÃ©chantillonnage
+  const ss = 3; // suréchantillonnage
   const rgba = Buffer.alloc(size * size * 4);
   const unit = size / 512;
   const cornerR = (maskable ? 0 : 115) * unit;
@@ -131,7 +131,7 @@ function drawIcon(size, maskable) {
   return encodePNG(size, size, rgba);
 }
 
-/* ---------- Ãcriture ---------- */
+/* ---------- Écriture ---------- */
 const dossier = path.join(process.cwd(), "icons");
 fs.mkdirSync(dossier, { recursive: true });
 
