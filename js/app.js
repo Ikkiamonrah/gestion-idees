@@ -1,8 +1,10 @@
 /* Gestion des idées — application autonome (localStorage)
-   v1.0.3 : éditeur complet, priorités, tri/filtres, thèmes, statistiques,
-   archive, assistant IA (Mistral AI / Google Gemini), réglages, test de clé. */
+   v1.0.4 : trame graphique standardisée Collection Vinyle (accent violet,
+   dégradés, en-tête verre dépoli) ; éditeur complet, priorités, tri/filtres,
+   thèmes, statistiques, archive, assistant IA (Mistral AI / Google Gemini),
+   réglages, test de clé. */
 
-var VERSION = "1.0.3";
+var VERSION = "1.0.4";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -134,6 +136,8 @@ function appliquerTheme() {
   }
   if (sombre) document.documentElement.setAttribute("data-theme", "sombre");
   else document.documentElement.removeAttribute("data-theme");
+  var mt = document.querySelector ? document.querySelector('meta[name="theme-color"]') : null;
+  if (mt) mt.setAttribute("content", sombre ? "#0b0d14" : "#f2f3f8");
   if (ecouteurSysteme) ecouteurSysteme.removeEventListener("change", surChangementSysteme);
   ecouteurSysteme = null;
   if (reglages.theme === "systeme" && window.matchMedia) {
@@ -395,7 +399,7 @@ function rendreStatistiques() {
     return { n: p.label, v: actives.filter(function (i) { return i.priorite === p.id; }).length };
   });
   var maxP = Math.max.apply(null, parPrio.map(function (x) { return x.v; }));
-  var couleurs = { Urgente: "#dc2626", Haute: "#ea580c", Normale: "#2563eb", Basse: "#94a3b8" };
+  var couleurs = { Urgente: "#dc2626", Haute: "#ea580c", Normale: "#8b5cf6", Basse: "#94a3b8" };
   $("graph-priorite").innerHTML = parPrio.map(function (x) { return ligneGraph(x.n, x.v, maxP, couleurs[x.n]); }).join("");
 
   var parCat = CATEGORIES.map(function (c) {
