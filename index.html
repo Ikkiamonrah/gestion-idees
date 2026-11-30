@@ -134,6 +134,9 @@
             <option value="plan">Générer un plan d'action</option>
             <option value="categoriser">Suggérer une catégorie</option>
             <option value="analyser">Analyser (bénéfices, risques, complexité)</option>
+            <option value="challenger">Challenger l'idée (points faibles, questions)</option>
+            <option value="kpis">Proposer des indicateurs de suivi (KPI)</option>
+            <option value="resume">Rédiger un résumé pour la direction</option>
           </select>
           <button id="ia-lancer" class="btn-primaire">Lancer</button>
         </div>
@@ -196,32 +199,50 @@
   <div id="modale-edit" class="modale cachee">
     <div class="modale-contenu carte">
       <h2>Modifier l'idée</h2>
-      <div class="grille-formulaire">
-        <input type="text" id="edit-titre" placeholder="Titre *" spellcheck="true" lang="fr" />
-        <input type="text" id="edit-auteur" placeholder="Auteur" spellcheck="true" lang="fr" />
-        <input type="text" id="edit-categorie" placeholder="Catégorie" list="liste-categories" spellcheck="true" lang="fr" autocomplete="off" />
-        <select id="edit-priorite">
-          <option value="basse">Priorité basse</option>
-          <option value="normale">Priorité normale</option>
-          <option value="haute">Priorité haute</option>
-          <option value="urgente">Priorité urgente</option>
-        </select>
-        <select id="edit-statut">
-          <option value="nouvelle">Nouvelle</option>
-          <option value="etude">À l'étude</option>
-          <option value="acceptee">Acceptée</option>
-          <option value="refusee">Refusée</option>
-        </select>
-        <div class="barre-format" id="barre-format-edit" role="toolbar" aria-label="Mise en forme de la description">
+      <div class="grille-edition">
+        <div class="plein">
+          <label for="edit-titre">Titre</label>
+          <input type="text" id="edit-titre" placeholder="Titre de l'idée *" spellcheck="true" lang="fr" />
+        </div>
+        <div>
+          <label for="edit-auteur">Auteur</label>
+          <input type="text" id="edit-auteur" placeholder="Auteur" spellcheck="true" lang="fr" />
+        </div>
+        <div>
+          <label for="edit-categorie">Catégorie</label>
+          <input type="text" id="edit-categorie" placeholder="Catégorie" list="liste-categories" spellcheck="true" lang="fr" autocomplete="off" />
+        </div>
+        <div>
+          <label for="edit-priorite">Priorité</label>
+          <select id="edit-priorite">
+            <option value="basse">Priorité basse</option>
+            <option value="normale">Priorité normale</option>
+            <option value="haute">Priorité haute</option>
+            <option value="urgente">Priorité urgente</option>
+          </select>
+        </div>
+        <div>
+          <label for="edit-statut">Statut</label>
+          <select id="edit-statut">
+            <option value="nouvelle">Nouvelle</option>
+            <option value="etude">À l'étude</option>
+            <option value="acceptee">Acceptée</option>
+            <option value="refusee">Refusée</option>
+          </select>
+        </div>
+        <div class="plein barre-format" id="barre-format-edit" role="toolbar" aria-label="Mise en forme de la description">
           <button type="button" data-format="bold" title="Gras" aria-label="Gras"><b>G</b></button>
           <button type="button" data-format="italic" title="Italique" aria-label="Italique"><i>I</i></button>
           <button type="button" data-format="underline" title="Souligné" aria-label="Souligné"><u>U</u></button>
           <button type="button" data-format="insertUnorderedList" title="Liste à puces" aria-label="Liste à puces">• Puces</button>
           <button type="button" data-format="insertOrderedList" title="Liste numérotée" aria-label="Liste numérotée">1. Numéros</button>
         </div>
-        <div id="edit-description" class="editeur" contenteditable="true" role="textbox" aria-multiline="true"
-             aria-label="Description" spellcheck="true" lang="fr"
-             data-placeholder="Description"></div>
+        <div class="plein">
+          <label for="edit-description">Description</label>
+          <div id="edit-description" class="editeur" contenteditable="true" role="textbox" aria-multiline="true"
+               aria-label="Description" spellcheck="true" lang="fr"
+               data-placeholder="Description (contexte, bénéfice attendu)"></div>
+        </div>
       </div>
       <div class="ligne-boutons">
         <button id="edit-annuler">Annuler</button>

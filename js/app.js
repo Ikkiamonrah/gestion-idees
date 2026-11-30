@@ -1,4 +1,8 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.14 : onglet IA enrichi (challenger l'idée, indicateurs de suivi KPI
+   applicables à la description, résumé pour la direction) ; modale de
+   modification élargie (640 px), intitulés visibles, titre et description sur
+   toute la largeur pour un titre aisément éditable.
    v1.0.13 : zone de description du formulaire d'ajout accrue de 25 % (92 → 115 px).
    v1.0.12 : correctif de la répartition par catégorie, le remplissage des barres
    porte le dégradé par défaut de Collection Vinyle (teinte 262) ; sans couleur
@@ -28,7 +32,7 @@
    thèmes, statistiques, archive, assistant IA (Mistral AI / Google Gemini),
    réglages, test de clé. */
 
-var VERSION = "1.0.13";
+var VERSION = "1.0.14";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -607,6 +611,23 @@ function promptIA(idee, action) {
     return consigne + "\n" +
       "Idée : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
   }
+  if (action === "challenger") {
+    return "Tu es un expert industriel exigeant. Examine cette idée de manière critique et constructive : " +
+      "liste 3 à 5 points faibles ou risques concrets (titre POINTS FAIBLES), puis 2 à 3 questions à trancher avant d'aller plus loin (titre QUESTIONS). " +
+      "Ne propose pas de solution, reste factuel et concis.\n" +
+      "Idée : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
+  }
+  if (action === "kpis") {
+    return "Propose 3 à 4 indicateurs de mesure (KPI) simples et concrets pour suivre l'efficacité de cette idée " +
+      "après sa mise en oeuvre (contexte industriel). Pour chaque indicateur : nom, unité de mesure, fréquence de relevé. " +
+      "Réponds uniquement la liste, un indicateur par ligne.\n" +
+      "Idée : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
+  }
+  if (action === "resume") {
+    return "Rédige un résumé de 4 à 5 lignes destiné à la direction : contexte, apport attendu, effort estimé. " +
+      "Ton factuel et professionnel, sans listes à puces et sans introduction.\n" +
+      "Idée : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
+  }
   return "Analyse cette idée d'amélioration continue en trois listes courtes : Bénéfices, Risques, Complexité (estimation faible/moyenne/élevée). Réponds de façon concise.\n" +
     "Idée : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
 }
@@ -664,7 +685,7 @@ function lancerIA() {
     $("ia-statut").classList.add("cachee");
     $("ia-resultat").textContent = texte.trim();
     $("ia-resultat").classList.remove("cachee");
-    if (action !== "analyser") $("ia-appliquer").classList.remove("cachee");
+    if (action === "reformuler" || action === "plan" || action === "categoriser" || action === "kpis") $("ia-appliquer").classList.remove("cachee");
   }).catch(function (e) {
     $("ia-lancer").disabled = false;
     $("ia-statut").textContent = "Échec : " + e.message + ". Vérifiez la clé API dans Réglages et la connexion réseau.";
@@ -685,6 +706,8 @@ function appliquerIA() {
     if (ligneD) idee.description = ligneD[1].trim();
   } else if (action === "plan") {
     idee.description = (idee.description ? idee.description + "\n\n" : "") + "Plan d'action :\n" + texte;
+  } else if (action === "kpis") {
+    idee.description = (idee.description ? idee.description + "\n\n" : "") + "Indicateurs de suivi :\n" + texte;
   } else if (action === "categoriser") {
     var cats = categoriesUtilisees();
     var trouve = null;

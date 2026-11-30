@@ -248,7 +248,16 @@ select.mini { font-size: 12.5px; padding: 8px 22px 8px 9px; margin: 0; width: au
   display: none; align-items: flex-start; justify-content: center; z-index: 20; padding: 16px; overflow: auto; }
 .modale:not(.cachee) { display: flex; }
 .modale-contenu { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px;
-  width: 100%; max-width: 520px; margin-top: 24px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); }
+  width: 100%; max-width: 640px; margin-top: 24px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); }
+
+/* Grille d'édition de la modale : fenêtre élargie (640 px), champs sur deux
+   colonnes avec intitulés visibles, titre et description sur toute la largeur
+   pour un titre aisément éditable ; l'espacement est porté par la grille. */
+.grille-edition { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 10px; align-items: start; }
+.grille-edition > * { margin-bottom: 0; }
+.grille-edition input, .grille-edition select { margin-bottom: 0; }
+.grille-edition .plein { grid-column: 1 / -1; }
+#edit-description { min-height: 115px; }
 
 /* = Collection Vinyle : pied de page (style en ligne de la référence) = */
 .pied { text-align: center; color: var(--muted2); font-size: 11px; letter-spacing: .3px; padding: 6px 0 18px; }
@@ -297,6 +306,8 @@ select.mini { font-size: 12.5px; padding: 8px 22px 8px 9px; margin: 0; width: au
   #btn-ajouter { grid-column: 1 / -1; }
   .grille-ia { grid-template-columns: 1fr; }
   .barre-outils select { flex: 1 1 45%; }
+  .grille-edition { grid-template-columns: 1fr; }
+  .modale-contenu { margin-top: 12px; }
 }
 
 /* Curseur précis (PC) : survol des cartes = Collection Vinyle */
