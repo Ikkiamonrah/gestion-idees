@@ -1,4 +1,5 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.24 : intitulé du menu « Statistiques » raccourci en « Stats ».
    v1.0.23 : icône Réglages déplacée en haut à droite de l'en-tête ;
    trois actions IA supplémentaires (coûts et gains, risques et parades,
    étapes de déploiement) applicables à l'idée ; fenêtre de modification
@@ -66,7 +67,7 @@
    thèmes, statistiques, archive, assistant IA (Mistral AI / Google Gemini),
    réglages, test de clé. */
 
-var VERSION = "1.0.23";
+var VERSION = "1.0.24";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
