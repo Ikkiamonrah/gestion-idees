@@ -1,4 +1,7 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.12 : correctif de la répartition par catégorie, le remplissage des barres
+   porte le dégradé par défaut de Collection Vinyle (teinte 262) ; sans couleur
+   de fond, les barres de ce graphe restaient transparentes et paraissaient vides.
    v1.0.11 : éditeur de texte enrichi pour les descriptions (gras, italique,
    souligné, listes à puces et numérotées, HTML assaini à l'affichage comme à
    l'enregistrement) et modification des idées archivées (bouton Modifier dans
@@ -24,7 +27,7 @@
    thèmes, statistiques, archive, assistant IA (Mistral AI / Google Gemini),
    réglages, test de clé. */
 
-var VERSION = "1.0.11";
+var VERSION = "1.0.12";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";

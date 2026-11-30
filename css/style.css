@@ -227,7 +227,11 @@ select.mini { font-size: 12.5px; padding: 8px 22px 8px 9px; margin: 0; width: au
 .ligne-graph .etiquette { flex: 0 0 108px; font-size: 12.5px; color: var(--muted);
   font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .barre-piste { flex: 1; height: 8px; border-radius: 4px; background: var(--input); overflow: hidden; }
-.barre-valeur { height: 100%; }
+/* Remplissage par défaut = Collection Vinyle .ibar-f (teinte 262) : sans lui,
+   les barres sans couleur explicite (répartition par catégorie) restent
+   transparentes et paraissent vides. Les couleurs en ligne des autres
+   graphes (suivi, statut, priorité) priment sur ce défaut. */
+.barre-valeur { height: 100%; background: linear-gradient(90deg, hsl(262 82% 64%), hsl(284 78% 56%)); }
 .ligne-graph .valeur { flex-basis: auto; min-width: 36px; font-size: 12.5px; text-align: right; font-weight: 600; }
 
 /* = Collection Vinyle : .ins / .ins-note (résultat et statut de l'assistant IA) = */
