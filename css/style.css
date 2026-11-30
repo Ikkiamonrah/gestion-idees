@@ -1,6 +1,9 @@
-/* ===== Variables et thèmes ===== */
+/* ===== Variables et thèmes =====
+   Trame graphique commune avec l'application Collection Vinyle :
+   fond slate-50, cartes blanches à bordure fine et ombre légère,
+   arrondi 8 px, primaire bleu-600, textes slate. ===== */
 :root {
-  --bg: #f1f5f9;
+  --bg: #f8fafc;
   --carte: #ffffff;
   --texte: #0f172a;
   --texte-2: #64748b;
@@ -11,8 +14,8 @@
   --succes: #16a34a;
   --succes-2: #15803d;
   --danger: #dc2626;
-  --ombre: 0 1px 3px rgba(15, 23, 42, 0.06);
-  --rayon: 10px;
+  --ombre: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --rayon: 8px;
 }
 
 html[data-theme="sombre"] {
@@ -62,8 +65,8 @@ h3 { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: var(--texte-2); 
   padding: 8px 12px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  justify-content: flex-start;
+  gap: 14px;
   flex-wrap: wrap;
 }
 .marque { display: flex; align-items: center; gap: 8px; }
@@ -79,7 +82,11 @@ h3 { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: var(--texte-2); 
   padding: 6px 10px;
   cursor: pointer;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
+.nav button svg { width: 14px; height: 14px; flex-shrink: 0; }
 .nav button:hover { color: var(--texte); background: var(--bg); }
 .nav button.actif { color: var(--primaire); background: var(--bg); font-weight: 600; }
 
