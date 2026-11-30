@@ -55,15 +55,9 @@
       <section class="carte carte-formulaire">
         <h2>Soumettre une idée</h2>
         <div class="grille-formulaire">
-          <input type="text" id="titre" placeholder="Titre de l'idée *" />
-          <input type="text" id="auteur" placeholder="Auteur" />
-          <select id="categorie">
-            <option>Production</option>
-            <option>Qualité</option>
-            <option>Sécurité</option>
-            <option>Organisation</option>
-            <option>Autre</option>
-          </select>
+          <input type="text" id="titre" placeholder="Titre de l'idée *" spellcheck="true" lang="fr" />
+          <input type="text" id="auteur" placeholder="Auteur" spellcheck="true" lang="fr" />
+          <input type="text" id="categorie" placeholder="Catégorie (libre)" list="liste-categories" spellcheck="true" lang="fr" autocomplete="off" />
           <select id="priorite">
             <option value="basse">Priorité basse</option>
             <option value="normale" selected>Priorité normale</option>
@@ -71,8 +65,9 @@
             <option value="urgente">Priorité urgente</option>
           </select>
           <button id="btn-ajouter" class="btn-succes">Ajouter l'idée</button>
-          <textarea id="description" rows="2" placeholder="Description (contexte, bénéfice attendu)"></textarea>
+          <textarea id="description" rows="4" placeholder="Description (contexte, bénéfice attendu)" spellcheck="true" lang="fr"></textarea>
         </div>
+        <datalist id="liste-categories"></datalist>
       </section>
 
       <section class="barre-outils">
@@ -84,14 +79,7 @@
           <option value="priorite">Tri : priorité</option>
           <option value="titre">Tri : titre</option>
         </select>
-        <select id="filtre-categorie">
-          <option value="toutes">Toutes catégories</option>
-          <option>Production</option>
-          <option>Qualité</option>
-          <option>Sécurité</option>
-          <option>Organisation</option>
-          <option>Autre</option>
-        </select>
+        <select id="filtre-categorie"></select>
         <select id="filtre-priorite">
           <option value="toutes">Toutes priorités</option>
           <option value="urgente">Urgente</option>
@@ -115,7 +103,6 @@
         <div class="carte"><h3>Répartition par priorité</h3><div id="graph-priorite" class="graph"></div></div>
       </div>
       <div class="carte"><h3>Répartition par catégorie</h3><div id="graph-categorie" class="graph"></div></div>
-      <div class="carte"><h3>Idées les plus votées</h3><div id="stat-top" class="graph"></div></div>
     </section>
 
     <!-- Vue Archive -->
@@ -200,15 +187,9 @@
     <div class="modale-contenu carte">
       <h2>Modifier l'idée</h2>
       <div class="grille-formulaire">
-        <input type="text" id="edit-titre" placeholder="Titre *" />
-        <input type="text" id="edit-auteur" placeholder="Auteur" />
-        <select id="edit-categorie">
-          <option>Production</option>
-          <option>Qualité</option>
-          <option>Sécurité</option>
-          <option>Organisation</option>
-          <option>Autre</option>
-        </select>
+        <input type="text" id="edit-titre" placeholder="Titre *" spellcheck="true" lang="fr" />
+        <input type="text" id="edit-auteur" placeholder="Auteur" spellcheck="true" lang="fr" />
+        <input type="text" id="edit-categorie" placeholder="Catégorie" list="liste-categories" spellcheck="true" lang="fr" autocomplete="off" />
         <select id="edit-priorite">
           <option value="basse">Priorité basse</option>
           <option value="normale">Priorité normale</option>
@@ -221,7 +202,7 @@
           <option value="acceptee">Acceptée</option>
           <option value="refusee">Refusée</option>
         </select>
-        <textarea id="edit-description" rows="3" placeholder="Description"></textarea>
+        <textarea id="edit-description" rows="5" placeholder="Description" spellcheck="true" lang="fr"></textarea>
       </div>
       <div class="ligne-boutons">
         <button id="edit-annuler">Annuler</button>
