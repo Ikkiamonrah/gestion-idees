@@ -24,8 +24,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Generate PNG icons
+        run: node tools/generate-icons.js
+
       - name: Configure Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pagesZv5
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
