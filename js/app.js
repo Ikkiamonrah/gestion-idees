@@ -1,4 +1,10 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.17 : envoi et chargement de la sauvegarde JSON depuis Google Drive
+   (autorisation OAuth Google, scope drive.file limité aux fichiers créés par
+   l'application, jeton gardé en mémoire) et sauvegarde planifiée au choix
+   manuelle, quotidienne ou hebdomadaire : cliché local systématique, copie
+   Drive lors d'un appui sur « Sauvegarder maintenant » si l'accès est autorisé,
+   contrôle automatique à l'ouverture de l'application.
    v1.0.16 : bouton « Rafraîchir l'application » dans les Réglages, il vide le
    cache technique du service worker, le désinstalle, puis recharge la
    dernière version publiée sans toucher aux idées ni aux réglages.
@@ -38,10 +44,12 @@
    thèmes, statistiques, archive, assistant IA (Mistral AI / Google Gemini),
    réglages, test de clé. */
 
-var VERSION = "1.0.16";
+var VERSION = "1.0.17";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
+var CLE_SAUVEGARDE = "gestion-idees-sauvegarde";
+var SCOPE_DRIVE = "https://www.googleapis.com/auth/drive.file";
 
 var STATUTS = [
   { id: "nouvelle", label: "Nouvelle", classe: "statut-nouvelle" },
@@ -78,7 +86,7 @@ var IDEES_DEMO = [
 ];
 
 var idees = [];
-var reglages = { theme: "systeme", iaProvider: "mistral", iaCle: "" };
+var reglages = { theme: "systeme", iaProvider: "mistral", iaCle: "", driveClientId: "", sauvegardeFrequence: "manuelle", derniereSauvegarde: "" };
 var vue = "idees";
 var filtreStatut = "tous";
 var tri = "recent";
@@ -745,6 +753,13 @@ function remplirReglages() {
   }
   $("ia-provider").value = reglages.iaProvider;
   $("ia-cle").value = reglages.iaCle;
+  $("drive-client").value = reglages.driveClientId;
+  $("sauvegarde-freq").value = reglages.sauvegardeFrequence;
+  var dateSauvegarde = reglages.derniereSauvegarde
+    ? "Dernière sauvegarde locale : " + formaterDate(reglages.derniereSauvegarde) + "."
+    : "Aucune sauvegarde locale enregistrée pour l'instant.";
+  $("sauvegarde-statut").textContent = dateSauvegarde;
+  $("sauvegarde-statut").classList.remove("cachee");
   $("apropos").textContent = "Gestion des idées · version " + VERSION + " · application web progressive autonome.";
 }
 
@@ -786,24 +801,205 @@ function exporterDonnees() {
   URL.revokeObjectURL(lien.href);
 }
 
+function importerContenuTexte(texte) {
+  var data = JSON.parse(texte);
+  var liste = data.idees || data;
+  if (!Array.isArray(liste)) throw new Error("format");
+  if (!window.confirm("Remplacer les " + idees.length + " idées actuelles par " + liste.length + " idées importées ?")) return false;
+  idees = liste.map(completer);
+  sauvegarder();
+  rendre();
+  remplirSelectIA();
+  return true;
+}
+
 function importerDonnees(fichier) {
   var lecteur = new FileReader();
   lecteur.onload = function () {
     try {
-      var data = JSON.parse(lecteur.result);
-      var liste = data.idees || data;
-      if (!Array.isArray(liste)) throw new Error("format");
-      if (!window.confirm("Remplacer les " + idees.length + " idées actuelles par " + liste.length + " idées importées ?")) return;
-      idees = liste.map(completer);
-      sauvegarder();
-      rendre();
-      remplirSelectIA();
-      alert("Import réussi : " + idees.length + " idées.");
+      if (importerContenuTexte(lecteur.result)) alert("Import réussi : " + idees.length + " idées.");
     } catch (e) {
       alert("Fichier invalide.");
     }
   };
   lecteur.readAsText(fichier);
+}
+
+/* ---------- Google Drive (envoi et chargement d'une sauvegarde JSON) ----------
+   Nécessite un identifiant client OAuth Google configuré pour ce site
+   (Cloud Console, origine JavaScript autorisée). Le jeton d'accès reste en
+   mémoire, il n'est jamais stocké ; l'application ne demande que le scope
+   drive.file, limité aux fichiers qu'elle crée elle-même. */
+
+var jetonDrive = null;
+
+function statutDrive(message) {
+  $("drive-statut").textContent = message;
+  $("drive-statut").classList.remove("cachee");
+}
+
+function chargerGsi() {
+  return new Promise(function (resoudre, rejeter) {
+    if (window.google && window.google.accounts && window.google.accounts.oauth2) return resoudre();
+    var s = document.createElement("script");
+    s.src = "https://accounts.google.com/gsi/client";
+    s.onload = function () { resoudre(); };
+    s.onerror = function () { rejeter(new Error("script Google indisponible")); };
+    (document.head || document.documentElement).appendChild(s);
+  });
+}
+
+function autoriserDrive() {
+  reglages.driveClientId = $("drive-client").value.trim();
+  sauvegarderReglages();
+  if (!reglages.driveClientId) {
+    statutDrive("Renseignez d'abord l'identifiant client OAuth (voir la procédure dans l'aide).");
+    return;
+  }
+  statutDrive("Autorisation Google en cours…");
+  chargerGsi().then(function () {
+    var client = window.google.accounts.oauth2.initTokenClient({
+      client_id: reglages.driveClientId,
+      callback: function (reponse) {
+        if (reponse && reponse.access_token) {
+          jetonDrive = reponse.access_token;
+          statutDrive("Accès Drive autorisé. Vous pouvez envoyer ou charger une sauvegarde.");
+        } else {
+          statutDrive("Autorisation refusée ou interrompue.");
+        }
+      }
+    });
+    client.requestAccessToken({ scope: SCOPE_DRIVE });
+  }).catch(function (e) {
+    statutDrive("Échec de l'autorisation : " + e.message + ".");
+  });
+}
+
+function contenuSauvegarde() {
+  return JSON.stringify({ version: VERSION, idees: idees }, null, 2);
+}
+
+function envoyerVersDrive() {
+  if (!jetonDrive) {
+    statutDrive("Autorisez d'abord l'accès Drive.");
+    return;
+  }
+  statutDrive("Envoi vers Drive en cours…");
+  var bordure = "gedi" + Date.now();
+  var meta = JSON.stringify({ name: "gestion-idees-sauvegarde-" + Date.now() + ".json", mimeType: "application/json" });
+  var corps = "--" + bordure + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + meta +
+    "\r\n--" + bordure + "\r\nContent-Type: application/json\r\n\r\n" + contenuSauvegarde() +
+    "\r\n--" + bordure + "--";
+  fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name", {
+    method: "POST",
+    headers: { "Authorization": "Bearer " + jetonDrive, "Content-Type": "multipart/related; boundary=" + bordure },
+    body: corps
+  }).then(function (r) {
+    if (!r.ok) throw new Error("Drive : erreur " + r.status);
+    return r.json();
+  }).then(function (d) {
+    statutDrive("Sauvegarde envoyée sur Drive : " + d.name + ".");
+  }).catch(function (e) {
+    statutDrive("Échec de l'envoi : " + e.message + ". Vérifiez l'autorisation et la connexion.");
+  });
+}
+
+function chargerDepuisDrive() {
+  if (!jetonDrive) {
+    statutDrive("Autorisez d'abord l'accès Drive.");
+    return;
+  }
+  statutDrive("Recherche des sauvegardes sur Drive…");
+  var q = encodeURIComponent("name contains 'gestion-idees-sauvegarde-' and trashed = false");
+  fetch("https://www.googleapis.com/drive/v3/files?q=" + q + "&orderBy=modifiedTime desc&pageSize=10&fields=files(id,name,modifiedTime)", {
+    headers: { "Authorization": "Bearer " + jetonDrive }
+  }).then(function (r) {
+    if (!r.ok) throw new Error("Drive : erreur " + r.status);
+    return r.json();
+  }).then(function (d) {
+    var fichiers = d.files || [];
+    if (!fichiers.length) {
+      $("drive-liste").classList.add("cachee");
+      statutDrive("Aucune sauvegarde trouvée sur Drive.");
+      return;
+    }
+    $("drive-liste").innerHTML = fichiers.map(function (f) {
+      return '<div class="ligne-drive"><span>' + echapper(f.name) + '</span>' +
+        '<button class="btn-discret" data-action="restaurer-drive" data-id="' + f.id + '">Restaurer</button></div>';
+    }).join("");
+    $("drive-liste").classList.remove("cachee");
+    statutDrive(fichiers.length + " sauvegarde(s) trouvée(s). Choisissez celle à restaurer.");
+  }).catch(function (e) {
+    statutDrive("Échec de la recherche : " + e.message + ".");
+  });
+}
+
+function restaurerDepuisDrive(id) {
+  statutDrive("Chargement de la sauvegarde…");
+  fetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(id) + "?alt=media", {
+    headers: { "Authorization": "Bearer " + jetonDrive }
+  }).then(function (r) {
+    if (!r.ok) throw new Error("Drive : erreur " + r.status);
+    return r.text();
+  }).then(function (texte) {
+    if (importerContenuTexte(texte)) {
+      $("drive-liste").classList.add("cachee");
+      statutDrive("Sauvegarde restaurée : " + idees.length + " idées.");
+    } else {
+      statutDrive("Restauration annulée.");
+    }
+  }).catch(function (e) {
+    statutDrive("Échec du chargement : " + e.message + ".");
+  });
+}
+
+/* ---------- Sauvegarde locale planifiée (manuelle, quotidienne, hebdomadaire) ---- */
+
+function statutSauvegarde(message) {
+  $("sauvegarde-statut").textContent = message;
+  $("sauvegarde-statut").classList.remove("cachee");
+}
+
+function formaterDate(iso) {
+  if (!iso) return "jamais";
+  return String(iso).slice(0, 16).replace("T", " ");
+}
+
+function sauvegarderLocalement() {
+  reglages.derniereSauvegarde = new Date().toISOString();
+  try {
+    localStorage.setItem(CLE_SAUVEGARDE, JSON.stringify({ date: reglages.derniereSauvegarde, idees: idees }));
+  } catch (e) {}
+  sauvegarderReglages();
+}
+
+function restaurerSauvegardeLocale() {
+  try {
+    var brut = localStorage.getItem(CLE_SAUVEGARDE);
+    if (!brut) { statutSauvegarde("Aucune sauvegarde locale enregistrée pour l'instant."); return; }
+    if (importerContenuTexte(brut)) {
+      var snap = JSON.parse(brut);
+      statutSauvegarde("Sauvegarde locale du " + formaterDate(snap.date) + " restaurée : " + idees.length + " idées.");
+    } else {
+      statutSauvegarde("Restauration annulée.");
+    }
+  } catch (e) {
+    statutSauvegarde("Sauvegarde locale illisible.");
+  }
+}
+
+function sauvegarderMaintenant() {
+  sauvegarderLocalement();
+  statutSauvegarde("Sauvegarde locale effectuée (" + formaterDate(reglages.derniereSauvegarde) + ").");
+  if (jetonDrive) envoyerVersDrive();
+  remplirReglages();
+}
+
+function verifierSauvegardeAuto() {
+  if (reglages.sauvegardeFrequence === "manuelle") return;
+  var seuil = reglages.sauvegardeFrequence === "quotidienne" ? 24 : 168;
+  var dernier = reglages.derniereSauvegarde ? new Date(reglages.derniereSauvegarde).getTime() : 0;
+  if (Date.now() - dernier >= seuil * 3600 * 1000) sauvegarderLocalement();
 }
 
 function reinitialiser() {
@@ -908,6 +1104,19 @@ function brancherEvenements() {
   });
   $("btn-raz").addEventListener("click", reinitialiser);
   $("btn-rafraichir").addEventListener("click", rafraichirApplication);
+  $("btn-drive-auth").addEventListener("click", autoriserDrive);
+  $("btn-drive-envoyer").addEventListener("click", envoyerVersDrive);
+  $("btn-drive-charger").addEventListener("click", chargerDepuisDrive);
+  $("drive-liste").addEventListener("click", function (e) {
+    var cible = e.target && e.target.closest ? e.target.closest('[data-action="restaurer-drive"]') : null;
+    if (cible) restaurerDepuisDrive(cible.getAttribute("data-id"));
+  });
+  $("btn-sauvegarde").addEventListener("click", sauvegarderMaintenant);
+  $("btn-restaurer-sauvegarde").addEventListener("click", restaurerSauvegardeLocale);
+  $("sauvegarde-freq").addEventListener("change", function () {
+    reglages.sauvegardeFrequence = this.value;
+    sauvegarderReglages();
+  });
 }
 
 /* ---------- Démarrage ---------- */
@@ -916,5 +1125,6 @@ chargerReglages();
 appliquerTheme();
 chargerDonnees();
 brancherEvenements();
+verifierSauvegardeAuto();
 $("pied").textContent = "Gestion des idées · version " + VERSION;
 rendre();

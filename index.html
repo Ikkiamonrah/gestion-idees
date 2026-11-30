@@ -194,6 +194,38 @@
         <p class="aide">Vide le cache technique du service worker et recharge la dernière version publiée. Les idées et les réglages sont conservés.</p>
       </div>
       <div class="carte">
+        <h3>Google Drive</h3>
+        <div class="grille-reglages">
+          <label for="drive-client">Client ID OAuth</label>
+          <input type="text" id="drive-client" placeholder="Identifiant client Google (xxx.apps.googleusercontent.com)" spellcheck="false" autocomplete="off" />
+        </div>
+        <div class="ligne-boutons">
+          <button id="btn-drive-auth" class="btn-primaire">Autoriser l'accès</button>
+          <button id="btn-drive-envoyer">Envoyer vers Drive</button>
+          <button id="btn-drive-charger">Charger depuis Drive</button>
+        </div>
+        <div id="drive-liste" class="cachee"></div>
+        <div id="drive-statut" class="ia-statut cachee"></div>
+        <p class="aide">Nécessite un identifiant OAuth Google créé pour ce site (Cloud Console, origine autorisée : ikkiamonrah.github.io). L'application n'accède qu'aux fichiers qu'elle crée elle-même.</p>
+      </div>
+      <div class="carte">
+        <h3>Sauvegarde</h3>
+        <div class="grille-reglages">
+          <label for="sauvegarde-freq">Fréquence</label>
+          <select id="sauvegarde-freq">
+            <option value="manuelle">Manuelle</option>
+            <option value="quotidienne">Quotidienne</option>
+            <option value="hebdomadaire">Hebdomadaire</option>
+          </select>
+        </div>
+        <div class="ligne-boutons">
+          <button id="btn-sauvegarde" class="btn-primaire">Sauvegarder maintenant</button>
+          <button id="btn-restaurer-sauvegarde">Restaurer la sauvegarde locale</button>
+        </div>
+        <div id="sauvegarde-statut" class="ia-statut cachee"></div>
+        <p class="aide">La sauvegarde locale copie les idées dans le navigateur, à l'abri d'une réinitialisation accidentelle. Lorsque l'accès Drive est autorisé, « Sauvegarder maintenant » envoie aussi une copie sur Drive. Les sauvegardes quotidiennes et hebdomadaires s'effectuent automatiquement à l'ouverture de l'application.</p>
+      </div>
+      <div class="carte">
         <h3>À propos</h3>
         <p class="aide" id="apropos"></p>
       </div>
