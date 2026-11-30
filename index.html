@@ -18,13 +18,13 @@
 <body>
   <header class="entete">
     <div class="entete-interieur">
-      <button id="btn-reglages-haut" class="btn-reglages-haut" aria-label="Réglages" title="Réglages">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.34 1.87l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.7 1.7 0 00-1.87-.34 1.7 1.7 0 00-1 1.55V21a2 2 0 11-4 0v-.09a1.7 1.7 0 00-1-1.55 1.7 1.7 0 00-1.87.34l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.7 1.7 0 00.34-1.87 1.7 1.7 0 00-1.55-1H3a2 2 0 110-4h.09a1.7 1.7 0 001.55-1 1.7 1.7 0 00-.34-1.87l-.06-.06a2 2 0 112.83-2.83l.06.06a1.7 1.7 0 001.87.34h.09a1.7 1.7 0 001-1.55V3a2 2 0 114 0v.09a1.7 1.7 0 001 1.55h.09a1.7 1.7 0 001.87-.34l.06-.06a2 2 0 112.83 2.83l-.06.06a1.7 1.7 0 00-.34 1.87v.09a1.7 1.7 0 001.55 1H21a2 2 0 110 4h-.09a1.7 1.7 0 00-1.55 1z"/></svg>
-      </button>
       <div class="marque">
         <img src="icons/icon.svg" alt="" width="26" height="26" />
         <h1>Gestion des idées</h1>
       </div>
+      <button id="btn-reglages-haut" class="btn-reglages-haut" aria-label="Réglages" title="Réglages">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.34 1.87l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.7 1.7 0 00-1.87-.34 1.7 1.7 0 00-1 1.55V21a2 2 0 11-4 0v-.09a1.7 1.7 0 00-1-1.55 1.7 1.7 0 00-1.87.34l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.7 1.7 0 00.34-1.87 1.7 1.7 0 00-1.55-1H3a2 2 0 110-4h.09a1.7 1.7 0 001.55-1 1.7 1.7 0 00-.34-1.87l-.06-.06a2 2 0 112.83-2.83l.06.06a1.7 1.7 0 001.87.34h.09a1.7 1.7 0 001-1.55V3a2 2 0 114 0v.09a1.7 1.7 0 001 1.55h.09a1.7 1.7 0 001.87-.34l.06-.06a2 2 0 112.83 2.83l-.06.06a1.7 1.7 0 00-.34 1.87v.09a1.7 1.7 0 001.55 1H21a2 2 0 110 4h-.09a1.7 1.7 0 00-1.55 1z"/></svg>
+      </button>
     </div>
   </header>
 
@@ -141,6 +141,9 @@
             <option value="analyser">Analyser (bénéfices, risques, complexité)</option>
             <option value="challenger">Challenger l'idée (points faibles, questions)</option>
             <option value="kpis">Proposer des indicateurs de suivi (KPI)</option>
+            <option value="couts">Estimer les coûts et les gains</option>
+            <option value="risques">Identifier les risques et les parades</option>
+            <option value="deploiement">Définir les étapes de déploiement</option>
             <option value="resume">Rédiger un résumé pour la direction</option>
           </select>
           <button id="ia-lancer" class="btn-primaire">Lancer</button>
@@ -269,9 +272,8 @@
           <label for="edit-statut">Statut</label>
           <select id="edit-statut">
             <option value="nouvelle">Nouvelle</option>
-            <option value="etude">À l'étude</option>
-            <option value="acceptee">Acceptée</option>
-            <option value="refusee">Refusée</option>
+            <option value="etude">En cours</option>
+            <option value="acceptee">Annulée</option>
           </select>
         </div>
         <div class="plein barre-format" id="barre-format-edit" role="toolbar" aria-label="Mise en forme de la description">

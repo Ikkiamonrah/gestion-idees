@@ -1,4 +1,10 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.23 : icône Réglages déplacée en haut à droite de l'en-tête ;
+   trois actions IA supplémentaires (coûts et gains, risques et parades,
+   étapes de déploiement) applicables à l'idée ; fenêtre de modification
+   élargie (760 px, plein écran et description haute sur smartphone) ;
+   statuts revus : À l'étude devient En cours, Acceptée devient Annulée
+   (couleur rouge), Refusée est supprimée et migrée vers Annulée.
    v1.0.22 : réglages accessibles par une icône seule (engrenage de Vinyle
    Collection) posée en haut à gauche de l'en-tête, le bouton « Réglages »
    quitte la barre de navigation du bas qui regroupe les autres onglets.
@@ -60,7 +66,7 @@
    thèmes, statistiques, archive, assistant IA (Mistral AI / Google Gemini),
    réglages, test de clé. */
 
-var VERSION = "1.0.22";
+var VERSION = "1.0.23";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -69,9 +75,8 @@ var SCOPE_DRIVE = "https://www.googleapis.com/auth/drive.file";
 
 var STATUTS = [
   { id: "nouvelle", label: "Nouvelle", classe: "statut-nouvelle" },
-  { id: "etude", label: "À l'étude", classe: "statut-etude" },
-  { id: "acceptee", label: "Acceptée", classe: "statut-acceptee" },
-  { id: "refusee", label: "Refusée", classe: "statut-refusee" },
+  { id: "etude", label: "En cours", classe: "statut-etude" },
+  { id: "acceptee", label: "Annulée", classe: "statut-acceptee" },
   { id: "soldee", label: "Soldée", classe: "statut-soldee" }
 ];
 
@@ -97,7 +102,7 @@ function categoriesUtilisees() {
 
 var IDEES_DEMO = [
   { id: "d1", titre: "Regroupement des lancements de séries similaires", description: "Réduire les temps de changement de format en regroupant les séries proches sur la même semaine.", categorie: "Production", statut: "etude", priorite: "haute", auteur: "A. Loison", date: "2026-11-18", dateMaj: "", archivee: false, dateArchive: "" },
-  { id: "d2", titre: "Checklist visuelle au poste de contrôle", description: "Ajouter une affiche A3 avec les critères d'acceptation photo à chaque poste de contrôle qualité.", categorie: "Qualité", statut: "acceptee", priorite: "normale", auteur: "Équipe VI", date: "2026-11-05", dateMaj: "", archivee: false, dateArchive: "" },
+  { id: "d2", titre: "Checklist visuelle au poste de contrôle", description: "Ajouter une affiche A3 avec les critères d'acceptation photo à chaque poste de contrôle qualité.", categorie: "Qualité", statut: "etude", priorite: "normale", auteur: "Équipe VI", date: "2026-11-05", dateMaj: "", archivee: false, dateArchive: "" },
   { id: "d3", titre: "Marquage au sol des zones de flux", description: "Délimiter clairement les allées piétons et les zones de stockage temporaire.", categorie: "Sécurité", statut: "nouvelle", priorite: "basse", auteur: "Coordinateur secteur", date: "2026-11-25", dateMaj: "", archivee: false, dateArchive: "" }
 ];
 
@@ -114,7 +119,11 @@ var idEnEdition = null;
 function chargerDonnees() {
   try {
     var brut = localStorage.getItem(CLE_DONNEES);
-    if (brut) { idees = JSON.parse(brut); return; }
+    if (brut) {
+      idees = JSON.parse(brut);
+      if (migrerStatuts()) sauvegarder();
+      return;
+    }
     var ancien = localStorage.getItem(CLE_ANCIENNE);
     if (ancien) {
       var liste = JSON.parse(ancien);
@@ -127,13 +136,26 @@ function chargerDonnees() {
   idees = IDEES_DEMO.slice();
 }
 
+/* v1.0.23 : le statut « Refusée » disparaît, les idées concernées
+   deviennent « Annulée » au chargement. */
+function migrerStatuts() {
+  var modifie = false;
+  for (var i = 0; i < idees.length; i++) {
+    if (idees[i] && idees[i].statut === "refusee") {
+      idees[i].statut = "acceptee";
+      modifie = true;
+    }
+  }
+  return modifie;
+}
+
 function completer(i) {
   return {
     id: i.id,
     titre: i.titre,
     description: i.description || "",
     categorie: i.categorie || "",
-    statut: i.statut || "nouvelle",
+    statut: i.statut === "refusee" ? "acceptee" : (i.statut || "nouvelle"),
     priorite: i.priorite || "normale",
     auteur: i.auteur || "Anonyme",
     date: i.date || new Date().toISOString().slice(0, 10),
@@ -586,7 +608,7 @@ function rendreStatistiques() {
     ligneGraph("En cours (" + pctEnCours + " %)", actives.length, maxSuivi, degradeTeinte(262)) +
     ligneGraph("Archivées (" + pctArchivees + " %)", archivees, maxSuivi, "#94a3b8");
 
-  var teintesStatut = { nouvelle: degradeTeinte(262), etude: degradeTeinte(25), acceptee: degradeTeinte(152), refusee: degradeTeinte(0) };
+  var teintesStatut = { nouvelle: degradeTeinte(262), etude: degradeTeinte(25), acceptee: degradeTeinte(0) };
   var parStatut = STATUTS.filter(function (s) { return s.id !== "soldee"; }).map(function (s) {
     return { n: s.label, v: actives.filter(function (i) { return i.statut === s.id; }).length, c: teintesStatut[s.id] };
   });
@@ -664,6 +686,25 @@ function promptIA(idee, action) {
     return "Propose 3 à 4 indicateurs de mesure (KPI) simples et concrets pour suivre l'efficacité de cette idée " +
       "après sa mise en oeuvre (contexte industriel). Pour chaque indicateur : nom, unité de mesure, fréquence de relevé. " +
       "Réponds uniquement la liste, un indicateur par ligne.\n" +
+      "Idée : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
+  }
+  if (action === "couts") {
+    return "Estime les coûts et les gains de cette idée en contexte industriel. Structure la réponse en deux listes : " +
+      "COUTS (investissement, main d'oeuvre, formation, maintenance) et GAINS (productivité, qualité, sécurité, délais), " +
+      "avec pour chaque ligne une estimation qualitative (faible, moyenne, élevée) ou chiffrée si justifiable. " +
+      "Termine par une ligne VERDICT indiquant si le gain probable justifie l'effort.\n" +
+      "Idée : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
+  }
+  if (action === "risques") {
+    return "Identifie les risques concrets de cette idée en contexte industriel et les parades possibles. " +
+      "Pour chaque risque : intitulé court, gravité estimée (faible, moyenne, élevée), parade en une phrase. " +
+      "3 à 5 risques maximum, réponds uniquement la liste.\n" +
+      "Idée : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
+  }
+  if (action === "deploiement") {
+    return "Définis les étapes de déploiement de cette idée sur un site industriel : préparation, pilote, généralisation, " +
+      "ancrage dans le standard. Réponds uniquement par des étapes numérotées, une action précise par étape, " +
+      "avec l'équipe concernée entre crochets quand c'est utile.\n" +
       "Idée : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
   }
   if (action === "resume") {
@@ -751,6 +792,12 @@ function appliquerIA() {
     idee.description = (idee.description ? idee.description + "\n\n" : "") + "Plan d'action :\n" + texte;
   } else if (action === "kpis") {
     idee.description = (idee.description ? idee.description + "\n\n" : "") + "Indicateurs de suivi :\n" + texte;
+  } else if (action === "couts") {
+    idee.description = (idee.description ? idee.description + "\n\n" : "") + "Coûts et gains estimés :\n" + texte;
+  } else if (action === "risques") {
+    idee.description = (idee.description ? idee.description + "\n\n" : "") + "Risques et parades :\n" + texte;
+  } else if (action === "deploiement") {
+    idee.description = (idee.description ? idee.description + "\n\n" : "") + "Étapes de déploiement :\n" + texte;
   } else if (action === "categoriser") {
     var cats = categoriesUtilisees();
     var trouve = null;
