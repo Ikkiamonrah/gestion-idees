@@ -1,8 +1,8 @@
 /* Gestion des idées — application autonome (localStorage)
-   v1.0.2 : éditeur complet, priorités, tri/filtres, thèmes, statistiques,
+   v1.0.3 : éditeur complet, priorités, tri/filtres, thèmes, statistiques,
    archive, assistant IA (Mistral AI / Google Gemini), réglages, test de clé. */
 
-var VERSION = "1.0.2";
+var VERSION = "1.0.3";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
