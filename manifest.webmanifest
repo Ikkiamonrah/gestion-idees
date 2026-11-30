@@ -1,7 +1,7 @@
 {
-  "name": "Gestion des idÃ©es",
-  "short_name": "IdÃ©es",
-  "description": "Collecte, Ã©valuation et suivi des propositions d'amÃ©lioration.",
+  "name": "Gestion des idées",
+  "short_name": "Idées",
+  "description": "Collecte, évaluation et suivi des propositions d'amélioration.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",

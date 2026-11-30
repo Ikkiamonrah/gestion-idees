@@ -1,5 +1,5 @@
-/* Service worker de l'application Â« Gestion des idÃ©es Â».
-   StratÃ©gie : cache d'abord pour les ressources locales, mise Ã  jour en arriÃ¨re-plan. */
+/* Service worker de l'application « Gestion des idées ».
+   Stratégie : cache d'abord pour les ressources locales, mise à jour en arrière-plan. */
 
 const CACHE = "gestion-idees-v1";
 
@@ -44,7 +44,7 @@ self.addEventListener("fetch", (event) => {
         if (reseau && reseau.ok) {
           const copie = reseau.clone();
           caches.open(CACHE).then((cache) => cache.put(event.request, copie));
-      }
+        }
         return reseau;
       }).catch(() => {
         /* hors ligne et absent du cache : page d'accueil en dernier recours */
