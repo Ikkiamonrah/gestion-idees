@@ -86,6 +86,7 @@
           <input type="text" id="titre" placeholder="Titre de l'idée *" spellcheck="true" lang="fr" />
           <input type="text" id="auteur" placeholder="Auteur" spellcheck="true" lang="fr" />
           <input type="text" id="categorie" placeholder="Catégorie (libre)" list="liste-categories" spellcheck="true" lang="fr" autocomplete="off" />
+          <input type="text" id="projet" placeholder="Projet (libre)" list="liste-projets" spellcheck="true" lang="fr" autocomplete="off" />
           <select id="priorite">
             <option value="basse">Priorité basse</option>
             <option value="normale" selected>Priorité normale</option>
@@ -105,6 +106,7 @@
                data-placeholder="Description (contexte, bénéfice attendu)"></div>
         </div>
         <datalist id="liste-categories"></datalist>
+        <datalist id="liste-projets"></datalist>
       </section>
     </section>
 
@@ -118,6 +120,7 @@
         <div class="carte"><h3>Répartition par priorité</h3><div id="graph-priorite" class="graph"></div></div>
       </div>
       <div class="carte"><h3>Répartition par catégorie</h3><div id="graph-categorie" class="graph"></div></div>
+      <div class="carte"><h3>Top 5 des projets</h3><div id="graph-projets" class="graph"></div></div>
     </section>
 
     <!-- Vue Archive -->
@@ -258,6 +261,10 @@
         <div>
           <label for="edit-categorie">Catégorie</label>
           <input type="text" id="edit-categorie" placeholder="Catégorie" list="liste-categories" spellcheck="true" lang="fr" autocomplete="off" />
+        </div>
+        <div>
+          <label for="edit-projet">Projet</label>
+          <input type="text" id="edit-projet" placeholder="Projet" list="liste-projets" spellcheck="true" lang="fr" autocomplete="off" />
         </div>
         <div>
           <label for="edit-priorite">Priorité</label>

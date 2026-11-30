@@ -1,4 +1,8 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.27 : fiches cliquables (un appui sur la carte ouvre la modification,
+   hors boutons et sélecteur de statut) et nom de projet sur chaque idée
+   (saisie, édition, badge bleu sur la fiche, autocomplétion) inclus dans
+   les statistiques avec un top 5 des projets.
    v1.0.26 : numéros de version et de service worker alignés ; le cache
    porte désormais le numéro de version de l'application (gestion-idees-1.0.26).
    v1.0.25 : icônes des onglets Stats et IA alignées sur celles de Vinyle
@@ -71,7 +75,7 @@
    thèmes, statistiques, archive, assistant IA (Mistral AI / Google Gemini),
    réglages, test de clé. */
 
-var VERSION = "1.0.26";
+var VERSION = "1.0.27";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -103,6 +107,22 @@ function categoriesUtilisees() {
   }
   liste.sort(function (a, b) { return a.localeCompare(b, "fr"); });
   return liste;
+}
+
+function projetsUtilises() {
+  var vues = {};
+  var liste = [];
+  for (var i = 0; i < idees.length; i++) {
+    var p = (idees[i].projet || "").trim();
+    if (p && !vues[p.toLowerCase()]) { vues[p.toLowerCase()] = p; liste.push(p); }
+  }
+  liste.sort(function (a, b) { return a.localeCompare(b, "fr"); });
+  return liste;
+}
+
+function remplirProjets() {
+  var projets = projetsUtilises();
+  $("liste-projets").innerHTML = projets.map(function (p) { return '<option value="' + echapper(p) + '"></option>'; }).join("");
 }
 
 var IDEES_DEMO = [
@@ -162,6 +182,7 @@ function completer(i) {
     categorie: i.categorie || "",
     statut: i.statut === "refusee" ? "acceptee" : (i.statut || "nouvelle"),
     priorite: i.priorite || "normale",
+    projet: i.projet || "",
     auteur: i.auteur || "Anonyme",
     date: i.date || new Date().toISOString().slice(0, 10),
     dateMaj: i.dateMaj || "",
@@ -406,7 +427,7 @@ function rendreListe() {
       (filtreStatut === "tous" || i.statut === filtreStatut) &&
       (cat === "toutes" || i.categorie === cat) &&
       (prio === "toutes" || i.priorite === prio) &&
-      (!q || (i.titre + " " + texteBrut(i.description) + " " + i.auteur).toLowerCase().indexOf(q) >= 0);
+      (!q || (i.titre + " " + texteBrut(i.description) + " " + i.auteur + " " + (i.projet || "") + " " + (i.categorie || "")).toLowerCase().indexOf(q) >= 0);
   });
   visibles = trierIdees(visibles);
 
@@ -434,6 +455,7 @@ function carteIdee(i, archive) {
         '<div class="idee-titre">' +
           '<h3>' + echapper(i.titre) + '</h3>' +
           '<span class="badge ' + pr.classe + '">' + pr.label + '</span>' +
+          (i.projet ? '<span class="badge projet">' + echapper(i.projet) + '</span>' : '') +
           (i.categorie ? '<span class="badge">' + echapper(i.categorie) + '</span>' : '') +
           '<span class="badge statut ' + st.classe + '">' + st.label + '</span>' +
         '</div>' +
@@ -467,6 +489,7 @@ function remplirCategories() {
 function rendre() {
   rendreStatsMini();
   remplirCategories();
+  remplirProjets();
   rendreFiltres();
   rendreListe();
 }
@@ -481,6 +504,7 @@ function ajouterIdee() {
     titre: titre,
     description: lireEditeur($("description")),
     categorie: $("categorie").value.trim(),
+    projet: $("projet").value.trim(),
     auteur: $("auteur").value.trim() || "Anonyme",
     statut: "nouvelle",
     priorite: $("priorite").value,
@@ -489,6 +513,8 @@ function ajouterIdee() {
   sauvegarder();
   $("titre").value = "";
   $("auteur").value = "";
+  $("categorie").value = "";
+  $("projet").value = "";
   $("description").innerHTML = "";
   $("priorite").value = "normale";
   rendre();
@@ -542,6 +568,7 @@ function ouvrirEdition(id) {
   $("edit-titre").value = i.titre;
   $("edit-auteur").value = i.auteur;
   $("edit-categorie").value = i.categorie;
+  $("edit-projet").value = i.projet || "";
   $("edit-priorite").value = i.priorite;
   remplirStatutsEdition(i);
   $("edit-description").innerHTML = descriptionHTML(i.description);
@@ -562,6 +589,7 @@ function enregistrerEdition() {
   i.titre = titre;
   i.auteur = $("edit-auteur").value.trim() || "Anonyme";
   i.categorie = $("edit-categorie").value.trim();
+  i.projet = $("edit-projet").value.trim();
   i.priorite = $("edit-priorite").value;
   i.statut = $("edit-statut").value;
   i.description = lireEditeur($("edit-description"));
@@ -642,6 +670,25 @@ function rendreStatistiques() {
     });
     var maxC = Math.max.apply(null, parCat.map(function (x) { return x.v; }));
     $("graph-categorie").innerHTML = parCat.map(function (x) { return ligneGraph(x.n, x.v, maxC); }).join("");
+  }
+
+  /* Top 5 des projets : toutes idées confondues (actives et archivées),
+     un projet ne perd pas sa place quand ses idées sont soldées. */
+  var vuesProjet = {};
+  var compteProjet = [];
+  for (var q = 0; q < idees.length; q++) {
+    var pj = (idees[q].projet || "").trim();
+    if (!pj) continue;
+    var cleP = pj.toLowerCase();
+    if (!vuesProjet[cleP]) { vuesProjet[cleP] = compteProjet.length; compteProjet.push({ n: pj, v: 0 }); }
+    compteProjet[vuesProjet[cleP]].v++;
+  }
+  compteProjet.sort(function (a, b) { return b.v - a.v || a.n.localeCompare(b.n, "fr"); });
+  if (!compteProjet.length) {
+    $("graph-projets").innerHTML = '<p class="vide">Aucun projet renseigné.</p>';
+  } else {
+    var maxP = compteProjet[0].v;
+    $("graph-projets").innerHTML = compteProjet.slice(0, 5).map(function (x) { return ligneGraph(x.n, x.v, maxP); }).join("");
   }
 }
 
@@ -1164,6 +1211,9 @@ function brancherEvenements() {
       ouvrirEdition(id);
     } else if (e.target.closest('[data-action="archiver"]')) {
       archiver(id);
+    } else if (!e.target.closest("select") && !e.target.closest("button")) {
+      /* Fiche cliquable : un appui ailleurs sur la carte ouvre la modification. */
+      ouvrirEdition(id);
     }
   });
 
@@ -1185,6 +1235,7 @@ function brancherEvenements() {
     if (e.target.closest('[data-action="editer"]')) ouvrirEdition(id);
     else if (e.target.closest('[data-action="restaurer"]')) restaurer(id);
     else if (e.target.closest('[data-action="purger"]')) purger(id);
+    else if (!e.target.closest("button")) ouvrirEdition(id);
   });
 
   brancherEditeur("description", "barre-format");

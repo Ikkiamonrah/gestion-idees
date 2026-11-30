@@ -113,7 +113,8 @@ h3 { font-size: 10.5px; color: var(--muted2); text-transform: uppercase; letter-
 .vide { text-align: center; color: var(--muted2); padding: 48px 20px; line-height: 1.7; }
 
 /* = Collection Vinyle : .card display:flex / .card .body / .card .t / .card .s = */
-.idee { display: flex; gap: 12px; }
+.idee { display: flex; gap: 12px; cursor: pointer; }
+.idee button, .idee select { cursor: pointer; }
 .idee-corps { flex: 1; min-width: 0; }
 .idee-titre { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .idee-titre h3 { margin: 0; font-weight: 650; font-size: 15px; color: var(--fg);
@@ -129,6 +130,8 @@ h3 { font-size: 10.5px; color: var(--muted2); text-transform: uppercase; letter-
 .badge { display: inline-block; background: rgba(139, 92, 246, 0.15); color: var(--accenttx); border-radius: 6px;
   padding: 2px 9px; font-size: 11.5px; margin: 6px 6px 0 0; }
 .statut-etude, .prio-haute { background: rgba(249, 115, 22, 0.15); color: var(--def1); }
+/* Projet : badge distinct, teinte bleutée. */
+.badge.projet { background: rgba(59, 130, 246, 0.15); color: #7ca6f8; }
 .statut-acceptee { background: rgba(239, 68, 68, 0.15); color: var(--del); }
 .prio-urgente { background: rgba(239, 68, 68, 0.15); color: var(--del); }
 .statut-nouvelle, .prio-normale { background: rgba(139, 92, 246, 0.15); color: var(--accenttx); }
