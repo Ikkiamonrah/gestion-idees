@@ -1,4 +1,7 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.19 : la date du fichier de sauvegarde Drive « sav_gestion_idees_AAAA-MM-JJ.json »
+   porte désormais sur l'horloge locale de l'appareil plutôt que l'heure UTC,
+   qui avançait le nom sur le jour suivant en fin de soirée.
    v1.0.18 : fichiers de sauvegarde Drive renommés « sav_gestion_idees_AAAA-MM-JJ.json »
    (un fichier par journée, mis à jour en cas de nouvel envoi le même jour au lieu
    de créer un doublon).
@@ -47,7 +50,7 @@
    thèmes, statistiques, archive, assistant IA (Mistral AI / Google Gemini),
    réglages, test de clé. */
 
-var VERSION = "1.0.18";
+var VERSION = "1.0.19";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -249,6 +252,15 @@ function trouver(id) {
 }
 
 function aujourdhui() { return new Date().toISOString().slice(0, 10); }
+
+/* Date locale AAAA-MM-JJ (fuseau de l'appareil) : l'heure UTC décalerait le
+   nom de la sauvegarde sur le jour suivant en fin de soirée (après 23 h à
+   l'heure d'hiver en France, après 22 h à l'heure d'été). */
+function dateLocale() {
+  var d = new Date();
+  var deux = function (n) { return (n < 10 ? "0" : "") + n; };
+  return d.getFullYear() + "-" + deux(d.getMonth() + 1) + "-" + deux(d.getDate());
+}
 
 function nouvelId() {
   return (crypto.randomUUID) ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2);
@@ -883,7 +895,7 @@ function contenuSauvegarde() {
 }
 
 function nomSauvegardeDrive() {
-  return "sav_gestion_idees_" + aujourdhui() + ".json";
+  return "sav_gestion_idees_" + dateLocale() + ".json";
 }
 
 function envoyerVersDrive() {
