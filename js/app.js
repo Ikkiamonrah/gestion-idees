@@ -1,4 +1,7 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.22 : réglages accessibles par une icône seule (engrenage de Vinyle
+   Collection) posée en haut à gauche de l'en-tête, le bouton « Réglages »
+   quitte la barre de navigation du bas qui regroupe les autres onglets.
    v1.0.21 : icône de l'onglet « Ajouter » alignée sur celle de l'application
    Vinyle Collection : un disque (cercle) traversé d'une croix, au lieu du
    simple signe plus.
@@ -57,7 +60,7 @@
    thèmes, statistiques, archive, assistant IA (Mistral AI / Google Gemini),
    réglages, test de clé. */
 
-var VERSION = "1.0.21";
+var VERSION = "1.0.22";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -308,6 +311,8 @@ function changerVue(nouvelle) {
   for (var j = 0; j < boutons.length; j++) {
     boutons[j].classList.toggle("actif", boutons[j].getAttribute("data-vue") === nouvelle);
   }
+  var boutonReglagesHaut = $("btn-reglages-haut");
+  if (boutonReglagesHaut) boutonReglagesHaut.classList.toggle("actif", nouvelle === "reglages");
   if (nouvelle === "statistiques") rendreStatistiques();
   if (nouvelle === "archive") rendreArchive();
   if (nouvelle === "ia") remplirSelectIA();
@@ -1086,6 +1091,10 @@ function brancherEvenements() {
   $("nav").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-vue]");
     if (b) changerVue(b.getAttribute("data-vue"));
+  });
+
+  $("btn-reglages-haut").addEventListener("click", function () {
+    changerVue("reglages");
   });
 
   $("btn-ajouter").addEventListener("click", ajouterIdee);
