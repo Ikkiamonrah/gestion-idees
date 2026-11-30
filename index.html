@@ -30,6 +30,10 @@
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.2 11.2c0-1-.6-1.6-1.1-2.3C4.6 8.2 4.2 7.7 4.2 6.9a3.8 3.8 0 0 1 7.6 0c0 .8-.4 1.3-.9 2-.5.7-1.1 1.3-1.1 2.3z"/><path d="M6.5 13.4h3"/></svg>
       <span>Idées</span>
     </button>
+    <button data-vue="ajouter">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10"/><path d="M3 8h10"/></svg>
+      <span>Ajouter</span>
+    </button>
     <button data-vue="statistiques">
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 13V9"/><path d="M8 13V3"/><path d="M13 13V6"/></svg>
       <span>Statistiques</span>
@@ -52,7 +56,31 @@
     <!-- Vue Idées -->
     <section id="vue-idees" class="vue">
       <section class="stats-mini" id="stats-mini"></section>
+      <section class="barre-outils">
+        <input type="search" id="recherche" placeholder="Rechercher…" />
+        <select id="tri">
+          <option value="recent">Tri : plus récentes</option>
+          <option value="ancien">Tri : plus anciennes</option>
+          <option value="priorite">Tri : priorité</option>
+          <option value="titre">Tri : titre</option>
+        </select>
+        <select id="filtre-categorie"></select>
+        <select id="filtre-priorite">
+          <option value="toutes">Toutes priorités</option>
+          <option value="urgente">Urgente</option>
+          <option value="haute">Haute</option>
+          <option value="normale">Normale</option>
+          <option value="basse">Basse</option>
+        </select>
+        <div class="filtres" id="filtres"></div>
+      </section>
 
+      <section id="liste" class="liste"></section>
+      <p id="vide" class="vide cachee">Aucune idée ne correspond à ces critères.</p>
+    </section>
+
+    <!-- Vue Ajouter -->
+    <section id="vue-ajouter" class="vue cachee">
       <section class="carte carte-formulaire">
         <h2>Soumettre une idée</h2>
         <div class="grille-formulaire">
@@ -79,28 +107,6 @@
         </div>
         <datalist id="liste-categories"></datalist>
       </section>
-
-      <section class="barre-outils">
-        <input type="search" id="recherche" placeholder="Rechercher…" />
-        <select id="tri">
-          <option value="recent">Tri : plus récentes</option>
-          <option value="ancien">Tri : plus anciennes</option>
-          <option value="priorite">Tri : priorité</option>
-          <option value="titre">Tri : titre</option>
-        </select>
-        <select id="filtre-categorie"></select>
-        <select id="filtre-priorite">
-          <option value="toutes">Toutes priorités</option>
-          <option value="urgente">Urgente</option>
-          <option value="haute">Haute</option>
-          <option value="normale">Normale</option>
-          <option value="basse">Basse</option>
-        </select>
-        <div class="filtres" id="filtres"></div>
-      </section>
-
-      <section id="liste" class="liste"></section>
-      <p id="vide" class="vide cachee">Aucune idée ne correspond à ces critères.</p>
     </section>
 
     <!-- Vue Statistiques -->

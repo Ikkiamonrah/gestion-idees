@@ -1,4 +1,8 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.20 : formulaire de saisie dissocié du listing dans un onglet
+   « Ajouter » propre, placé à droite de l'onglet « Idées » dans la
+   navigation ; après un ajout, l'application revient au listing pour
+   montrer l'idée créée.
    v1.0.19 : la date du fichier de sauvegarde Drive « sav_gestion_idees_AAAA-MM-JJ.json »
    porte désormais sur l'horloge locale de l'appareil plutôt que l'heure UTC,
    qui avançait le nom sur le jour suivant en fin de soirée.
@@ -50,7 +54,7 @@
    thèmes, statistiques, archive, assistant IA (Mistral AI / Google Gemini),
    réglages, test de clé. */
 
-var VERSION = "1.0.19";
+var VERSION = "1.0.20";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -453,6 +457,8 @@ function ajouterIdee() {
   $("description").innerHTML = "";
   $("priorite").value = "normale";
   rendre();
+  /* Ajout depuis l'onglet dédié : retour au listing pour voir l'idée créée. */
+  if (vue === "ajouter") changerVue("idees");
 }
 
 function archiver(id) {
