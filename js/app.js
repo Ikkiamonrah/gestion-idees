@@ -1,4 +1,6 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.26 : numéros de version et de service worker alignés ; le cache
+   porte désormais le numéro de version de l'application (gestion-idees-1.0.26).
    v1.0.25 : icônes des onglets Stats et IA alignées sur celles de Vinyle
    Collection (barres sur ligne de base, étoile à quatre branches, trait 1,8).
    v1.0.24 : intitulé du menu « Statistiques » raccourci en « Stats ».
@@ -69,7 +71,7 @@
    thèmes, statistiques, archive, assistant IA (Mistral AI / Google Gemini),
    réglages, test de clé. */
 
-var VERSION = "1.0.25";
+var VERSION = "1.0.26";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
