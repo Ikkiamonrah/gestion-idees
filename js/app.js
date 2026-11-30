@@ -1,4 +1,7 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.6 : navigation identique à Collection Vinyle (barre basse en portrait,
+   barre latérale à gauche sur PC et en paysage), suppression du système de
+   vote, correctif du bouton d'import, calage typographique complet.
    v1.0.5 : menu latéral en paysage, statistiques aérées (barres Collection
    Vinyle), statut « Soldée » automatique à l'archivage, catégories libres,
    correcteur orthographique, carte « Toutes » dans les compteurs.
@@ -7,7 +10,7 @@
    thèmes, statistiques, archive, assistant IA (Mistral AI / Google Gemini),
    réglages, test de clé. */
 
-var VERSION = "1.0.5";
+var VERSION = "1.0.6";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -41,9 +44,9 @@ function categoriesUtilisees() {
 }
 
 var IDEES_DEMO = [
-  { id: "d1", titre: "Regroupement des lancements de séries similaires", description: "Réduire les temps de changement de format en regroupant les séries proches sur la même semaine.", categorie: "Production", statut: "etude", priorite: "haute", votes: 4, auteur: "A. Loison", date: "2026-11-18", dateMaj: "", archivee: false, dateArchive: "" },
-  { id: "d2", titre: "Checklist visuelle au poste de contrôle", description: "Ajouter une affiche A3 avec les critères d'acceptation photo à chaque poste de contrôle qualité.", categorie: "Qualité", statut: "acceptee", priorite: "normale", votes: 7, auteur: "Équipe VI", date: "2026-11-05", dateMaj: "", archivee: false, dateArchive: "" },
-  { id: "d3", titre: "Marquage au sol des zones de flux", description: "Délimiter clairement les allées piétons et les zones de stockage temporaire.", categorie: "Sécurité", statut: "nouvelle", priorite: "basse", votes: 2, auteur: "Coordinateur secteur", date: "2026-11-25", dateMaj: "", archivee: false, dateArchive: "" }
+  { id: "d1", titre: "Regroupement des lancements de séries similaires", description: "Réduire les temps de changement de format en regroupant les séries proches sur la même semaine.", categorie: "Production", statut: "etude", priorite: "haute", auteur: "A. Loison", date: "2026-11-18", dateMaj: "", archivee: false, dateArchive: "" },
+  { id: "d2", titre: "Checklist visuelle au poste de contrôle", description: "Ajouter une affiche A3 avec les critères d'acceptation photo à chaque poste de contrôle qualité.", categorie: "Qualité", statut: "acceptee", priorite: "normale", auteur: "Équipe VI", date: "2026-11-05", dateMaj: "", archivee: false, dateArchive: "" },
+  { id: "d3", titre: "Marquage au sol des zones de flux", description: "Délimiter clairement les allées piétons et les zones de stockage temporaire.", categorie: "Sécurité", statut: "nouvelle", priorite: "basse", auteur: "Coordinateur secteur", date: "2026-11-25", dateMaj: "", archivee: false, dateArchive: "" }
 ];
 
 var idees = [];
@@ -80,7 +83,6 @@ function completer(i) {
     categorie: i.categorie || "",
     statut: i.statut || "nouvelle",
     priorite: i.priorite || "normale",
-    votes: i.votes || 0,
     auteur: i.auteur || "Anonyme",
     date: i.date || new Date().toISOString().slice(0, 10),
     dateMaj: i.dateMaj || "",
@@ -225,8 +227,7 @@ function rendreFiltres() {
 function trierIdees(liste) {
   var ordre = liste.slice();
   if (tri === "ancien") ordre.sort(function (a, b) { return (a.date || "").localeCompare(b.date || ""); });
-  else if (tri === "votes") ordre.sort(function (a, b) { return b.votes - a.votes; });
-  else if (tri === "priorite") ordre.sort(function (a, b) { return rangPriorite(a.priorite) - rangPriorite(b.priorite) || b.votes - a.votes; });
+  else if (tri === "priorite") ordre.sort(function (a, b) { return rangPriorite(a.priorite) - rangPriorite(b.priorite); });
   else if (tri === "titre") ordre.sort(function (a, b) { return a.titre.localeCompare(b.titre); });
   else ordre.sort(function (a, b) { return (b.date || "").localeCompare(a.date || ""); });
   return ordre;
@@ -264,10 +265,6 @@ function carteIdee(i, archive) {
   }
   return (
     '<div class="carte idee" data-id="' + i.id + '">' +
-      (archive ? "" :
-      '<button class="vote" data-action="voter" title="Voter pour cette idée">' +
-        '<span class="fleche">&#9650;</span><span class="nombre">' + i.votes + '</span>' +
-      '</button>') +
       '<div class="idee-corps">' +
         '<div class="idee-titre">' +
           '<h3>' + echapper(i.titre) + '</h3>' +
@@ -282,7 +279,7 @@ function carteIdee(i, archive) {
           '<select class="mini" data-action="statut">' +
             STATUTS.map(function (s) { return '<option value="' + s.id + '"' + (s.id === i.statut ? ' selected' : '') + '>' + s.label + '</option>'; }).join("") +
           '</select>') +
-          boutons +
+          boutons + 
         '</div>' +
       '</div>' +
     '</div>'
@@ -322,7 +319,6 @@ function ajouterIdee() {
     auteur: $("auteur").value.trim() || "Anonyme",
     statut: "nouvelle",
     priorite: $("priorite").value,
-    votes: 0,
     date: aujourdhui()
   }));
   sauvegarder();
@@ -420,15 +416,11 @@ function rendreStatistiques() {
   var total = idees.length;
   var actives = idees.filter(function (i) { return !i.archivee; });
   var archivees = total - actives.length;
-  var votes = 0;
-  for (var v = 0; v < idees.length; v++) votes += idees[v].votes;
   var carte = function (n, l) { return '<div class="carte stat" style="cursor:default"><div class="nombre">' + n + '</div><div class="libelle">' + l + '</div></div>'; };
   $("stat-cartes").innerHTML =
     carte(total, "Total") +
     carte(actives.length, "Actives") +
-    carte(archivees, "Archivées") +
-    carte(votes, "Votes cumulés") +
-    carte(actives.length ? (votes / actives.length).toFixed(1) : "0", "Votes / idée (actives)");
+    carte(archivees, "Archivées");
 
   var teintesStatut = { nouvelle: degradeTeinte(262), etude: degradeTeinte(25), acceptee: degradeTeinte(152), refusee: degradeTeinte(0) };
   var parStatut = STATUTS.filter(function (s) { return s.id !== "soldee"; }).map(function (s) {
@@ -695,10 +687,7 @@ function brancherEvenements() {
     var carte = e.target.closest(".idee");
     if (!carte) return;
     var id = carte.getAttribute("data-id");
-    if (e.target.closest('[data-action="voter"]')) {
-      var i = trouver(id);
-      if (i) { i.votes += 1; sauvegarder(); rendreListe(); rendreStatsMini(); }
-    } else if (e.target.closest('[data-action="editer"]')) {
+    if (e.target.closest('[data-action="editer"]')) {
       ouvrirEdition(id);
     } else if (e.target.closest('[data-action="archiver"]')) {
       archiver(id);
