@@ -1,4 +1,8 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.10 : uniformisation typographique, les contrôles de formulaire (boutons,
+   champs, listes déroulantes) héritent de la police de l'application au lieu de
+   la police native du navigateur ; le champ de recherche s'aligne sur le
+   standard 12,5 px de la barre d'outils Collection Vinyle.
    v1.0.9 : correctif des barres de statistiques (piste et remplissage en div,
    les span ignoraient largeur et hauteur), suivi des actions en cours vs archivées.
    v1.0.8 : transposition intégrale de la feuille de style Collection Vinyle (jetons
@@ -16,7 +20,7 @@
    thèmes, statistiques, archive, assistant IA (Mistral AI / Google Gemini),
    réglages, test de clé. */
 
-var VERSION = "1.0.9";
+var VERSION = "1.0.10";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";

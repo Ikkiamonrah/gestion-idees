@@ -46,6 +46,14 @@ html[data-theme="sombre"] {
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
+/* Uniformité typographique (v1.0.10) : les contrôles de formulaire (button, input,
+   select, textarea) n'héritent pas spontanément de la police de :root dans tous
+   les navigateurs et retombaient sur la police native du système (taille et
+   graisse distinctes, notamment dans le formulaire d'enregistrement des idées).
+   Ils héritent désormais tous de la police de l'application, comme le reste
+   de l'interface ; leurs tailles restent celles du référentiel Collection Vinyle. */
+button, input, select, textarea { font-family: inherit; }
+
 /* = Collection Vinyle : body (flex column ajouté : maintien du pied en bas) = */
 body { margin: 0; padding: 0 0 84px 0; min-height: 100vh;
   display: flex; flex-direction: column; color: var(--fg);
@@ -161,7 +169,8 @@ button:disabled { opacity: .5; }
 
 /* = Collection Vinyle : .fbar (barre d'outils) = */
 .barre-outils { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
-.barre-outils input[type="search"] { flex: 1 1 130px; min-width: 120px; width: auto; margin-bottom: 0; }
+.barre-outils input[type="search"] { flex: 1 1 130px; min-width: 120px; width: auto; margin-bottom: 0;
+  font-size: 12.5px; padding: 8px 12px; -webkit-appearance: none; }
 .barre-outils select { flex: 1; min-width: 0; width: auto; margin: 0; padding: 8px 22px 8px 9px; font-size: 12.5px;
   background-position: right 8px center; }
 
