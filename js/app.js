@@ -1,10 +1,13 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.5 : menu latéral en paysage, statistiques aérées (barres Collection
+   Vinyle), statut « Soldée » automatique à l'archivage, catégories libres,
+   correcteur orthographique, carte « Toutes » dans les compteurs.
    v1.0.4 : trame graphique standardisée Collection Vinyle (accent violet,
    dégradés, en-tête verre dépoli) ; éditeur complet, priorités, tri/filtres,
    thèmes, statistiques, archive, assistant IA (Mistral AI / Google Gemini),
    réglages, test de clé. */
 
-var VERSION = "1.0.4";
+var VERSION = "1.0.5";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -13,7 +16,8 @@ var STATUTS = [
   { id: "nouvelle", label: "Nouvelle", classe: "statut-nouvelle" },
   { id: "etude", label: "À l'étude", classe: "statut-etude" },
   { id: "acceptee", label: "Acceptée", classe: "statut-acceptee" },
-  { id: "refusee", label: "Refusée", classe: "statut-refusee" }
+  { id: "refusee", label: "Refusée", classe: "statut-refusee" },
+  { id: "soldee", label: "Soldée", classe: "statut-soldee" }
 ];
 
 var PRIORITES = [
@@ -23,7 +27,18 @@ var PRIORITES = [
   { id: "basse", label: "Basse", classe: "prio-basse" }
 ];
 
-var CATEGORIES = ["Production", "Qualité", "Sécurité", "Organisation", "Autre"];
+/* Catégories : aucune liste préétablie, elles sont définies librement
+   par l'utilisateur et déduites des idées enregistrées. */
+function categoriesUtilisees() {
+  var vues = {};
+  var liste = [];
+  for (var i = 0; i < idees.length; i++) {
+    var c = (idees[i].categorie || "").trim();
+    if (c && !vues[c.toLowerCase()]) { vues[c.toLowerCase()] = c; liste.push(c); }
+  }
+  liste.sort(function (a, b) { return a.localeCompare(b, "fr"); });
+  return liste;
+}
 
 var IDEES_DEMO = [
   { id: "d1", titre: "Regroupement des lancements de séries similaires", description: "Réduire les temps de changement de format en regroupant les séries proches sur la même semaine.", categorie: "Production", statut: "etude", priorite: "haute", votes: 4, auteur: "A. Loison", date: "2026-11-18", dateMaj: "", archivee: false, dateArchive: "" },
@@ -62,7 +77,7 @@ function completer(i) {
     id: i.id,
     titre: i.titre,
     description: i.description || "",
-    categorie: i.categorie || "Autre",
+    categorie: i.categorie || "",
     statut: i.statut || "nouvelle",
     priorite: i.priorite || "normale",
     votes: i.votes || 0,
@@ -170,11 +185,15 @@ function changerVue(nouvelle) {
 
 function rendreStatsMini() {
   var html = "";
+  var actives = 0;
+  for (var t = 0; t < idees.length; t++) if (!idees[t].archivee) actives++;
+  html += '<div class="stat' + (filtreStatut === "tous" ? " actif" : "") + '" data-statut="tous"><div class="nombre">' + actives + '</div><div class="libelle">Toutes</div></div>';
   for (var i = 0; i < STATUTS.length; i++) {
     var s = STATUTS[i];
+    if (s.id === "soldee") continue;
     var n = 0;
     for (var j = 0; j < idees.length; j++) if (!idees[j].archivee && idees[j].statut === s.id) n++;
-    html += '<div class="stat" data-statut="' + s.id + '"><div class="nombre">' + n + '</div><div class="libelle">' + s.label + '</div></div>';
+    html += '<div class="stat' + (filtreStatut === s.id ? " actif" : "") + '" data-statut="' + s.id + '"><div class="nombre">' + n + '</div><div class="libelle">' + s.label + '</div></div>';
   }
   $("stats-mini").innerHTML = html;
   var cartes = $("stats-mini").querySelectorAll(".stat");
@@ -188,7 +207,8 @@ function rendreStatsMini() {
 
 function rendreFiltres() {
   var actives = idees.filter(function (i) { return !i.archivee; });
-  var boutons = [{ id: "tous", label: "Toutes (" + actives.length + ")" }].concat(STATUTS.map(function (s) { return { id: s.id, label: s.label }; }));
+  var visibles = STATUTS.filter(function (s) { return s.id !== "soldee"; });
+  var boutons = [{ id: "tous", label: "Toutes (" + actives.length + ")" }].concat(visibles.map(function (s) { return { id: s.id, label: s.label }; }));
   $("filtres").innerHTML = boutons.map(function (b) {
     return '<button data-filtre="' + b.id + '" class="' + (filtreStatut === b.id ? "actif" : "") + '">' + b.label + '</button>';
   }).join("");
@@ -252,7 +272,7 @@ function carteIdee(i, archive) {
         '<div class="idee-titre">' +
           '<h3>' + echapper(i.titre) + '</h3>' +
           '<span class="badge ' + pr.classe + '">' + pr.label + '</span>' +
-          '<span class="badge">' + echapper(i.categorie) + '</span>' +
+          (i.categorie ? '<span class="badge">' + echapper(i.categorie) + '</span>' : '') +
           '<span class="badge statut ' + st.classe + '">' + st.label + '</span>' +
         '</div>' +
         (i.description ? '<p class="description">' + echapper(i.description) + '</p>' : '') +
@@ -269,8 +289,22 @@ function carteIdee(i, archive) {
   );
 }
 
+function remplirCategories() {
+  var cats = categoriesUtilisees();
+  $("liste-categories").innerHTML = cats.map(function (c) { return '<option value="' + echapper(c) + '"></option>'; }).join("");
+  var sel = $("filtre-categorie");
+  var courant = sel.value;
+  sel.innerHTML = '<option value="toutes">Toutes catégories</option>' +
+    cats.map(function (c) { return '<option value="' + echapper(c) + '">' + echapper(c) + '</option>'; }).join("");
+  sel.value = "toutes";
+  for (var i = 0; i < cats.length; i++) {
+    if (cats[i] === courant) { sel.value = courant; break; }
+  }
+}
+
 function rendre() {
   rendreStatsMini();
+  remplirCategories();
   rendreFiltres();
   rendreListe();
 }
@@ -284,7 +318,7 @@ function ajouterIdee() {
     id: nouvelId(),
     titre: titre,
     description: $("description").value.trim(),
-    categorie: $("categorie").value,
+    categorie: $("categorie").value.trim(),
     auteur: $("auteur").value.trim() || "Anonyme",
     statut: "nouvelle",
     priorite: $("priorite").value,
@@ -303,6 +337,7 @@ function archiver(id) {
   var i = trouver(id);
   if (!i) return;
   i.archivee = true;
+  i.statut = "soldee";
   i.dateArchive = aujourdhui();
   sauvegarder();
   rendre();
@@ -314,6 +349,7 @@ function restaurer(id) {
   if (!i) return;
   i.archivee = false;
   i.dateArchive = "";
+  if (i.statut === "soldee") i.statut = "etude";
   sauvegarder();
   rendre();
   rendreArchive();
@@ -353,7 +389,7 @@ function enregistrerEdition() {
   if (!titre) { $("edit-titre").focus(); return; }
   i.titre = titre;
   i.auteur = $("edit-auteur").value.trim() || "Anonyme";
-  i.categorie = $("edit-categorie").value;
+  i.categorie = $("edit-categorie").value.trim();
   i.priorite = $("edit-priorite").value;
   i.statut = $("edit-statut").value;
   i.description = $("edit-description").value.trim();
@@ -365,6 +401,11 @@ function enregistrerEdition() {
 }
 
 /* ---------- Vue Statistiques ---------- */
+
+function degradeTeinte(h) {
+  /* Dégradé des barres, calé sur l'application Collection Vinyle. */
+  return "linear-gradient(90deg, hsl(" + h + " 82% 64%), hsl(" + (h + 22) + " 78% 56%))";
+}
 
 function ligneGraph(etiquette, valeur, max, couleur) {
   var pct = max > 0 ? Math.round(valeur / max * 100) : 0;
@@ -389,30 +430,36 @@ function rendreStatistiques() {
     carte(votes, "Votes cumulés") +
     carte(actives.length ? (votes / actives.length).toFixed(1) : "0", "Votes / idée (actives)");
 
-  var parStatut = STATUTS.map(function (s) {
-    return { n: s.label, v: actives.filter(function (i) { return i.statut === s.id; }).length };
+  var teintesStatut = { nouvelle: degradeTeinte(262), etude: degradeTeinte(25), acceptee: degradeTeinte(152), refusee: degradeTeinte(0) };
+  var parStatut = STATUTS.filter(function (s) { return s.id !== "soldee"; }).map(function (s) {
+    return { n: s.label, v: actives.filter(function (i) { return i.statut === s.id; }).length, c: teintesStatut[s.id] };
   });
   var maxS = Math.max.apply(null, parStatut.map(function (x) { return x.v; }));
-  $("graph-statut").innerHTML = parStatut.map(function (x) { return ligneGraph(x.n, x.v, maxS); }).join("");
+  $("graph-statut").innerHTML = parStatut.map(function (x) { return ligneGraph(x.n, x.v, maxS, x.c); }).join("");
 
+  var teintesPrio = { urgente: degradeTeinte(0), haute: degradeTeinte(25), normale: degradeTeinte(262), basse: "#94a3b8" };
   var parPrio = PRIORITES.map(function (p) {
-    return { n: p.label, v: actives.filter(function (i) { return i.priorite === p.id; }).length };
+    return { n: p.label, v: actives.filter(function (i) { return i.priorite === p.id; }).length, c: teintesPrio[p.id] };
   });
   var maxP = Math.max.apply(null, parPrio.map(function (x) { return x.v; }));
-  var couleurs = { Urgente: "#dc2626", Haute: "#ea580c", Normale: "#8b5cf6", Basse: "#94a3b8" };
-  $("graph-priorite").innerHTML = parPrio.map(function (x) { return ligneGraph(x.n, x.v, maxP, couleurs[x.n]); }).join("");
+  $("graph-priorite").innerHTML = parPrio.map(function (x) { return ligneGraph(x.n, x.v, maxP, x.c); }).join("");
 
-  var parCat = CATEGORIES.map(function (c) {
-    return { n: c, v: actives.filter(function (i) { return i.categorie === c; }).length };
-  });
-  var maxC = Math.max.apply(null, parCat.map(function (x) { return x.v; }));
-  $("graph-categorie").innerHTML = parCat.map(function (x) { return ligneGraph(x.n, x.v, maxC); }).join("");
-
-  var top = trierIdees(idees.slice()).sort(function (a, b) { return b.votes - a.votes; }).slice(0, 5);
-  var maxT = top.length ? top[0].votes : 0;
-  $("stat-top").innerHTML = top.length
-    ? top.map(function (i) { return ligneGraph(i.titre + " (" + statutInfo(i.statut).label + ")", i.votes, maxT); }).join("")
-    : '<p class="vide">Aucune idée enregistrée.</p>';
+  var vuesCat = {};
+  var listeCats = [];
+  for (var c = 0; c < actives.length; c++) {
+    var cat = (actives[c].categorie || "").trim();
+    if (cat && !vuesCat[cat.toLowerCase()]) { vuesCat[cat.toLowerCase()] = cat; listeCats.push(cat); }
+  }
+  listeCats.sort(function (a, b) { return a.localeCompare(b, "fr"); });
+  if (!listeCats.length) {
+    $("graph-categorie").innerHTML = '<p class="vide">Aucune catégorie renseignée.</p>';
+  } else {
+    var parCat = listeCats.map(function (c) {
+      return { n: c, v: actives.filter(function (i) { return (i.categorie || "").trim().toLowerCase() === c.toLowerCase(); }).length };
+    });
+    var maxC = Math.max.apply(null, parCat.map(function (x) { return x.v; }));
+    $("graph-categorie").innerHTML = parCat.map(function (x) { return ligneGraph(x.n, x.v, maxC); }).join("");
+  }
 }
 
 /* ---------- Vue Archive ---------- */
@@ -444,8 +491,11 @@ function promptIA(idee, action) {
       "Idée : " + idee.titre + "\nDescription : " + (idee.description || "(vide)");
   }
   if (action === "categoriser") {
-    return "Parmi les catégories suivantes : " + CATEGORIES.join(", ") + ", " +
-      "réponds uniquement la catégorie la plus adaptée à cette idée, sans autre texte.\n" +
+    var cats = categoriesUtilisees();
+    var consigne = cats.length
+      ? "Parmi les catégories déjà utilisées : " + cats.join(", ") + ", réponds uniquement la catégorie la plus adaptée à cette idée, sans autre texte."
+      : "Propose une catégorie pertinente pour cette idée, en un ou deux mots maximum, sans autre texte.";
+    return consigne + "\n" +
       "Idée : " + idee.titre + "\nDescription : " + (idee.description || "(vide)");
   }
   return "Analyse cette idée d'amélioration continue en trois listes courtes : Bénéfices, Risques, Complexité (estimation faible/moyenne/élevée). Réponds de façon concise.\n" +
@@ -527,9 +577,16 @@ function appliquerIA() {
   } else if (action === "plan") {
     idee.description = (idee.description ? idee.description + "\n\n" : "") + "Plan d'action :\n" + texte;
   } else if (action === "categoriser") {
+    var cats = categoriesUtilisees();
     var trouve = null;
-    for (var i = 0; i < CATEGORIES.length; i++) {
-      if (texte.toLowerCase().indexOf(CATEGORIES[i].toLowerCase()) >= 0) { trouve = CATEGORIES[i]; break; }
+    for (var i = 0; i < cats.length; i++) {
+      if (texte.toLowerCase().indexOf(cats[i].toLowerCase()) >= 0) { trouve = cats[i]; break; }
+    }
+    if (!trouve) {
+      var proposition = texte.trim().replace(/^["']+|["']+$/g, "");
+      if (proposition && proposition.length <= 40) {
+        trouve = proposition.charAt(0).toUpperCase() + proposition.slice(1);
+      }
     }
     if (trouve) idee.categorie = trouve;
   }
@@ -651,7 +708,11 @@ function brancherEvenements() {
   $("liste").addEventListener("change", function (e) {
     if (e.target.matches('[data-action="statut"]')) {
       var i = trouver(e.target.closest(".idee").getAttribute("data-id"));
-      if (i) { i.statut = e.target.value; sauvegarder(); rendre(); }
+      if (!i) return;
+      if (e.target.value === "soldee") { archiver(i.id); return; }
+      i.statut = e.target.value;
+      sauvegarder();
+      rendre();
     }
   });
 
