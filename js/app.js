@@ -1,4 +1,7 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.21 : icône de l'onglet « Ajouter » alignée sur celle de l'application
+   Vinyle Collection : un disque (cercle) traversé d'une croix, au lieu du
+   simple signe plus.
    v1.0.20 : formulaire de saisie dissocié du listing dans un onglet
    « Ajouter » propre, placé à droite de l'onglet « Idées » dans la
    navigation ; après un ajout, l'application revient au listing pour
@@ -54,7 +57,7 @@
    thèmes, statistiques, archive, assistant IA (Mistral AI / Google Gemini),
    réglages, test de clé. */
 
-var VERSION = "1.0.20";
+var VERSION = "1.0.21";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
