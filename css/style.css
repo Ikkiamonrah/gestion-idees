@@ -1,441 +1,263 @@
-/* ===== Variables et thèmes =====
-   Trame graphique standardisée sur l'application Collection Vinyle :
-   accent violet dégradé (#8b5cf6 / #6366f1), fond #f2f3f8 (clair) ou #0b0d14 (sombre),
-   cartes translucides à bordure fine sans ombre, en-tête en verre dépoli,
-   navigation en bas (portrait), à gauche (PC et paysage),
-   rayons : cartes 14 px, boutons 12 px, champs 11 px, étiquettes 6 px. ===== */
+/* ===== Gestion des idées — trame transposée intégralement de Collection Vinyle =====
+   Source de vérité : feuille de style de Collection Vinyle (index.html, bloc <style>).
+   Chaque règle reprend les valeurs de Collection Vinyle caractère pour caractère ;
+   seuls les sélecteurs sont traduits (header→.entete, nav→.nav, .wrap→.conteneur,
+   .card→.carte/.idee, .tag→.badge, .btn→.btn-primaire/.btn-succes, .btn.sec→
+   .ligne-boutons button, .statline→.stats-mini, .viewbar→.filtres, .hint→.aide,
+   .empty→.vide, .ins-h→h3, .ibar→.ligne-graph, .modal/.sheet→.modale/.modale-contenu,
+   .mod→.btn-discret, .del→.btn-danger, .fbar→.barre-outils, .row→.ligne-boutons).
+   Jetons renommés à l'identique de Collection Vinyle : --accent, --accent2, --card,
+   --line, --bg, --fg, --muted, --muted2, --accenttx, --btnsec, --btnsectx, --panel,
+   --input, --headbg, --navbg, --overlay, --glow1, --glow2, --grad1, --grad2, --mod,
+   --del, --def1, --phbg, --phic. Seul --ok (statut Acceptée) est hors référentiel.
+   Composants propres à l'application (grilles de formulaire, compteurs, graphes,
+   archive, assistant IA, réglages) composés exclusivement à partir des primitives
+   de Collection Vinyle. Écarts fonctionnels documentés en commentaire. ===== */
+
 :root {
   font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-  --bg: #f2f3f8;
-  --texte: #1b1e27;
-  --texte-2: #5b6373;
-  --texte-3: #6a7183;
-  --carte: rgba(20, 24, 38, 0.045);
-  --panneau: #ffffff;
-  --bordure: rgba(20, 24, 38, 0.14);
-  --champ: rgba(20, 24, 38, 0.05);
-  --primaire: #8b5cf6;
-  --primaire-2: #6366f1;
-  --accent-tx: #6d28d9;
-  --danger: #dc2626;
-  --orange: #c2410c;
-  --vert: #15803d;
-  --bouton-fond: rgba(20, 24, 38, 0.06);
-  --bouton-tx: #3b4152;
-  --entete-fond: rgba(242, 243, 248, 0.8);
-  --voile: rgba(28, 30, 40, 0.35);
-  --lueur-1: rgba(139, 92, 246, 0.10);
-  --lueur-2: rgba(99, 102, 241, 0.07);
-  --degrade-1: #7c3aed;
-  --degrade-2: #4f46e5;
-  --mod: #7c3aed;
-  --rayon: 14px;
+  color-scheme: light;
+  --accent: #8b5cf6; --accent2: #6366f1;
+  --card: rgba(20, 24, 38, 0.045); --line: rgba(20, 24, 38, 0.14);
+  --bg: #f2f3f8; --fg: #1b1e27;
+  --muted: #5b6373; --muted2: #6a7183; --accenttx: #6d28d9;
+  --btnsec: rgba(20, 24, 38, 0.06); --btnsectx: #3b4152;
+  --panel: #ffffff; --input: rgba(20, 24, 38, 0.05);
+  --headbg: rgba(242, 243, 248, 0.8); --navbg: rgba(242, 243, 248, 0.92);
+  --overlay: rgba(28, 30, 40, 0.35); --glow1: rgba(139, 92, 246, 0.10); --glow2: rgba(99, 102, 241, 0.07);
+  --grad1: #7c3aed; --grad2: #4f46e5; --mod: #7c3aed; --del: #dc2626; --def1: #c2410c;
+  --phbg: #e4e6ee; --phic: #aab1c2;
+  --ok: #15803d; /* statut Acceptée : hors référentiel Collection Vinyle */
 }
 
 html[data-theme="sombre"] {
-  --bg: #0b0d14;
-  --texte: #eceef4;
-  --texte-2: #8b93a7;
-  --texte-3: #7d8499;
-  --carte: rgba(255, 255, 255, 0.045);
-  --panneau: #141826;
-  --bordure: rgba(255, 255, 255, 0.09);
-  --champ: rgba(255, 255, 255, 0.05);
-  --accent-tx: #c4b5fd;
-  --danger: #f87171;
-  --orange: #fdba74;
-  --vert: #4ade80;
-  --bouton-fond: rgba(255, 255, 255, 0.07);
-  --bouton-tx: #c6cbda;
-  --entete-fond: rgba(11, 13, 20, 0.75);
-  --voile: rgba(5, 6, 10, 0.7);
-  --lueur-1: rgba(139, 92, 246, 0.18);
-  --lueur-2: rgba(99, 102, 241, 0.12);
-  --degrade-1: #c4b5fd;
-  --degrade-2: #a5b4fc;
-  --mod: #a78bfa;
+  color-scheme: dark;
+  --card: rgba(255, 255, 255, 0.045); --line: rgba(255, 255, 255, 0.09);
+  --bg: #0b0d14; --fg: #eceef4;
+  --muted: #8b93a7; --muted2: #7d8499; --accenttx: #c4b5fd;
+  --btnsec: rgba(255, 255, 255, 0.07); --btnsectx: #c6cbda;
+  --panel: #141826; --input: rgba(255, 255, 255, 0.05);
+  --headbg: rgba(11, 13, 20, 0.75); --navbg: rgba(11, 13, 20, 0.9);
+  --overlay: rgba(5, 6, 10, 0.7); --glow1: rgba(139, 92, 246, 0.18); --glow2: rgba(99, 102, 241, 0.12);
+  --grad1: #c4b5fd; --grad2: #a5b4fc; --mod: #a78bfa; --del: #f87171; --def1: #fdba74;
+  --phbg: #141826; --phic: #3a3f55;
+  --ok: #4ade80;
 }
 
-* { box-sizing: border-box; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-body {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.45;
-  color: var(--texte);
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  padding: 0 0 calc(84px + env(safe-area-inset-bottom));
-  background:
-    radial-gradient(1200px 600px at 80% -10%, var(--lueur-1), transparent 60%),
-    radial-gradient(900px 500px at -10% 30%, var(--lueur-2), transparent 55%),
-    var(--bg);
-}
+/* = Collection Vinyle : body (flex column ajouté : maintien du pied en bas) = */
+body { margin: 0; padding: 0 0 84px 0; min-height: 100vh;
+  display: flex; flex-direction: column; color: var(--fg);
+  background: radial-gradient(1200px 600px at 80% -10%, var(--glow1), transparent 60%),
+              radial-gradient(900px 500px at -10% 30%, var(--glow2), transparent 55%),
+              var(--bg); }
 
-h1 { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: 0.3px; }
-h2 { margin: 0 0 10px; font-size: 13px; font-weight: 600; }
-h3 {
-  margin: 0 0 10px;
-  font-size: 10.5px;
-  font-weight: 700;
-  color: var(--texte-3);
-  text-transform: uppercase;
-  letter-spacing: 0.7px;
-}
-
-/* ===== En-tête et navigation ===== */
-/* En-tête : logo et titre uniquement (comme Collection Vinyle) ;
-   navigation : barre fixe en bas en portrait et sur tablette,
-   barre latérale à gauche sur PC et en paysage. */
-.entete {
-  background: var(--entete-fond);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--bordure);
-  position: sticky;
-  top: 0;
-  z-index: 20;
-}
-.entete-interieur {
-  padding: 14px 16px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
+/* = Collection Vinyle : header = */
+.entete { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(14px);
+  background: var(--headbg); padding: 14px 14px; display: flex; align-items: center; gap: 10px;
+  border-bottom: 1px solid var(--line); }
+.entete-interieur { display: contents; }
 .marque { display: flex; align-items: center; gap: 10px; }
-.marque img { border-radius: 8px; }
+.marque img { width: 22px; height: 22px; border-radius: 8px; flex: 0 0 auto; }
+.marque h1 { font-size: 17px; margin: 0; font-weight: 650; letter-spacing: .3px; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
 
-.nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 20;
-  display: flex;
-  background: var(--entete-fond);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-top: 1px solid var(--bordure);
-  padding-bottom: env(safe-area-inset-bottom);
-}
-.nav button {
-  flex: 1;
-  font: inherit;
-  font-size: 11px;
-  color: var(--texte-3);
-  background: none;
-  border: none;
-  border-radius: 0;
-  padding: 9px 0 12px;
-  cursor: pointer;
-  white-space: nowrap;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  transition: color 0.15s, background 0.15s;
-}
-.nav button svg { width: 21px; height: 21px; flex-shrink: 0; }
-.nav button:hover { color: var(--texte); background: none; }
-.nav button.actif { color: var(--mod); background: none; font-weight: 600; }
+/* = Collection Vinyle : nav = */
+.nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--navbg); backdrop-filter: blur(14px);
+  border-top: 1px solid var(--line); display: flex; z-index: 10; padding-bottom: env(safe-area-inset-bottom); }
+.nav button { flex: 1; background: none; border: none; color: var(--muted2); padding: 9px 0 12px; font-size: 11px;
+  cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.nav button svg { width: 21px; height: 21px; }
+.nav button.actif { color: var(--mod); }
 
-/* ===== Structure ===== */
-.conteneur { max-width: 640px; width: 100%; margin: 0 auto; padding: 16px; flex: 1; }
+/* = Collection Vinyle : .wrap (flex:1 et width:100% ajoutés : pied en bas) = */
+.conteneur { padding: 16px; max-width: 640px; margin: 0 auto; width: 100%; flex: 1; }
 .vue.cachee { display: none; }
-.titre-vue { margin: 8px 0 14px; font-size: 16px; }
-.aide { font-size: 12.5px; color: var(--texte-3); margin: 8px 0 0; line-height: 1.6; }
+.cachee { display: none; }
 
-.carte {
-  background: var(--carte);
-  border: 1px solid var(--bordure);
-  border-radius: var(--rayon);
-  padding: 14px;
-  margin-bottom: 10px;
-  transition: border-color 0.2s;
-}
-.carte:active { border-color: var(--primaire); }
+/* = Collection Vinyle : .statline (les compteurs cliquables filtrent la liste) = */
+.stats-mini { display: flex; justify-content: space-around; align-items: center; background: var(--card);
+  border: 1px solid var(--line); border-radius: 12px; padding: 7px 6px; margin-bottom: 12px; }
+.stat { font-size: 12px; color: var(--muted); cursor: pointer; }
+.stat .nombre { display: inline-block; font-size: 15px; font-weight: 700;
+  background: linear-gradient(135deg, var(--grad1), var(--grad2));
+  -webkit-background-clip: text; background-clip: text; color: transparent; margin-right: 3px; }
+.stat .libelle { display: inline; }
+.stat.actif { color: var(--accenttx); }
 
-/* ===== Statistiques mini ===== */
-.stats-mini { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-bottom: 12px; }
-.stat {
-  background: var(--carte);
-  border: 1px solid var(--bordure);
-  border-radius: 12px;
-  padding: 9px;
-  text-align: center;
-  cursor: pointer;
-  transition: border-color 0.15s;
-}
-.stat:active { border-color: var(--primaire); }
-.stat .nombre {
-  font-size: 15px;
-  font-weight: 700;
-  background: linear-gradient(135deg, var(--degrade-1), var(--degrade-2));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.stat.actif { border-color: rgba(139, 92, 246, 0.5); background: rgba(139, 92, 246, 0.1); }
-.stat .libelle { font-size: 11px; color: var(--texte-2); margin-top: 1px; }
+/* = Collection Vinyle : .card (la mise en flex des cartes d'idées est portée par .idee) = */
+.carte { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 10px;
+  transition: border-color .2s; }
+.carte:active { border-color: var(--accent); }
 
-/* ===== Formulaire ===== */
-.grille-formulaire { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 8px; align-items: start; }
-.grille-formulaire textarea { grid-column: 1 / -1; }
+/* Titres : .sheet h3 (16 px) et .ins-h (10,5 px capitales) de Collection Vinyle */
+h2 { margin: 6px 0 14px; font-size: 16px; }
+h3 { font-size: 10.5px; color: var(--muted2); text-transform: uppercase; letter-spacing: .7px; margin: 10px 0 6px; }
 
-input, select, textarea, button {
-  font: inherit;
-  font-size: 14px;
-  border: 1px solid var(--bordure);
-  border-radius: 11px;
-  padding: 10px 12px;
-  background: var(--champ);
-  color: var(--texte);
-  min-width: 0;
-}
-textarea { resize: vertical; }
-input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primaire); }
+/* = Collection Vinyle : .hint = */
+.aide { font-size: 12.5px; color: var(--muted); line-height: 1.6; margin: 6px 0 14px; }
 
-button { cursor: pointer; transition: background 0.15s, border-color 0.15s, color 0.15s; }
-button:disabled { opacity: 0.5; cursor: not-allowed; }
+/* = Collection Vinyle : .empty = */
+.vide { text-align: center; color: var(--muted2); padding: 48px 20px; line-height: 1.7; }
 
-button:not(.btn-primaire):not(.btn-succes):hover:not(:disabled) {
-  border-color: rgba(139, 92, 246, 0.5);
-  color: var(--texte);
-}
-.btn-primaire, .btn-succes {
-  background: linear-gradient(135deg, var(--primaire), var(--primaire-2));
-  border: none;
-  color: #ffffff;
-  font-weight: 600;
-  padding: 10px 14px;
-  box-shadow: 0 4px 16px rgba(139, 92, 246, 0.25);
-}
-.btn-primaire:active, .btn-succes:active { transform: translateY(1px); }
-.btn-primaire:disabled, .btn-succes:disabled { transform: none; }
-.btn-danger { color: var(--danger); }
-.btn-danger:hover:not(:disabled) { border-color: var(--danger); background: rgba(220, 38, 22, 0.08); color: var(--danger); }
-.btn-discret {
-  border: none;
-  background: none;
-  color: var(--mod);
-  padding: 4px 12px 4px 0;
-  font-size: 13px;
-}
-.btn-discret:hover:not(:disabled) { color: var(--mod); text-decoration: underline; background: none; }
-.btn-fichier {
-  display: inline-block;
-  font-size: 14px;
-  background: var(--bouton-fond);
-  color: var(--bouton-tx);
-  cursor: pointer;
-  position: relative;
-}
-/* Champ d'import masqué visuellement mais actif sur tous les navigateurs
-   (l'attribut hidden empêche l'ouverture du sélecteur sur iOS). */
-.btn-fichier input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  overflow: hidden;
-}
-.btn-fichier:hover { border-color: rgba(139, 92, 246, 0.5); color: var(--texte); }
-.ligne-boutons { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-
-/* ===== Barre d'outils ===== */
-.barre-outils { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; align-items: center; }
-.barre-outils input[type="search"] { flex: 1 1 130px; min-width: 120px; }
-.filtres { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
-.filtres button {
-  border-radius: 10px;
-  padding: 7px 10px;
-  font-size: 12px;
-  background: var(--champ);
-  color: var(--texte-2);
-}
-.filtres button.actif {
-  background: rgba(139, 92, 246, 0.18);
-  color: var(--accent-tx);
-  border-color: rgba(139, 92, 246, 0.5);
-  font-weight: 600;
-}
-
-/* ===== Liste des idées ===== */
-.liste { display: grid; gap: 10px; }
+/* = Collection Vinyle : .card display:flex / .card .body / .card .t / .card .s = */
 .idee { display: flex; gap: 12px; }
 .idee-corps { flex: 1; min-width: 0; }
 .idee-titre { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.idee-titre h3 { margin: 0; font-size: 15px; color: var(--texte); font-weight: 650; text-transform: none; letter-spacing: normal; }
-.badge {
-  font-size: 11.5px;
-  font-weight: 600;
-  border-radius: 6px;
-  padding: 2px 9px;
-  background: var(--champ);
-  color: var(--texte-2);
-  border: none;
-  white-space: nowrap;
-}
-.statut-nouvelle { background: rgba(139, 92, 246, 0.15); color: var(--accent-tx); }
-.statut-etude { background: rgba(249, 115, 22, 0.15); color: var(--orange); }
-.statut-acceptee { background: rgba(34, 197, 94, 0.15); color: var(--vert); }
-.statut-refusee { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
-.statut-soldee { background: var(--champ); color: var(--texte-3); }
+.idee-titre h3 { margin: 0; font-weight: 650; font-size: 15px; color: var(--fg);
+  text-transform: none; letter-spacing: normal; }
+.description { color: var(--muted); font-size: 13px; margin-top: 3px; line-height: 1.5;
+  white-space: pre-wrap; overflow-wrap: break-word; }
 
-.prio-urgente { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
-.prio-haute { background: rgba(249, 115, 22, 0.15); color: var(--orange); }
-.prio-normale { background: rgba(139, 92, 246, 0.15); color: var(--accent-tx); }
-.prio-basse { background: var(--champ); color: var(--texte-3); }
+/* = Collection Vinyle : .ins-note (ligne de métadonnées) = */
+.meta { margin-top: 8px; font-size: 12px; color: var(--muted2); line-height: 1.5;
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
-.description { margin: 3px 0 0; font-size: 13px; line-height: 1.5; color: var(--texte-2); overflow-wrap: break-word; white-space: pre-wrap; }
-.meta { margin: 7px 0 0; font-size: 12px; color: var(--texte-3); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-select.mini { font-size: 12px; padding: 6px 10px; width: auto; }
+/* = Collection Vinyle : .tag et .tag.def ; autres statuts composés dans la palette standard = */
+.badge { display: inline-block; background: rgba(139, 92, 246, 0.15); color: var(--accenttx); border-radius: 6px;
+  padding: 2px 9px; font-size: 11.5px; margin: 6px 6px 0 0; }
+.statut-etude, .prio-haute { background: rgba(249, 115, 22, 0.15); color: var(--def1); }
+.statut-acceptee { background: rgba(34, 197, 94, 0.15); color: var(--ok); }
+.statut-refusee, .prio-urgente { background: rgba(239, 68, 68, 0.15); color: var(--del); }
+.statut-nouvelle, .prio-normale { background: rgba(139, 92, 246, 0.15); color: var(--accenttx); }
+.statut-soldee, .prio-basse { background: var(--input); color: var(--muted2); }
 
-.vide { text-align: center; color: var(--texte-3); font-size: 12px; padding: 32px 20px; line-height: 1.7; }
-.cachee { display: none; }
+/* = Collection Vinyle : input / select / textarea / label = */
+input, select, textarea { width: 100%; background: var(--input); border: 1px solid var(--line);
+  color: var(--fg); border-radius: 11px; padding: 11px 12px; font-size: 15px; margin-bottom: 10px; outline: none; }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+textarea { resize: vertical; }
+label { font-size: 12.5px; color: var(--muted); display: block; margin-bottom: 4px; letter-spacing: .2px; }
+select { appearance: none; background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="12" height="8"><path d="M1 1l5 5 5-5" stroke="%238b93a7" stroke-width="1.6" fill="none"/></svg>'); background-repeat: no-repeat; background-position: right 12px center; }
 
-/* ===== Statistiques ===== */
-.cartes-ligne { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 14px; }
-.grille-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.graph { display: flex; flex-direction: column; gap: 9px; }
-/* Barres calées sur l'application Collection Vinyle (.ibar) */
-.ligne-graph { display: flex; align-items: center; gap: 8px; font-size: 12px; }
-.ligne-graph .etiquette {
-  flex: 0 0 88px;
-  color: var(--texte-2);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.barre-piste { flex: 1; background: var(--champ); border-radius: 4px; height: 8px; overflow: hidden; }
-.barre-valeur { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--primaire), var(--primaire-2)); }
-.ligne-graph .valeur { flex: 0 0 24px; font-size: 11.5px; font-weight: 600; text-align: right; color: var(--texte); }
+button { cursor: pointer; }
+button:disabled { opacity: .5; }
 
-/* ===== IA ===== */
-.grille-ia { display: grid; grid-template-columns: 2fr 2fr auto; gap: 8px; }
-.ia-statut { font-size: 11px; color: var(--texte-2); margin-top: 8px; }
-.ia-resultat {
-  margin: 8px 0 0;
-  padding: 10px;
-  background: var(--champ);
-  border: 1px solid var(--bordure);
-  border-radius: 12px;
-  font-size: 12px;
-  white-space: pre-wrap;
-  overflow-wrap: break-word;
-  max-height: 300px;
-  overflow-y: auto;
-  font-family: inherit;
-}
+/* = Collection Vinyle : .btn (dégradé) = */
+.btn-primaire, .btn-succes { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; border: none;
+  border-radius: 12px; padding: 10px 14px; font-size: 14px; font-weight: 600; cursor: pointer;
+  box-shadow: 0 4px 16px rgba(139, 92, 246, 0.25); }
+.btn-primaire:active, .btn-succes:active { transform: translateY(1px); }
 
-/* ===== Réglages ===== */
-.grille-reglages { display: grid; grid-template-columns: 110px 1fr; gap: 8px; align-items: center; }
-.grille-reglages label { font-size: 12px; color: var(--texte-2); }
+/* = Collection Vinyle : .btn.sec (boutons secondaires, regroupés dans .ligne-boutons) = */
+.ligne-boutons button { background: var(--btnsec); color: var(--btnsectx); border: 1px solid var(--line); box-shadow: none;
+  border-radius: 12px; padding: 10px 14px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.ligne-boutons .btn-primaire, .ligne-boutons .btn-succes {
+  background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; border: none;
+  box-shadow: 0 4px 16px rgba(139, 92, 246, 0.25); }
+.ligne-boutons button.btn-danger { color: var(--del); background: none; border: none; box-shadow: none;
+  font-size: 13px; font-weight: 400; padding: 4px 12px 4px 0; cursor: pointer; }
+.ligne-boutons { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+
+/* Bouton d'import : .btn.sec + champ masqué en CSS (correctif iOS) */
+.btn-fichier { display: inline-block; position: relative; cursor: pointer;
+  background: var(--btnsec); color: var(--btnsectx); border: 1px solid var(--line); box-shadow: none;
+  border-radius: 12px; padding: 10px 14px; font-size: 14px; font-weight: 600; }
+.btn-fichier input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden;
+  margin-bottom: 0; padding: 0; border: none; background: none; }
+
+/* = Collection Vinyle : .mod / .del = */
+.btn-discret { color: var(--mod); background: none; border: none; font-size: 13px; cursor: pointer; padding: 4px 12px 4px 0; }
+
+/* = Collection Vinyle : .fbar (barre d'outils) = */
+.barre-outils { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+.barre-outils input[type="search"] { flex: 1 1 130px; min-width: 120px; width: auto; margin-bottom: 0; }
+.barre-outils select { flex: 1; min-width: 0; width: auto; margin: 0; padding: 8px 22px 8px 9px; font-size: 12.5px;
+  background-position: right 8px center; }
+
+/* = Collection Vinyle : .viewbar (filtres de statut et choix de thème) = */
+.filtres { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; width: 100%; }
+.filtres button { flex: 1; background: var(--input); color: var(--muted); border: 1px solid var(--line);
+  border-radius: 10px; padding: 7px 4px; font-size: 12px; cursor: pointer; }
+.filtres button.actif { background: rgba(139, 92, 246, 0.18); color: var(--accenttx); border-color: rgba(139, 92, 246, 0.5); }
 .choix-theme { display: flex; gap: 6px; flex-wrap: wrap; }
-.choix-theme button {
-  font-size: 12.5px;
-  border-radius: 10px;
-  padding: 7px 12px;
-  background: var(--champ);
-  color: var(--texte-2);
-}
-.choix-theme button.actif {
-  background: rgba(139, 92, 246, 0.18);
-  color: var(--accent-tx);
-  border-color: rgba(139, 92, 246, 0.5);
-  font-weight: 600;
-}
+.choix-theme button { flex: 1; background: var(--input); color: var(--muted); border: 1px solid var(--line);
+  border-radius: 10px; padding: 7px 4px; font-size: 12px; cursor: pointer; }
+.choix-theme button.actif { background: rgba(139, 92, 246, 0.18); color: var(--accenttx); border-color: rgba(139, 92, 246, 0.5); }
 
-/* ===== Modale ===== */
-.modale {
-  position: fixed;
-  inset: 0;
-  background: var(--voile);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 50;
-  padding: 16px;
-}
-.modale.cachee { display: none; }
-.modale-contenu {
-  background: var(--panneau);
-  border: 1px solid var(--bordure);
-  border-radius: 18px;
-  padding: 18px;
-  width: 100%;
-  max-width: 640px;
-  max-height: 90vh;
-  overflow-y: auto;
-  margin: 0;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-}
+/* Grilles de saisie : mise en page propre à l'application, champs au standard
+   (les marges du standard sont portées par l'espacement de la grille) */
+.grille-formulaire { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 10px; align-items: start; }
+.grille-formulaire textarea { grid-column: 1 / -1; }
+.grille-formulaire > * { margin-bottom: 0; }
+.grille-ia { display: grid; grid-template-columns: 2fr 2fr auto; gap: 10px; align-items: start; }
+.grille-ia > * { margin-bottom: 0; }
+.grille-reglages { display: grid; grid-template-columns: 110px 1fr; gap: 10px; align-items: center; }
+.grille-reglages > * { margin-bottom: 0; }
 
-/* ===== Pied de page ===== */
-.pied {
-  text-align: center;
-  font-size: 11px;
-  color: var(--texte-3);
-  padding: 10px 12px;
-  border-top: 1px solid var(--bordure);
-  background: var(--entete-fond);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-}
+/* Sélecteur de statut au fil des cartes : = Collection Vinyle .fbar select = */
+select.mini { font-size: 12.5px; padding: 8px 22px 8px 9px; margin: 0; width: auto; min-width: 0;
+  background-position: right 8px center; }
 
-/* ===== Adaptation smartphone / tablette / PC ===== */
+/* = Collection Vinyle : .statswrap (cartes de compteur et graphes) = */
+.cartes-ligne { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px; margin-bottom: 14px; }
+.cartes-ligne .carte { padding: 14px 14px 12px; margin-bottom: 0; text-align: center; }
+.grille-2 { display: flex; flex-direction: column; gap: 14px; }
+.graph { display: flex; flex-direction: column; }
 
-/* Tablette : contenu élargi (comme Collection Vinyle) */
+/* = Collection Vinyle : .statswrap .ibar (barres des statistiques) = */
+.ligne-graph { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.ligne-graph .etiquette { flex: 0 0 108px; font-size: 12.5px; color: var(--muted);
+  font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.barre-piste { flex: 1; height: 8px; border-radius: 4px; background: var(--input); overflow: hidden; }
+.barre-valeur { height: 100%; }
+.ligne-graph .valeur { flex-basis: auto; min-width: 36px; font-size: 12.5px; text-align: right; font-weight: 600; }
+
+/* = Collection Vinyle : .ins / .ins-note (résultat et statut de l'assistant IA) = */
+.ia-statut { font-size: 12px; color: var(--muted2); margin-top: 8px; line-height: 1.5; }
+.ia-resultat { margin-top: 8px; margin-bottom: 14px; padding: 10px 12px; background: var(--card); border: 1px solid var(--line);
+  border-radius: 14px; font-size: 12px; white-space: pre-wrap; overflow-wrap: break-word;
+  max-height: 300px; overflow-y: auto; }
+
+/* = Collection Vinyle : .modal / .sheet = */
+.modale { position: fixed; inset: 0; background: var(--overlay); backdrop-filter: blur(4px);
+  display: none; align-items: flex-start; justify-content: center; z-index: 20; padding: 16px; overflow: auto; }
+.modale:not(.cachee) { display: flex; }
+.modale-contenu { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px;
+  width: 100%; max-width: 520px; margin-top: 24px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); }
+
+/* = Collection Vinyle : pied de page (style en ligne de la référence) = */
+.pied { text-align: center; color: var(--muted2); font-size: 11px; letter-spacing: .3px; padding: 6px 0 18px; }
+
+/* ===== Adaptation écrans ===== */
+
+/* Tablette : = Collection Vinyle @media (min-width: 768px) = */
 @media (min-width: 768px) {
   .conteneur { max-width: 760px; padding: 18px 22px; }
-  .entete-interieur { padding: 14px 22px; }
 }
 
-/* PC : barre latérale à gauche, contenu large (comme Collection Vinyle) */
+/* PC : barre latérale, contenu large, statistiques sur deux colonnes
+   = Collection Vinyle @media (min-width: 1100px) = */
 @media (min-width: 1100px) {
-  body { padding: 0 0 16px 168px; }
-  .entete-interieur { padding: 10px 18px; }
   .conteneur { max-width: 1080px; padding: 22px 28px; }
-  .nav {
-    left: 0;
-    right: auto;
-    top: 0;
-    bottom: 0;
-    width: 168px;
-    flex-direction: column;
-    justify-content: flex-start;
-    gap: 4px;
-    padding: 14px 10px;
-    border-top: none;
-    border-right: 1px solid var(--bordure);
-    overflow-y: auto;
-  }
-  .nav button {
-    flex: 0 0 auto;
-    flex-direction: row;
-    justify-content: flex-start;
-    gap: 10px;
-    font-size: 12.5px;
-    padding: 11px 12px;
-    border-radius: 10px;
-  }
-  .nav button:hover { background: var(--bouton-fond); }
+  .grille-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+  .nav { left: 0; right: auto; top: 0; bottom: 0; width: 168px; flex-direction: column;
+    justify-content: flex-start; gap: 4px; padding: 14px 10px;
+    border-top: none; border-right: 1px solid var(--line); }
+  .nav button { flex: 0 0 auto; flex-direction: row; justify-content: flex-start; gap: 10px;
+    font-size: 12.5px; padding: 11px 12px; border-radius: 10px; }
   .nav button.actif { background: rgba(139, 92, 246, 0.16); }
   .nav button svg { width: 20px; height: 20px; }
+  body { padding: 0 0 16px 168px; }
+  .entete { padding: 10px 18px; }
 }
 
-/* Grands écran : statistiques sur deux colonnes, repli en dessous */
-@media (max-width: 1023px) {
-  .grille-2 { grid-template-columns: 1fr; }
+/* Téléphone en paysage : barre latérale compacte
+   = Collection Vinyle @media (orientation: landscape) and (max-height: 500px) and (max-width: 1099px) = */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1099px) {
+  .conteneur { max-width: 760px; padding: 10px 14px; }
+  .nav { left: 0; right: auto; top: 0; bottom: 0; width: 64px; flex-direction: column;
+    border-top: none; border-right: 1px solid var(--line);
+    padding-bottom: 0; padding-left: env(safe-area-inset-left); }
+  .nav button { font-size: 9.5px; padding: 6px 0 7px; gap: 2px; }
+  .nav button svg { width: 18px; height: 18px; }
+  body { padding: 0 0 8px calc(64px + env(safe-area-inset-left)); }
+  .entete { padding: 8px 12px; }
+  .vide { padding: 18px 14px; }
 }
 
-/* Smartphone */
+/* Smartphone : grilles de saisie propres à l'application */
 @media (max-width: 767px) {
-  .entete-interieur { padding: 10px 12px; }
   .grille-formulaire { grid-template-columns: 1fr 1fr; }
   .grille-formulaire textarea { grid-column: 1 / -1; }
   #btn-ajouter { grid-column: 1 / -1; }
@@ -443,33 +265,7 @@ select.mini { font-size: 12px; padding: 6px 10px; width: auto; }
   .barre-outils select { flex: 1 1 45%; }
 }
 
-/* Téléphone en paysage : rail compact à gauche, comme Collection Vinyle */
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 1099px) {
-  body { padding: 0 0 8px calc(64px + env(safe-area-inset-left)); }
-  .nav {
-    left: 0;
-    right: auto;
-    top: 0;
-    bottom: 0;
-    width: 64px;
-    flex-direction: column;
-    gap: 2px;
-    padding: 8px 0 0 env(safe-area-inset-left);
-    border-top: none;
-    border-right: 1px solid var(--bordure);
-    overflow: hidden auto;
-    -webkit-overflow-scrolling: touch;
-  }
-  .nav button { font-size: 9.5px; gap: 2px; padding: 6px 0 7px; }
-  .nav button svg { width: 18px; height: 18px; }
-  .entete { position: static; }
-  .conteneur { padding: 10px 14px; }
-  .stats-mini { margin-bottom: 8px; }
-  .carte { padding: 10px; margin-bottom: 8px; }
-  .vue { display: grid; }
-}
-
-/* Curseur précis (PC) : survol des cartes, comme Collection Vinyle */
+/* Curseur précis (PC) : survol des cartes = Collection Vinyle */
 @media (hover: hover) and (pointer: fine) {
-  .carte:hover { border-color: var(--primaire); }
+  .carte:hover { border-color: var(--accent); }
 }
