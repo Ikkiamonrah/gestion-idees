@@ -1,4 +1,5 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.48 : vue Kanban simplifiee : les idees actives sont reparties en colonnes par statut (Nouvelle, En cours, Annulee, Stand-by), un appui sur une fiche ouvre sa modification, un appui long suivi d un glissement la deplace vers une autre colonne (statut mis a jour et enregistre).
    v1.0.47 : numerotation lisible des idees (exemple 2026-001) : numero court et stable affiche sur les fiches et dans la fenetre de modification, attribue une seule fois, par annee et dans l ordre chronologique, chercheable, conserve a l import et a la sauvegarde.
    v1.0.46 : icones PNG haute resolution ajoutees (64, 180, 192, 512, maskable 512), l icone de lancement n est plus pixelisee.
    v1.0.45 : repartition par categorie des statistiques desormais etablie sur toutes les idees (actives et archivees), comme le top 5 des projets.
@@ -101,7 +102,7 @@
    réglages, test de clé.
 */
 
-var VERSION = "1.0.47";
+var VERSION = "1.0.48";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -597,6 +598,7 @@ function changerVue(nouvelle) {
   var boutonReglagesHaut = $("btn-reglages-haut");
   if (boutonReglagesHaut) boutonReglagesHaut.classList.toggle("actif", nouvelle === "reglages");
   if (nouvelle === "statistiques") rendreStatistiques();
+  if (nouvelle === "kanban") rendreKanban();
   if (nouvelle === "archive") rendreArchive();
   if (nouvelle === "ia") remplirSelectIA();
   if (nouvelle === "reglages") remplirReglages();
@@ -737,6 +739,190 @@ function rendre() {
   remplirProjets();
   rendreFiltres();
   rendreListe();
+  rendreKanban();
+}
+
+/* ---------- Vue Kanban (v1.0.48) ---------- */
+
+/* Vue simplifiée : les idées actives sont réparties en colonnes par
+   statut. Un appui sur une fiche ouvre la fenêtre de modification ;
+   un appui long (260 ms) suivi d'un glissement la déplace vers une
+   autre colonne : le statut est mis à jour, daté et enregistré.
+   Les idées soldées vivent dans l'Archive et n'ont pas de colonne. */
+
+var kanbanGlisse = null;
+var kanbanBlocageClic = false;
+
+function statutsKanban() {
+  return STATUTS.filter(function (s) { return s.id !== "soldee"; });
+}
+
+function carteKanban(i) {
+  var pr = prioriteInfo(i.priorite);
+  return (
+    '<div class="kanban-carte" data-id="' + i.id + '">' +
+      '<div class="idee-titre">' +
+        '<h3>' + echapper(i.titre) + '</h3>' +
+        (i.numero ? '<span class="badge numero">' + echapper(i.numero) + '</span>' : '') +
+      '</div>' +
+      '<div class="kanban-badges">' +
+        '<span class="badge ' + pr.classe + '">' + pr.label + '</span>' +
+        (i.projet ? '<span class="badge projet">' + echapper(i.projet) + '</span>' : '') +
+        (i.categorie ? '<span class="badge">' + echapper(i.categorie) + '</span>' : '') +
+      '</div>' +
+      '<div class="kanban-meta">' + echapper(i.auteur) + ' · ' + i.date + '</div>' +
+    '</div>'
+  );
+}
+
+function rendreKanban() {
+  var colonnes = statutsKanban();
+  var html = "";
+  for (var c = 0; c < colonnes.length; c++) {
+    var s = colonnes[c];
+    var contenu = idees.filter(function (i) { return !i.archivee && i.statut === s.id; });
+    contenu = trierIdees(contenu, "recent");
+    html +=
+      '<div class="kanban-colonne" data-statut="' + s.id + '">' +
+        '<div class="kanban-entete"><span class="kanban-titre">' + s.label + '</span>' +
+        '<span class="kanban-nombre">' + contenu.length + '</span></div>' +
+        '<div class="kanban-cartes">' + contenu.map(carteKanban).join("") + '</div>' +
+      '</div>';
+  }
+  $("kanban").innerHTML = html;
+}
+
+/* Colonne située sous le point (x, y) ; le fantôme porte
+   pointer-events: none et ne masque donc jamais la colonne. */
+function colonneKanban(x, y) {
+  var sous = document.elementFromPoint(x, y);
+  return (sous && sous.closest) ? sous.closest(".kanban-colonne") : null;
+}
+
+function deplacerKanban(id, statutCible) {
+  var i = trouver(id);
+  var cible = statutInfo(statutCible);
+  if (!i || i.archivee || cible.id === "soldee" || i.statut === cible.id) return;
+  i.statut = cible.id;
+  i.dateMaj = aujourdhui();
+  sauvegarder();
+  rendre();
+}
+
+function demarrerGlisseKanban(appui) {
+  var carte = appui.carte;
+  var rect = carte.getBoundingClientRect();
+  kanbanGlisse = {
+    id: appui.id,
+    carte: carte,
+    fantome: null,
+    dx: appui.x - rect.left,
+    dy: appui.y - rect.top,
+    colonneMarquee: null
+  };
+  carte.classList.add("prise");
+  var fantome = carte.cloneNode(true);
+  fantome.classList.remove("prise");
+  fantome.classList.add("fantome");
+  fantome.style.width = rect.width + "px";
+  document.body.appendChild(fantome);
+  kanbanGlisse.fantome = fantome;
+  animerFantomeKanban(appui.x, appui.y);
+  /* Petit retour tactile au décollage de la fiche. */
+  if (typeof navigator !== "undefined" && navigator.vibrate) {
+    try { navigator.vibrate(12); } catch (e) {}
+  }
+}
+
+function animerFantomeKanban(x, y) {
+  if (!kanbanGlisse || !kanbanGlisse.fantome) return;
+  kanbanGlisse.fantome.style.left = (x - kanbanGlisse.dx) + "px";
+  kanbanGlisse.fantome.style.top = (y - kanbanGlisse.dy) + "px";
+}
+
+function marquerColonneKanban(colonne) {
+  if (!kanbanGlisse) return;
+  if (kanbanGlisse.colonneMarquee && kanbanGlisse.colonneMarquee !== colonne) {
+    kanbanGlisse.colonneMarquee.classList.remove("cible");
+  }
+  kanbanGlisse.colonneMarquee = colonne || null;
+  if (colonne) colonne.classList.add("cible");
+}
+
+function arreterGlisseKanban() {
+  if (!kanbanGlisse) return;
+  if (kanbanGlisse.carte) kanbanGlisse.carte.classList.remove("prise");
+  if (kanbanGlisse.fantome && kanbanGlisse.fantome.parentNode) {
+    kanbanGlisse.fantome.parentNode.removeChild(kanbanGlisse.fantome);
+  }
+  if (kanbanGlisse.colonneMarquee) kanbanGlisse.colonneMarquee.classList.remove("cible");
+  kanbanGlisse = null;
+}
+
+function brancherKanban() {
+  var zone = $("kanban");
+  var appui = null;
+  var minuterie = 0;
+
+  zone.addEventListener("pointerdown", function (e) {
+    if (kanbanGlisse) return;
+    if (e.button !== undefined && e.button !== 0) return;
+    var carte = e.target.closest ? e.target.closest(".kanban-carte") : null;
+    if (!carte) return;
+    appui = { carte: carte, id: carte.getAttribute("data-id"), x: e.clientX, y: e.clientY, bouge: false };
+    /* Appui long : la fiche se détache et suit le doigt ; un déplacement
+       avant l'échéance (défilement) annule le glissement. */
+    minuterie = setTimeout(function () {
+      if (appui && !appui.bouge) demarrerGlisseKanban(appui);
+    }, 260);
+  });
+
+  zone.addEventListener("pointermove", function (e) {
+    if (kanbanGlisse) {
+      animerFantomeKanban(e.clientX, e.clientY);
+      marquerColonneKanban(colonneKanban(e.clientX, e.clientY));
+      e.preventDefault();
+      return;
+    }
+    if (!appui) return;
+    var dx = e.clientX - appui.x;
+    var dy = e.clientY - appui.y;
+    if (dx * dx + dy * dy > 100) {
+      appui.bouge = true;
+      clearTimeout(minuterie);
+    }
+  });
+
+  document.addEventListener("pointerup", function (e) {
+    clearTimeout(minuterie);
+    if (!kanbanGlisse) { appui = null; return; }
+    var colonne = colonneKanban(e.clientX, e.clientY);
+    var id = kanbanGlisse.id;
+    arreterGlisseKanban();
+    appui = null;
+    /* Le relâchement qui suit un glissement ne doit pas ouvrir la
+       fenêtre de modification : le prochain clic est neutralisé. */
+    kanbanBlocageClic = true;
+    setTimeout(function () { kanbanBlocageClic = false; }, 400);
+    if (colonne) deplacerKanban(id, colonne.getAttribute("data-statut"));
+  });
+
+  document.addEventListener("pointercancel", function () {
+    clearTimeout(minuterie);
+    arreterGlisseKanban();
+    appui = null;
+  });
+
+  /* Pendant le glissement, le défilement de la planche est suspendu. */
+  zone.addEventListener("touchmove", function (e) {
+    if (kanbanGlisse) e.preventDefault();
+  }, { passive: false });
+
+  zone.addEventListener("click", function (e) {
+    if (kanbanBlocageClic) { kanbanBlocageClic = false; return; }
+    var carte = e.target.closest ? e.target.closest(".kanban-carte") : null;
+    if (carte) ouvrirEdition(carte.getAttribute("data-id"));
+  });
 }
 
 /* ---------- Actions sur les idées ---------- */
@@ -1562,6 +1748,10 @@ function brancherEvenements() {
     else if (e.target.closest('[data-action="purger"]')) purger(id);
     else if (!e.target.closest("button")) ouvrirEdition(id);
   });
+
+  /* v1.0.48 : planche Kanban (appui long puis glissement, appui simple
+     ouvrant la modification). */
+  brancherKanban();
 
   brancherEditeur("description", "barre-format");
   brancherEditeur("edit-description", "barre-format-edit");
