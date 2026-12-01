@@ -231,6 +231,9 @@ button:disabled { opacity: .5; }
 .grille-reglages { display: grid; grid-template-columns: 1fr; gap: 4px; align-items: center; }
 .grille-reglages > * { margin-bottom: 0; }
 .grille-reglages label:not(:first-child) { margin-top: 12px; }
+/* v1.0.44 : colonne Réglages alignée sur Collection Vinyle et Planning
+   Famille (feuille .sheet) : largeur maximale de 520 px, centrée. */
+#vue-reglages { max-width: 520px; margin-left: auto; margin-right: auto; width: 100%; }
 
 /* Éditeur de texte enrichi (descriptions) : barre de mise en forme et zone
    d'édition composées à partir des primitives Collection Vinyle (champ 15 px,

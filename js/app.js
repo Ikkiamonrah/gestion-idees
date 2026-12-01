@@ -1,4 +1,5 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.44 : colonne Reglages alignee sur Collection Vinyle et Planning Famille : largeur maximale de 520 px, centree (feuille de reglages).
    v1.0.43 : menu Reglages elargi a la maniere de Collection Vinyle : libelle au-dessus du champ, champs sur toute la largeur de la carte.
    v1.0.42 : photos et fichiers joints aux idees : bouton Joindre dans le formulaire et l edition, photos compactees (1200 px, JPEG), jusqu a 5 pieces, apercu sur les fiches, ouverture dans un nouvel onglet, alerte si le stockage local est plein.
    v1.0.41 : bouton Rafraichir l application retire des Reglages (carte Application supprimee, fonction et ecouteur associes retires).
@@ -97,7 +98,7 @@
    réglages, test de clé.
 */
 
-var VERSION = "1.0.43";
+var VERSION = "1.0.44";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
