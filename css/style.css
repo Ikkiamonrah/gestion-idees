@@ -243,6 +243,16 @@ select.mini { font-size: 12.5px; padding: 8px 22px 8px 9px; margin: 0; width: au
    graphes (suivi, statut, priorité) priment sur ce défaut. */
 .barre-valeur { height: 100%; background: linear-gradient(90deg, hsl(262 82% 64%), hsl(284 78% 56%)); }
 .ligne-graph .valeur { flex-basis: auto; min-width: 36px; font-size: 12.5px; text-align: right; font-weight: 600; }
+/* v1.0.33 : top 5 des projets — zone du nom elargie et de taille fixe ;
+   le nom passe sur deux lignes avant d'etre tronque, il reste lisible. */
+#graph-projets .ligne-graph .etiquette {
+  flex-basis: 150px;
+  white-space: normal;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
 
 /* = Collection Vinyle : .ins / .ins-note (résultat et statut de l'assistant IA) = */
 .ia-statut { font-size: 12px; color: var(--muted2); margin-top: 8px; line-height: 1.5; }
@@ -314,6 +324,9 @@ select.mini { font-size: 12.5px; padding: 8px 22px 8px 9px; margin: 0; width: au
   .grille-ia { grid-template-columns: 1fr; }
   .barre-outils select { flex: 1 1 45%; }
   .grille-edition { grid-template-columns: 1fr; }
+  /* v1.0.33 : sur smartphone, la zone du nom de projet reste fixe mais
+     plus etroite pour laisser de la place aux barres ; deux lignes. */
+  #graph-projets .ligne-graph .etiquette { flex-basis: 116px; }
   /* Modification plein écran sur smartphone : la fenêtre occupe tout
      l'écran et la zone de description gagne en hauteur. */
   .modale { padding: 0; }
