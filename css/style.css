@@ -212,12 +212,15 @@ button:disabled { opacity: .5; }
 .barre-format button { flex: 0 0 auto; background: var(--input); color: var(--muted); border: 1px solid var(--line);
   border-radius: 8px; padding: 5px 10px; font-size: 12.5px; cursor: pointer; }
 .barre-format button:active { color: var(--accenttx); border-color: rgba(139, 92, 246, 0.5); }
-/* v1.0.35 : cases à cocher des descriptions (éditeur et fiches). */
-span.case { display: inline-block; width: 14px; height: 14px; border: 1.5px solid var(--muted2);
-  border-radius: 4px; background: var(--input); vertical-align: -2px; margin-right: 5px; }
+/* v1.0.35 : cases à cocher des descriptions (éditeur et fiches).
+   v1.0.36 : dimensions en em : la case suit la taille du texte, rendue
+   identique dans l'éditeur (15 px) et sur les fiches (13 px). */
+span.case { display: inline-block; position: relative; width: 0.95em; height: 0.95em;
+  border: 1.5px solid var(--muted2); border-radius: 4px; background: var(--input);
+  vertical-align: -0.18em; margin-right: 0.3em; }
 span.case.cochee { border-color: var(--accent); background: var(--grad1); }
-span.case.cochee::after { content: "✓"; color: #fff; font-size: 11px; font-weight: 700;
-  line-height: 12px; display: block; text-align: center; }
+span.case.cochee::after { content: "✓"; color: #fff; font-size: 0.75em; font-weight: 700;
+  position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-52%); text-align: center; }
 .editeur { width: 100%; min-height: 92px; background: var(--input); border: 1px solid var(--line);
   color: var(--fg); border-radius: 11px; padding: 11px 12px; font-size: 15px; margin-bottom: 10px;
   outline: none; overflow-y: auto; word-wrap: break-word; }

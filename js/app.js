@@ -1,4 +1,5 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.36 : cases a cocher fiabilisees : texte saisi dans une case preserve et replace apres elle, retours a la ligne conserves, cases cliquables directement sur les fiches, rendu identique entre l'editeur et les fiches (dimensions en em).
    v1.0.35 : cases a cocher dans les descriptions (bouton Case dans la barre de mise en forme, clic pour cocher), bouton Ajouter deplace en bas du formulaire, statut Stand-by ajoute (badge bleu, filtres, edition, statistiques).
    v1.0.34 : page Statistiques aeree (cartes et barres plus genereuses) et uniformisee : les zones de repartition par statut et par priorite ont desormais la meme hauteur et leurs barres se repartissent regulierement.
    v1.0.33 : statistiques, zone du nom de projet elargie et de taille fixe (150 px, 116 px sur smartphone), le nom passe sur deux lignes avant troncature.
@@ -89,7 +90,7 @@
    réglages, test de clé.
 */
 
-var VERSION = "1.0.35";
+var VERSION = "1.0.36";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -255,11 +256,14 @@ function assainirFragment(n, dansListe) {
   if (tag === "I" || tag === "EM") return "<i>" + contenu() + "</i>";
   if (tag === "U") return "<u>" + contenu() + "</u>";
   /* v1.0.35 : cases à cocher de la description. Seules les deux formes
-     attendues passent (case libre ou cochée), sans aucun attribut ni
-     enfant : tout autre span est déballé sans ajout de saut de ligne. */
+     attendues passent (case libre ou cochée), sans aucun attribut. Le
+     contenu accidentellement saisi dans la case est préservé : il est
+     rendu après la case (un texte tapé à l'intérieur de la case au
+     moment de l'insertion ne doit pas disparaître à l'enregistrement).
+     Tout autre span est déballé sans ajout de saut de ligne. */
   if (tag === "SPAN") {
     var cls = String(n.className || "");
-    if (cls === "case" || cls === "case cochee") return '<span class="' + cls + '"></span>';
+    if (cls === "case" || cls === "case cochee") return '<span class="' + cls + '"></span>' + contenu();
     return contenu();
   }
   if (tag === "SCRIPT" || tag === "STYLE" || tag === "TEMPLATE" || tag === "IFRAME" ||
@@ -315,11 +319,13 @@ function brancherEditeur(zoneId, barreId) {
     }
   });
   zone.addEventListener("click", function (e) {
-    /* Case à cocher : un clic sur la case la coche ou la décoche. */
+    /* Case à cocher : un clic sur la case la coche ou la décoche. Du
+       texte saisi par accident dans la case est replacé juste après. */
     var c = e.target && e.target.closest ? e.target.closest("span.case") : null;
     if (c) {
       e.preventDefault();
       c.classList.toggle("cochee");
+      while (c.firstChild) c.parentNode.insertBefore(c.firstChild, c.nextSibling);
     }
   });
   zone.addEventListener("input", function () {
@@ -1233,6 +1239,28 @@ function rafraichirApplication() {
 
 /* ---------- Événements ---------- */
 
+function basculerCaseDescription(id, index) {
+  /* v1.0.36 : coche ou décoche, depuis la fiche, la n-ième case de la
+     description. La chaîne enregistrée ne portant que les deux formes
+     canoniques issues de l'assainisseur, la case visée est remplacée
+     par son homologue cochée ou libre. */
+  var i = trouver(id);
+  if (!i || !i.description) return;
+  var recherche = /<span class="case( cochee)?"><\/span>/g;
+  var occurrences = 0, position = -1, taille = 0;
+  var m;
+  while ((m = recherche.exec(i.description)) !== null) {
+    if (occurrences === index) { position = m.index; taille = m[0].length; break; }
+    occurrences++;
+  }
+  if (position === -1) return;
+  var cochee = m[1] ? '<span class="case"></span>' : '<span class="case cochee"></span>';
+  i.description = i.description.slice(0, position) + cochee + i.description.slice(position + taille);
+  i.dateMaj = aujourdhui();
+  sauvegarder();
+  rendre();
+}
+
 function brancherEvenements() {
   $("nav").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-vue]");
@@ -1251,6 +1279,16 @@ function brancherEvenements() {
   $("filtre-priorite").addEventListener("change", rendreListe);
 
   $("liste").addEventListener("click", function (e) {
+    /* v1.0.36 : un appui sur une case à cocher la bascule directement
+       sur la fiche, sans ouvrir la fenêtre de modification. */
+    var caseCliquee = e.target && e.target.closest ? e.target.closest("span.case") : null;
+    if (caseCliquee) {
+      e.preventDefault();
+      var carteCase = e.target.closest(".idee");
+      var casesCarte = carteCase.querySelectorAll("span.case");
+      basculerCaseDescription(carteCase.getAttribute("data-id"), Array.prototype.indexOf.call(casesCarte, caseCliquee));
+      return;
+    }
     var carte = e.target.closest(".idee");
     if (!carte) return;
     var id = carte.getAttribute("data-id");
@@ -1276,6 +1314,14 @@ function brancherEvenements() {
   });
 
   $("liste-archive").addEventListener("click", function (e) {
+    var caseArchivee = e.target && e.target.closest ? e.target.closest("span.case") : null;
+    if (caseArchivee) {
+      e.preventDefault();
+      var carteCaseArchive = e.target.closest(".idee");
+      var casesArchive = carteCaseArchive.querySelectorAll("span.case");
+      basculerCaseDescription(carteCaseArchive.getAttribute("data-id"), Array.prototype.indexOf.call(casesArchive, caseArchivee));
+      return;
+    }
     var carte = e.target.closest(".idee");
     if (!carte) return;
     var id = carte.getAttribute("data-id");
