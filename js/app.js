@@ -1,4 +1,5 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.37 : statistiques, espacement uniforme de 16 px entre chaque zone de la page (titre, compteurs, suivi, repartitions, categories, top 5).
    v1.0.36 : cases a cocher fiabilisees : texte saisi dans une case preserve et replace apres elle, retours a la ligne conserves, cases cliquables directement sur les fiches, rendu identique entre l'editeur et les fiches (dimensions en em).
    v1.0.35 : cases a cocher dans les descriptions (bouton Case dans la barre de mise en forme, clic pour cocher), bouton Ajouter deplace en bas du formulaire, statut Stand-by ajoute (badge bleu, filtres, edition, statistiques).
    v1.0.34 : page Statistiques aeree (cartes et barres plus genereuses) et uniformisee : les zones de repartition par statut et par priorite ont desormais la meme hauteur et leurs barres se repartissent regulierement.
@@ -90,7 +91,7 @@
    réglages, test de clé.
 */
 
-var VERSION = "1.0.36";
+var VERSION = "1.0.37";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";

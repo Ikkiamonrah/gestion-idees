@@ -269,14 +269,17 @@ select.mini { font-size: 12.5px; padding: 8px 22px 8px 9px; margin: 0; width: au
 /* v1.0.34 : page Statistiques aérée et uniformisée — les zones
    « Répartition par statut » et « Répartition par priorité » ont
    exactement la même hauteur (grille à pistes égales) et leurs barres
-   se répartissent régulièrement dans l'espace disponible. */
-#vue-statistiques .titre-vue { margin-bottom: 18px; }
-#vue-statistiques .carte { padding: 16px; margin-bottom: 14px; display: flex; flex-direction: column; }
+   se répartissent régulièrement dans l'espace disponible.
+   v1.0.37 : espacement uniforme : 16 px exactement entre chaque zone
+   (titre, compteurs, suivi, répartitions, catégories, top 5). */
+#vue-statistiques .titre-vue { margin-bottom: 16px; }
+#vue-statistiques .carte { padding: 16px; margin-bottom: 16px; display: flex; flex-direction: column; }
 #vue-statistiques .carte h3 { margin: 12px 0 14px; }
 #vue-statistiques .graph { flex: 1; justify-content: space-between; }
 #vue-statistiques .ligne-graph { margin-bottom: 0; gap: 10px; padding: 5px 0; }
 #vue-statistiques .barre-piste { height: 10px; border-radius: 5px; }
 #vue-statistiques .cartes-ligne { margin-bottom: 16px; }
+#vue-statistiques .grille-2 { margin-bottom: 16px; }
 #vue-statistiques .grille-2 .carte { margin-bottom: 0; }
 
 /* = Collection Vinyle : .ins / .ins-note (résultat et statut de l'assistant IA) = */
