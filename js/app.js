@@ -1,4 +1,5 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.46 : icones PNG haute resolution ajoutees (64, 180, 192, 512, maskable 512), l icone de lancement n est plus pixelisee.
    v1.0.45 : repartition par categorie des statistiques desormais etablie sur toutes les idees (actives et archivees), comme le top 5 des projets.
    v1.0.44 : colonne Reglages alignee sur Collection Vinyle et Planning Famille : largeur maximale de 520 px, centree (feuille de reglages).
    v1.0.43 : menu Reglages elargi a la maniere de Collection Vinyle : libelle au-dessus du champ, champs sur toute la largeur de la carte.
@@ -99,7 +100,7 @@
    réglages, test de clé.
 */
 
-var VERSION = "1.0.45";
+var VERSION = "1.0.46";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
