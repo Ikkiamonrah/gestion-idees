@@ -1,4 +1,5 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.40 : ordre des onglets revu : Idees (position inchangee), Archive, Stats, IA.
    v1.0.39 : ajout d idee integre au menu Idees : onglet Ajouter retire de la navigation, bouton + Ajouter dans la barre d outils, bouton Retour aux idees, touche Echap, onglet Idees actif pendant la saisie.
    v1.0.38 : filtres dans l'archive (recherche, tri, categorie, priorite), calques sur la liste des idees actives, sans filtre par statut.
    v1.0.37 : statistiques, espacement uniforme de 16 px entre chaque zone de la page (titre, compteurs, suivi, repartitions, categories, top 5).
@@ -93,7 +94,7 @@
    réglages, test de clé.
 */
 
-var VERSION = "1.0.39";
+var VERSION = "1.0.40";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
