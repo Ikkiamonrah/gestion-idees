@@ -226,8 +226,11 @@ button:disabled { opacity: .5; }
 #btn-ajouter { grid-column: 1 / -1; margin-top: 4px; padding: 12px; }
 .grille-ia { display: grid; grid-template-columns: 2fr 2fr auto; gap: 10px; align-items: start; }
 .grille-ia > * { margin-bottom: 0; }
-.grille-reglages { display: grid; grid-template-columns: 110px 1fr; gap: 10px; align-items: center; }
+/* v1.0.43 : menu Réglages à la manière de Collection Vinyle : libellé
+   au-dessus du champ, champ sur toute la largeur de la carte. */
+.grille-reglages { display: grid; grid-template-columns: 1fr; gap: 4px; align-items: center; }
 .grille-reglages > * { margin-bottom: 0; }
+.grille-reglages label:not(:first-child) { margin-top: 12px; }
 
 /* Éditeur de texte enrichi (descriptions) : barre de mise en forme et zone
    d'édition composées à partir des primitives Collection Vinyle (champ 15 px,
