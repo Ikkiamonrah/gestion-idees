@@ -1,4 +1,5 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.45 : repartition par categorie des statistiques desormais etablie sur toutes les idees (actives et archivees), comme le top 5 des projets.
    v1.0.44 : colonne Reglages alignee sur Collection Vinyle et Planning Famille : largeur maximale de 520 px, centree (feuille de reglages).
    v1.0.43 : menu Reglages elargi a la maniere de Collection Vinyle : libelle au-dessus du champ, champs sur toute la largeur de la carte.
    v1.0.42 : photos et fichiers joints aux idees : bouton Joindre dans le formulaire et l edition, photos compactees (1200 px, JPEG), jusqu a 5 pieces, apercu sur les fiches, ouverture dans un nouvel onglet, alerte si le stockage local est plein.
@@ -98,7 +99,7 @@
    réglages, test de clé.
 */
 
-var VERSION = "1.0.44";
+var VERSION = "1.0.45";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -850,10 +851,13 @@ function rendreStatistiques() {
   var maxP = Math.max.apply(null, parPrio.map(function (x) { return x.v; }));
   $("graph-priorite").innerHTML = parPrio.map(function (x) { return ligneGraph(x.n, x.v, maxP, x.c); }).join("");
 
+  /* v1.0.45 : répartition par catégorie sur toutes les idées (actives et
+     archivées), comme le top 5 des projets ; une catégorie ne perd pas
+     ses idées quand elles sont soldées. */
   var vuesCat = {};
   var listeCats = [];
-  for (var c = 0; c < actives.length; c++) {
-    var cat = (actives[c].categorie || "").trim();
+  for (var c = 0; c < idees.length; c++) {
+    var cat = (idees[c].categorie || "").trim();
     if (cat && !vuesCat[cat.toLowerCase()]) { vuesCat[cat.toLowerCase()] = cat; listeCats.push(cat); }
   }
   listeCats.sort(function (a, b) { return a.localeCompare(b, "fr"); });
@@ -861,7 +865,7 @@ function rendreStatistiques() {
     $("graph-categorie").innerHTML = '<p class="vide">Aucune catégorie renseignée.</p>';
   } else {
     var parCat = listeCats.map(function (c) {
-      return { n: c, v: actives.filter(function (i) { return (i.categorie || "").trim().toLowerCase() === c.toLowerCase(); }).length };
+      return { n: c, v: idees.filter(function (i) { return (i.categorie || "").trim().toLowerCase() === c.toLowerCase(); }).length };
     });
     var maxC = Math.max.apply(null, parCat.map(function (x) { return x.v; }));
     $("graph-categorie").innerHTML = parCat.map(function (x) { return ligneGraph(x.n, x.v, maxC); }).join("");
