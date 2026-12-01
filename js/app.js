@@ -1,4 +1,5 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.41 : bouton Rafraichir l application retire des Reglages (carte Application supprimee, fonction et ecouteur associes retires).
    v1.0.40 : ordre des onglets revu : Idees (position inchangee), Archive, Stats, IA.
    v1.0.39 : ajout d idee integre au menu Idees : onglet Ajouter retire de la navigation, bouton + Ajouter dans la barre d outils, bouton Retour aux idees, touche Echap, onglet Idees actif pendant la saisie.
    v1.0.38 : filtres dans l'archive (recherche, tri, categorie, priorite), calques sur la liste des idees actives, sans filtre par statut.
@@ -94,7 +95,7 @@
    réglages, test de clé.
 */
 
-var VERSION = "1.0.40";
+var VERSION = "1.0.41";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -1250,26 +1251,6 @@ function reinitialiser() {
   remplirSelectIA();
 }
 
-function rafraichirApplication() {
-  /* Bouton des Réglages : vide le cache technique du service worker, le
-     désinstalle, puis recharge la page pour télécharger la dernière version
-     publiée. Les idées et les réglages (localStorage) ne sont pas touchés. */
-  var etape = function () { window.location.reload(); };
-  if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
-    navigator.serviceWorker.getRegistrations().then(function (inscrits) {
-      return Promise.all(inscrits.map(function (r) { return r.unregister(); }));
-    }).then(function () {
-      if (window.caches && window.caches.keys) {
-        return window.caches.keys().then(function (cles) {
-          return Promise.all(cles.map(function (c) { return window.caches.delete(c); }));
-        });
-      }
-    }).then(etape).catch(etape);
-  } else {
-    etape();
-  }
-}
-
 /* ---------- Événements ---------- */
 
 function basculerCaseDescription(id, index) {
@@ -1404,7 +1385,6 @@ function brancherEvenements() {
     this.value = "";
   });
   $("btn-raz").addEventListener("click", reinitialiser);
-  $("btn-rafraichir").addEventListener("click", rafraichirApplication);
   $("btn-drive-auth").addEventListener("click", autoriserDrive);
   $("btn-drive-envoyer").addEventListener("click", envoyerVersDrive);
   $("btn-drive-charger").addEventListener("click", chargerDepuisDrive);
