@@ -1,4 +1,5 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.30 : sur smartphone, titre et projet de l'onglet Ajouter sur des lignes entieres, description etendue sur toute la hauteur restante, pied de page rapproche de la barre de navigation.
    v1.0.29 : sur smartphone, la hauteur de la zone de description
    s'ajuste dynamiquement : la carte de l'onglet Ajouter remplit
    l'espace restant, la description absorbe la hauteur disponible et le
@@ -80,9 +81,10 @@
    v1.0.4 : trame graphique standardisée Collection Vinyle (accent violet,
    dégradés, en-tête verre dépoli) ; éditeur complet, priorités, tri/filtres,
    thèmes, statistiques, archive, assistant IA (Mistral AI / Google Gemini),
-   réglages, test de clé. */
+   réglages, test de clé.
+*/
 
-var VERSION = "1.0.29";
+var VERSION = "1.0.30";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
