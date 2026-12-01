@@ -1,4 +1,7 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.28 : sur smartphone, le formulaire de l'onglet Ajouter occupe
+   toute la page sous l'en-tête, d'un bord à l'autre, et la zone de
+   description gagne en hauteur (200 px).
    v1.0.27 : fiches cliquables (un appui sur la carte ouvre la modification,
    hors boutons et sélecteur de statut) et nom de projet sur chaque idée
    (saisie, édition, badge bleu sur la fiche, autocomplétion) inclus dans
@@ -75,7 +78,7 @@
    thèmes, statistiques, archive, assistant IA (Mistral AI / Google Gemini),
    réglages, test de clé. */
 
-var VERSION = "1.0.27";
+var VERSION = "1.0.28";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
