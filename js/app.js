@@ -1,4 +1,5 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.31 : restauration d'un fichier JSON anterieur au champ projet (v1.0.27) : le nom de projet d'une idee existante est conserve si la sauvegarde importee n'en contient pas.
    v1.0.30 : sur smartphone, titre et projet de l'onglet Ajouter sur des lignes entieres, description etendue sur toute la hauteur restante, pied de page rapproche de la barre de navigation.
    v1.0.29 : sur smartphone, la hauteur de la zone de description
    s'ajuste dynamiquement : la carte de l'onglet Ajouter remplit
@@ -84,7 +85,7 @@
    réglages, test de clé.
 */
 
-var VERSION = "1.0.30";
+var VERSION = "1.0.31";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -943,7 +944,16 @@ function importerContenuTexte(texte) {
   var liste = data.idees || data;
   if (!Array.isArray(liste)) throw new Error("format");
   if (!window.confirm("Remplacer les " + idees.length + " idées actuelles par " + liste.length + " idées importées ?")) return false;
-  idees = liste.map(completer);
+  /* v1.0.31 : un fichier créé avant le champ projet (v1.0.27) ne doit pas
+     effacer le nom de projet d'une idée existante portant le même
+     identifiant ; le projet connu est conservé si l'importé n'en a pas. */
+  var precedents = {};
+  idees.forEach(function (i) { precedents[i.id] = i; });
+  idees = liste.map(function (i) {
+    var c = completer(i);
+    if (!c.projet && precedents[i.id] && precedents[i.id].projet) c.projet = precedents[i.id].projet;
+    return c;
+  });
   sauvegarder();
   rendre();
   remplirSelectIA();
