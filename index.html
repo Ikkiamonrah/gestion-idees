@@ -93,17 +93,18 @@
             <option value="haute">Priorité haute</option>
             <option value="urgente">Priorité urgente</option>
           </select>
-          <button id="btn-ajouter" class="btn-succes">Ajouter l'idée</button>
           <div class="barre-format" id="barre-format" role="toolbar" aria-label="Mise en forme de la description">
             <button type="button" data-format="bold" title="Gras" aria-label="Gras"><b>G</b></button>
             <button type="button" data-format="italic" title="Italique" aria-label="Italique"><i>I</i></button>
             <button type="button" data-format="underline" title="Souligné" aria-label="Souligné"><u>U</u></button>
             <button type="button" data-format="insertUnorderedList" title="Liste à puces" aria-label="Liste à puces">• Puces</button>
             <button type="button" data-format="insertOrderedList" title="Liste numérotée" aria-label="Liste numérotée">1. Numéros</button>
+            <button type="button" data-format="case" title="Case à cocher" aria-label="Case à cocher">☐ Case</button>
           </div>
           <div id="description" class="editeur" contenteditable="true" role="textbox" aria-multiline="true"
                aria-label="Description" spellcheck="true" lang="fr"
                data-placeholder="Description (contexte, bénéfice attendu)"></div>
+          <button id="btn-ajouter" class="btn-succes">Ajouter l'idée</button>
         </div>
         <datalist id="liste-categories"></datalist>
         <datalist id="liste-projets"></datalist>
@@ -289,6 +290,7 @@
           <button type="button" data-format="underline" title="Souligné" aria-label="Souligné"><u>U</u></button>
           <button type="button" data-format="insertUnorderedList" title="Liste à puces" aria-label="Liste à puces">• Puces</button>
           <button type="button" data-format="insertOrderedList" title="Liste numérotée" aria-label="Liste numérotée">1. Numéros</button>
+          <button type="button" data-format="case" title="Case à cocher" aria-label="Case à cocher">☐ Case</button>
         </div>
         <div class="plein">
           <label for="edit-description">Description</label>

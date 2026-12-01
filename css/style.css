@@ -134,6 +134,8 @@ h3 { font-size: 10.5px; color: var(--muted2); text-transform: uppercase; letter-
 .badge.projet { background: rgba(59, 130, 246, 0.15); color: #7ca6f8; }
 .statut-acceptee { background: rgba(239, 68, 68, 0.15); color: var(--del); }
 .prio-urgente { background: rgba(239, 68, 68, 0.15); color: var(--del); }
+/* v1.0.35 : statut Stand-by, teinte bleue. */
+.statut-standby { background: rgba(59, 130, 246, 0.15); color: #2563eb; }
 .statut-nouvelle, .prio-normale { background: rgba(139, 92, 246, 0.15); color: var(--accenttx); }
 .statut-soldee, .prio-basse { background: var(--input); color: var(--muted2); }
 
@@ -196,6 +198,8 @@ button:disabled { opacity: .5; }
 .grille-formulaire { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 10px; align-items: start; }
 .grille-formulaire .editeur { grid-column: 1 / -1; }
 .grille-formulaire > * { margin-bottom: 0; }
+/* v1.0.35 : bouton d'ajout en bas du formulaire, sur toute la largeur. */
+#btn-ajouter { grid-column: 1 / -1; margin-top: 4px; padding: 12px; }
 .grille-ia { display: grid; grid-template-columns: 2fr 2fr auto; gap: 10px; align-items: start; }
 .grille-ia > * { margin-bottom: 0; }
 .grille-reglages { display: grid; grid-template-columns: 110px 1fr; gap: 10px; align-items: center; }
@@ -208,6 +212,12 @@ button:disabled { opacity: .5; }
 .barre-format button { flex: 0 0 auto; background: var(--input); color: var(--muted); border: 1px solid var(--line);
   border-radius: 8px; padding: 5px 10px; font-size: 12.5px; cursor: pointer; }
 .barre-format button:active { color: var(--accenttx); border-color: rgba(139, 92, 246, 0.5); }
+/* v1.0.35 : cases à cocher des descriptions (éditeur et fiches). */
+span.case { display: inline-block; width: 14px; height: 14px; border: 1.5px solid var(--muted2);
+  border-radius: 4px; background: var(--input); vertical-align: -2px; margin-right: 5px; }
+span.case.cochee { border-color: var(--accent); background: var(--grad1); }
+span.case.cochee::after { content: "✓"; color: #fff; font-size: 11px; font-weight: 700;
+  line-height: 12px; display: block; text-align: center; }
 .editeur { width: 100%; min-height: 92px; background: var(--input); border: 1px solid var(--line);
   color: var(--fg); border-radius: 11px; padding: 11px 12px; font-size: 15px; margin-bottom: 10px;
   outline: none; overflow-y: auto; word-wrap: break-word; }
@@ -364,7 +374,7 @@ select.mini { font-size: 12.5px; padding: 8px 22px 8px 9px; margin: 0; width: au
     flex: 1;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto auto auto auto auto auto 1fr;
+    grid-template-rows: auto auto auto auto auto 1fr auto;
     min-height: 0;
   }
   #vue-ajouter #titre { grid-column: 1 / -1; }

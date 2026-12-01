@@ -1,4 +1,5 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.35 : cases a cocher dans les descriptions (bouton Case dans la barre de mise en forme, clic pour cocher), bouton Ajouter deplace en bas du formulaire, statut Stand-by ajoute (badge bleu, filtres, edition, statistiques).
    v1.0.34 : page Statistiques aeree (cartes et barres plus genereuses) et uniformisee : les zones de repartition par statut et par priorite ont desormais la meme hauteur et leurs barres se repartissent regulierement.
    v1.0.33 : statistiques, zone du nom de projet elargie et de taille fixe (150 px, 116 px sur smartphone), le nom passe sur deux lignes avant troncature.
    v1.0.32 : icone Idees redessinee sur la grille 24 (trait 1.8, coiffes arrondis, culot a deux traits) pour la meme finesse que les autres onglets.
@@ -88,7 +89,7 @@
    réglages, test de clé.
 */
 
-var VERSION = "1.0.34";
+var VERSION = "1.0.35";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -99,6 +100,7 @@ var STATUTS = [
   { id: "nouvelle", label: "Nouvelle", classe: "statut-nouvelle" },
   { id: "etude", label: "En cours", classe: "statut-etude" },
   { id: "acceptee", label: "Annulée", classe: "statut-acceptee" },
+  { id: "standby", label: "Stand-by", classe: "statut-standby" },
   { id: "soldee", label: "Soldée", classe: "statut-soldee" }
 ];
 
@@ -252,6 +254,14 @@ function assainirFragment(n, dansListe) {
   if (tag === "B" || tag === "STRONG") return "<b>" + contenu() + "</b>";
   if (tag === "I" || tag === "EM") return "<i>" + contenu() + "</i>";
   if (tag === "U") return "<u>" + contenu() + "</u>";
+  /* v1.0.35 : cases à cocher de la description. Seules les deux formes
+     attendues passent (case libre ou cochée), sans aucun attribut ni
+     enfant : tout autre span est déballé sans ajout de saut de ligne. */
+  if (tag === "SPAN") {
+    var cls = String(n.className || "");
+    if (cls === "case" || cls === "case cochee") return '<span class="' + cls + '"></span>';
+    return contenu();
+  }
   if (tag === "SCRIPT" || tag === "STYLE" || tag === "TEMPLATE" || tag === "IFRAME" ||
       tag === "OBJECT" || tag === "EMBED" || tag === "SVG" || tag === "IMG" || tag === "A") return "";
   /* Div et autres conteneurs de bloc : déballés, un saut de ligne marque la séparation */
@@ -265,7 +275,7 @@ function assainirHTML(html) {
 }
 
 function contientBaliseMiseEnForme(t) {
-  return /<(b|strong|i|em|u|ul|ol|li|br|p)[\s/>]/i.test(t);
+  return /<(b|strong|i|em|u|ul|ol|li|br|p|span)[\s/>]/i.test(t);
 }
 
 /* Affichage et édition : HTML assaini si mise en forme, texte échappé sinon. */
@@ -295,7 +305,22 @@ function brancherEditeur(zoneId, barreId) {
     if (!b) return;
     e.preventDefault();
     zone.focus();
-    document.execCommand(b.getAttribute("data-format"), false, null);
+    var format = b.getAttribute("data-format");
+    if (format === "case") {
+      /* v1.0.35 : insertion d'une case à cocher à l'emplacement du
+         curseur (insertHTML : navigateurs Chromium et Safari). */
+      document.execCommand("insertHTML", false, '<span class="case"></span>&nbsp;');
+    } else {
+      document.execCommand(format, false, null);
+    }
+  });
+  zone.addEventListener("click", function (e) {
+    /* Case à cocher : un clic sur la case la coche ou la décoche. */
+    var c = e.target && e.target.closest ? e.target.closest("span.case") : null;
+    if (c) {
+      e.preventDefault();
+      c.classList.toggle("cochee");
+    }
   });
   zone.addEventListener("input", function () {
     /* Zone vidée : retirer le <br> résiduel pour restaurer le texte indicatif */
@@ -654,7 +679,7 @@ function rendreStatistiques() {
     ligneGraph("En cours (" + pctEnCours + " %)", actives.length, maxSuivi, degradeTeinte(262)) +
     ligneGraph("Archivées (" + pctArchivees + " %)", archivees, maxSuivi, "#94a3b8");
 
-  var teintesStatut = { nouvelle: degradeTeinte(262), etude: degradeTeinte(25), acceptee: degradeTeinte(0) };
+  var teintesStatut = { nouvelle: degradeTeinte(262), etude: degradeTeinte(25), acceptee: degradeTeinte(0), standby: degradeTeinte(210) };
   var parStatut = STATUTS.filter(function (s) { return s.id !== "soldee"; }).map(function (s) {
     return { n: s.label, v: actives.filter(function (i) { return i.statut === s.id; }).length, c: teintesStatut[s.id] };
   });
