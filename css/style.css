@@ -178,6 +178,9 @@ button:disabled { opacity: .5; }
 
 /* = Collection Vinyle : .fbar (barre d'outils) = */
 .barre-outils { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+#btn-nouvelle-idee { flex: 0 0 auto; white-space: nowrap; }
+.en-tete-formulaire { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+.en-tete-formulaire h2 { margin: 0; }
 .barre-outils input[type="search"] { flex: 1 1 130px; min-width: 120px; width: auto; margin-bottom: 0;
   font-size: 12.5px; padding: 8px 12px; -webkit-appearance: none; }
 .barre-outils select { flex: 1; min-width: 0; width: auto; margin: 0; padding: 8px 22px 8px 9px; font-size: 12.5px;

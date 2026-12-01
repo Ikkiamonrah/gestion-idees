@@ -1,4 +1,5 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.39 : ajout d idee integre au menu Idees : onglet Ajouter retire de la navigation, bouton + Ajouter dans la barre d outils, bouton Retour aux idees, touche Echap, onglet Idees actif pendant la saisie.
    v1.0.38 : filtres dans l'archive (recherche, tri, categorie, priorite), calques sur la liste des idees actives, sans filtre par statut.
    v1.0.37 : statistiques, espacement uniforme de 16 px entre chaque zone de la page (titre, compteurs, suivi, repartitions, categories, top 5).
    v1.0.36 : cases a cocher fiabilisees : texte saisi dans une case preserve et replace apres elle, retours a la ligne conserves, cases cliquables directement sur les fiches, rendu identique entre l'editeur et les fiches (dimensions en em).
@@ -92,7 +93,7 @@
    réglages, test de clé.
 */
 
-var VERSION = "1.0.38";
+var VERSION = "1.0.39";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -406,8 +407,11 @@ function changerVue(nouvelle) {
   for (var i = 0; i < sections.length; i++) sections[i].classList.add("cachee");
   $("vue-" + nouvelle).classList.remove("cachee");
   var boutons = $("nav").querySelectorAll("button");
+  /* v1.0.39 : le formulaire d'ajout vit dans le menu Idées ; l'onglet
+     Idées reste donc actif pendant la saisie. */
+  var cible = nouvelle === "ajouter" ? "idees" : nouvelle;
   for (var j = 0; j < boutons.length; j++) {
-    boutons[j].classList.toggle("actif", boutons[j].getAttribute("data-vue") === nouvelle);
+    boutons[j].classList.toggle("actif", boutons[j].getAttribute("data-vue") === cible);
   }
   var boutonReglagesHaut = $("btn-reglages-haut");
   if (boutonReglagesHaut) boutonReglagesHaut.classList.toggle("actif", nouvelle === "reglages");
@@ -1300,6 +1304,9 @@ function brancherEvenements() {
   });
 
   $("btn-ajouter").addEventListener("click", ajouterIdee);
+  /* v1.0.39 : l'ajout d'idée vit uniquement dans le menu Idées. */
+  $("btn-nouvelle-idee").addEventListener("click", function () { changerVue("ajouter"); });
+  $("btn-annuler-ajout").addEventListener("click", function () { changerVue("idees"); });
   $("titre").addEventListener("keydown", function (e) { if (e.key === "Enter") ajouterIdee(); });
   $("recherche").addEventListener("input", function (e) { recherche = e.target.value; rendreListe(); });
   $("tri").addEventListener("change", function (e) { tri = e.target.value; rendreListe(); });
@@ -1370,7 +1377,12 @@ function brancherEvenements() {
   $("edit-annuler").addEventListener("click", fermerEdition);
   $("edit-enregistrer").addEventListener("click", enregistrerEdition);
   $("modale-edit").addEventListener("click", function (e) { if (e.target === this) fermerEdition(); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") fermerEdition(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    /* Échap referme la fenêtre d'édition ou quitte le formulaire d'ajout. */
+    if (vue === "ajouter") { changerVue("idees"); return; }
+    fermerEdition();
+  });
 
   $("choix-theme").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-theme-pref]");
