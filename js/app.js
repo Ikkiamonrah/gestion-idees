@@ -1,4 +1,5 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.49 : duplication d'une idee (liste et archive, copie active et nouvelle avec un numero frais, champs et pieces conserves), tendance mensuelle des idees creees et soldees dans les statistiques (six derniers mois), recapitulatif hebdomadaire du portefeuille d'idees par l'assistant IA, README du depot mis a jour.
    v1.0.48 : vue Kanban simplifiee : les idees actives sont reparties en colonnes par statut (Nouvelle, En cours, Annulee, Stand-by), un appui sur une fiche ouvre sa modification, un appui long suivi d un glissement la deplace vers une autre colonne (statut mis a jour et enregistre).
    v1.0.47 : numerotation lisible des idees (exemple 2026-001) : numero court et stable affiche sur les fiches et dans la fenetre de modification, attribue une seule fois, par annee et dans l ordre chronologique, chercheable, conserve a l import et a la sauvegarde.
    v1.0.46 : icones PNG haute resolution ajoutees (64, 180, 192, 512, maskable 512), l icone de lancement n est plus pixelisee.
@@ -102,7 +103,7 @@
    réglages, test de clé.
 */
 
-var VERSION = "1.0.48";
+var VERSION = "1.0.49";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -679,10 +680,12 @@ function carteIdee(i, archive) {
   if (!archive) {
     boutons =
       '<button class="btn-discret" data-action="archiver">Archiver</button>' +
+      '<button class="btn-discret" data-action="dupliquer">Dupliquer</button>' +
       '<button class="btn-discret" data-action="editer">Modifier</button>';
   } else {
     boutons =
       '<button class="btn-discret" data-action="editer">Modifier</button>' +
+      '<button class="btn-discret" data-action="dupliquer">Dupliquer</button>' +
       '<button class="btn-discret" data-action="restaurer">Restaurer</button>' +
       '<button class="btn-discret" data-action="purger">Supprimer définitivement</button>';
   }
@@ -979,6 +982,35 @@ function restaurer(id) {
   rendreArchive();
 }
 
+/* v1.0.49 : duplication d'une idée, depuis la liste active ou l'archive.
+   La copie redevient une idée active et nouvelle, datée du jour et dotée
+   d'un numéro frais ; titre, description, catégorie, projet, priorité,
+   auteur et pièces jointes sont conservés. */
+function dupliquerIdee(id) {
+  var i = trouver(id);
+  if (!i) return;
+  var copie = completer({
+    id: nouvelId(),
+    titre: i.titre,
+    description: i.description,
+    categorie: i.categorie,
+    projet: i.projet || "",
+    numero: prochainNumero(aujourdhui().slice(0, 4)),
+    auteur: i.auteur,
+    statut: "nouvelle",
+    priorite: i.priorite,
+    date: aujourdhui(),
+    dateMaj: "",
+    archivee: false,
+    dateArchive: "",
+    pieces: (i.pieces || []).slice()
+  });
+  idees.unshift(copie);
+  sauvegarder();
+  rendre();
+  remplirSelectIA();
+}
+
 function purger(id) {
   if (!window.confirm("Supprimer définitivement cette idée ?")) return;
   idees = idees.filter(function (x) { return x.id !== id; });
@@ -1135,6 +1167,56 @@ function rendreStatistiques() {
     var maxP = compteProjet[0].v;
     $("graph-projets").innerHTML = compteProjet.slice(0, 5).map(function (x) { return ligneGraph(x.n, x.v, maxP); }).join("");
   }
+
+  /* v1.0.49 : tendance mensuelle des six derniers mois, toutes idées
+     confondues : créations (barre violette) et soldées (barre grise),
+     calculées sur la date de création et la date d'archivage. */
+  var MOIS_COURTS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+  var aujM = aujourdhui();
+  var baseM = Number(aujM.slice(0, 4)) * 12 + Number(aujM.slice(5, 7)) - 1;
+  var mois = [];
+  for (var recul = 5; recul >= 0; recul--) {
+    var numeroM = baseM - recul;
+    mois.push({
+      annee: Math.floor(numeroM / 12),
+      m: numeroM % 12,
+      cle: Math.floor(numeroM / 12) + "-" + ("0" + ((numeroM % 12) + 1)).slice(-2),
+      creees: 0,
+      soldes: 0
+    });
+  }
+  for (var t = 0; t < idees.length; t++) {
+    var cleCreee = (idees[t].date || "").slice(0, 7);
+    var cleSoldee = (idees[t].dateArchive || "").slice(0, 7);
+    for (var u = 0; u < mois.length; u++) {
+      if (cleCreee === mois[u].cle) mois[u].creees++;
+      if (cleSoldee === mois[u].cle) mois[u].soldes++;
+    }
+  }
+  var maxMensuel = 0;
+  for (var v = 0; v < mois.length; v++) {
+    if (mois[v].creees > maxMensuel) maxMensuel = mois[v].creees;
+    if (mois[v].soldes > maxMensuel) maxMensuel = mois[v].soldes;
+  }
+  $("graph-mensuelle").innerHTML = maxMensuel === 0
+    ? '<p class="vide">Aucune idée enregistrée.</p>'
+    : mois.map(function (m) { return ligneMensuelle(MOIS_COURTS[m.m] + " " + m.annee, m.creees, m.soldes, maxMensuel); }).join("");
+}
+
+/* v1.0.49 : ligne du graphe mensuel : deux barres fines superposées dans
+   une piste unique, créations en violet (dégradé par défaut) et soldées
+   en gris, sur l'échelle commune des six mois affichés. */
+function ligneMensuelle(etiquette, creees, soldes, max) {
+  var pc = max > 0 ? Math.round(creees / max * 100) : 0;
+  var ps = max > 0 ? Math.round(soldes / max * 100) : 0;
+  return '<div class="ligne-graph ligne-mensuelle">' +
+    '<span class="etiquette">' + echapper(etiquette) + '</span>' +
+    '<div class="barre-piste">' +
+      '<div class="barre-valeur" style="width:' + pc + '%"></div>' +
+      '<div class="barre-valeur barre-soldee" style="width:' + ps + '%"></div>' +
+    '</div>' +
+    '<span class="valeur">' + creees + ' créées · ' + soldes + ' soldées</span>' +
+    '</div>';
 }
 
 /* ---------- Vue Archive ---------- */
@@ -1169,6 +1251,7 @@ function remplirSelectIA() {
 }
 
 function promptIA(idee, action) {
+  if (action === "recap") return promptRecapHebdo();
   if (action === "reformuler") {
     return "Tu es assistant qualité dans une usine. Réécris clairement et professionnellement l'idée suivante. " +
       "Réponds STRICTEMENT au format :\nTITRE: <titre reformulé court>\nDESCRIPTION: <2 à 3 phrases>\n" +
@@ -1227,6 +1310,39 @@ function promptIA(idee, action) {
     "Idée : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
 }
 
+/* v1.0.49 : récapitulatif hebdomadaire du portefeuille d'idées. Le
+   portefeuille entier est transmis (numéro, titre, statut, priorité,
+   projet, dates) et l'assistant rend une synthèse en trois parties :
+   vue d'ensemble, points d'attention, actions de la semaine. */
+function promptRecapHebdo() {
+  var actives = idees.filter(function (i) { return !i.archivee; });
+  var compteStatuts = [];
+  for (var s = 0; s < STATUTS.length; s++) {
+    if (STATUTS[s].id === "soldee") continue;
+    var n = 0;
+    for (var k = 0; k < actives.length; k++) if (actives[k].statut === STATUTS[s].id) n++;
+    if (n) compteStatuts.push(n + " " + STATUTS[s].label.toLowerCase());
+  }
+  var apercu = actives.length
+    ? "Portefeuille : " + actives.length + " idées actives" + (compteStatuts.length ? " (" + compteStatuts.join(", ") + ")" : "") + "."
+    : "Portefeuille : aucune idée active.";
+  var lignes = actives.map(function (i) {
+    return "- [" + (i.numero || "sans numéro") + "] " + i.titre +
+      " | statut : " + statutInfo(i.statut).label +
+      " | priorité : " + prioriteInfo(i.priorite).label +
+      (i.projet ? " | projet : " + i.projet : "") +
+      " | créée le " + i.date +
+      (i.dateMaj ? " | modifiée le " + i.dateMaj : "");
+  }).join("\n");
+  return "Tu es un assistant de pilotage industriel. Rédige le récapitulatif hebdomadaire du portefeuille d'idées d'amélioration, en trois parties titrées exactement :\n" +
+    "VUE D'ENSEMBLE : 2 à 3 lignes factuelles sur l'état et l'évolution du portefeuille.\n" +
+    "POINTS D'ATTENTION : idées urgentes, en attente depuis longtemps ou bloquées, en citant leur numéro entre crochets et la raison en une ligne.\n" +
+    "ACTIONS DE LA SEMAINE : 3 actions concrètes maximum pour faire avancer le portefeuille, une ligne chacune, avec le numéro de l'idée concernée entre crochets.\n" +
+    "Ton factuel et professionnel, pas d'introduction ni de conclusion.\n" +
+    apercu + "\n" +
+    (lignes ? "Idées actives :\n" + lignes : "Aucune idée active dans le portefeuille.");
+}
+
 function appelerMistral(prompt, cle) {
   return fetch("https://api.mistral.ai/v1/chat/completions", {
     method: "POST",
@@ -1259,15 +1375,17 @@ function appelerGemini(prompt, cle) {
 }
 
 function lancerIA() {
+  var action = $("ia-action").value;
   var id = $("ia-idee").value;
-  var idee = trouver(id);
-  if (!idee) { $("ia-statut").textContent = "Aucune idée sélectionnée."; $("ia-statut").classList.remove("cachee"); return; }
+  /* v1.0.49 : le récapitulatif hebdomadaire porte sur l'ensemble du
+     portefeuille : aucune idée sélectionnée n'est nécessaire. */
+  var idee = action === "recap" ? null : trouver(id);
+  if (!idee && action !== "recap") { $("ia-statut").textContent = "Aucune idée sélectionnée."; $("ia-statut").classList.remove("cachee"); return; }
   if (!reglages.iaCle) {
     $("ia-statut").textContent = "Aucune clé API configurée : renseignez-la dans Réglages.";
     $("ia-statut").classList.remove("cachee");
     return;
   }
-  var action = $("ia-action").value;
   $("ia-statut").textContent = "Interrogation en cours…";
   $("ia-statut").classList.remove("cachee");
   $("ia-resultat").classList.add("cachee");
@@ -1714,6 +1832,8 @@ function brancherEvenements() {
       ouvrirEdition(id);
     } else if (e.target.closest('[data-action="archiver"]')) {
       archiver(id);
+    } else if (e.target.closest('[data-action="dupliquer"]')) {
+      dupliquerIdee(id);
     } else if (!e.target.closest("select") && !e.target.closest("button")) {
       /* Fiche cliquable : un appui ailleurs sur la carte ouvre la modification. */
       ouvrirEdition(id);
@@ -1744,6 +1864,7 @@ function brancherEvenements() {
     if (!carte) return;
     var id = carte.getAttribute("data-id");
     if (e.target.closest('[data-action="editer"]')) ouvrirEdition(id);
+    else if (e.target.closest('[data-action="dupliquer"]')) dupliquerIdee(id);
     else if (e.target.closest('[data-action="restaurer"]')) restaurer(id);
     else if (e.target.closest('[data-action="purger"]')) purger(id);
     else if (!e.target.closest("button")) ouvrirEdition(id);
