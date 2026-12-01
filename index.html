@@ -128,6 +128,23 @@
     <section id="vue-archive" class="vue cachee">
       <h2 class="titre-vue">Archive</h2>
       <p class="aide">Idées soldées (acceptées ou refusées) archivées. Elles restent conservées et restaurables.</p>
+      <section class="barre-outils">
+        <input type="search" id="archive-recherche" placeholder="Rechercher…" />
+        <select id="archive-tri">
+          <option value="recent">Tri : plus récentes</option>
+          <option value="ancien">Tri : plus anciennes</option>
+          <option value="priorite">Tri : priorité</option>
+          <option value="titre">Tri : titre</option>
+        </select>
+        <select id="archive-filtre-categorie"></select>
+        <select id="archive-filtre-priorite">
+          <option value="toutes">Toutes priorités</option>
+          <option value="urgente">Urgente</option>
+          <option value="haute">Haute</option>
+          <option value="normale">Normale</option>
+          <option value="basse">Basse</option>
+        </select>
+      </section>
       <section id="liste-archive" class="liste"></section>
       <p id="archive-vide" class="vide cachee">Aucune idée archivée.</p>
     </section>

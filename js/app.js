@@ -1,4 +1,5 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.38 : filtres dans l'archive (recherche, tri, categorie, priorite), calques sur la liste des idees actives, sans filtre par statut.
    v1.0.37 : statistiques, espacement uniforme de 16 px entre chaque zone de la page (titre, compteurs, suivi, repartitions, categories, top 5).
    v1.0.36 : cases a cocher fiabilisees : texte saisi dans une case preserve et replace apres elle, retours a la ligne conserves, cases cliquables directement sur les fiches, rendu identique entre l'editeur et les fiches (dimensions en em).
    v1.0.35 : cases a cocher dans les descriptions (bouton Case dans la barre de mise en forme, clic pour cocher), bouton Ajouter deplace en bas du formulaire, statut Stand-by ajoute (badge bleu, filtres, edition, statistiques).
@@ -91,7 +92,7 @@
    réglages, test de clé.
 */
 
-var VERSION = "1.0.37";
+var VERSION = "1.0.38";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -154,6 +155,10 @@ var vue = "idees";
 var filtreStatut = "tous";
 var tri = "recent";
 var recherche = "";
+/* v1.0.38 : filtres propres à l'archive (recherche, tri, catégorie,
+   priorité), indépendants de ceux de la liste des idées actives. */
+var archiveRecherche = "";
+var archiveTri = "recent";
 var idEnEdition = null;
 
 /* ---------- Stockage ---------- */
@@ -454,11 +459,11 @@ function rendreFiltres() {
   }
 }
 
-function trierIdees(liste) {
+function trierIdees(liste, critere) {
   var ordre = liste.slice();
-  if (tri === "ancien") ordre.sort(function (a, b) { return (a.date || "").localeCompare(b.date || ""); });
-  else if (tri === "priorite") ordre.sort(function (a, b) { return rangPriorite(a.priorite) - rangPriorite(b.priorite); });
-  else if (tri === "titre") ordre.sort(function (a, b) { return a.titre.localeCompare(b.titre); });
+  if (critere === "ancien") ordre.sort(function (a, b) { return (a.date || "").localeCompare(b.date || ""); });
+  else if (critere === "priorite") ordre.sort(function (a, b) { return rangPriorite(a.priorite) - rangPriorite(b.priorite); });
+  else if (critere === "titre") ordre.sort(function (a, b) { return a.titre.localeCompare(b.titre); });
   else ordre.sort(function (a, b) { return (b.date || "").localeCompare(a.date || ""); });
   return ordre;
 }
@@ -474,7 +479,7 @@ function rendreListe() {
       (prio === "toutes" || i.priorite === prio) &&
       (!q || (i.titre + " " + texteBrut(i.description) + " " + i.auteur + " " + (i.projet || "") + " " + (i.categorie || "")).toLowerCase().indexOf(q) >= 0);
   });
-  visibles = trierIdees(visibles);
+  visibles = trierIdees(visibles, tri);
 
   $("vide").classList.toggle("cachee", visibles.length > 0);
   $("liste").innerHTML = visibles.map(function (i) { return carteIdee(i, false); }).join("");
@@ -521,7 +526,15 @@ function carteIdee(i, archive) {
 function remplirCategories() {
   var cats = categoriesUtilisees();
   $("liste-categories").innerHTML = cats.map(function (c) { return '<option value="' + echapper(c) + '"></option>'; }).join("");
-  var sel = $("filtre-categorie");
+  remplirSelectCategories("filtre-categorie", cats);
+  remplirSelectCategories("archive-filtre-categorie", cats);
+}
+
+/* v1.0.38 : options du filtre par catégorie, partagées par la liste des
+   idées actives et l'archive ; la sélection courante est conservée. */
+function remplirSelectCategories(idSelect, cats) {
+  var sel = $(idSelect);
+  if (!sel) return;
   var courant = sel.value;
   sel.innerHTML = '<option value="toutes">Toutes catégories</option>' +
     cats.map(function (c) { return '<option value="' + echapper(c) + '">' + echapper(c) + '</option>'; }).join("");
@@ -740,7 +753,21 @@ function rendreStatistiques() {
 /* ---------- Vue Archive ---------- */
 
 function rendreArchive() {
-  var archivees = idees.filter(function (i) { return i.archivee; });
+  /* v1.0.38 : filtres de l'archive, calqués sur la liste des idées
+     actives (recherche, tri, catégorie, priorité), sans filtre par
+     statut : les idées archivées sont des tâches terminées. */
+  var q = archiveRecherche.toLowerCase();
+  var cat = $("archive-filtre-categorie") ? $("archive-filtre-categorie").value : "toutes";
+  var prio = $("archive-filtre-priorite") ? $("archive-filtre-priorite").value : "toutes";
+  var totalArchivees = idees.filter(function (i) { return i.archivee; }).length;
+  var archivees = idees.filter(function (i) {
+    return i.archivee &&
+      (cat === "toutes" || i.categorie === cat) &&
+      (prio === "toutes" || i.priorite === prio) &&
+      (!q || (i.titre + " " + texteBrut(i.description) + " " + i.auteur + " " + (i.projet || "") + " " + (i.categorie || "")).toLowerCase().indexOf(q) >= 0);
+  });
+  archivees = trierIdees(archivees, archiveTri);
+  $("archive-vide").textContent = totalArchivees > 0 ? "Aucune idée archivée ne correspond à ces critères." : "Aucune idée archivée.";
   $("archive-vide").classList.toggle("cachee", archivees.length > 0);
   $("liste-archive").innerHTML = archivees.map(function (i) { return carteIdee(i, true); }).join("");
 }
@@ -1278,6 +1305,11 @@ function brancherEvenements() {
   $("tri").addEventListener("change", function (e) { tri = e.target.value; rendreListe(); });
   $("filtre-categorie").addEventListener("change", rendreListe);
   $("filtre-priorite").addEventListener("change", rendreListe);
+  /* v1.0.38 : filtres de l'archive, indépendants de la liste active. */
+  $("archive-recherche").addEventListener("input", function (e) { archiveRecherche = e.target.value; rendreArchive(); });
+  $("archive-tri").addEventListener("change", function (e) { archiveTri = e.target.value; rendreArchive(); });
+  $("archive-filtre-categorie").addEventListener("change", rendreArchive);
+  $("archive-filtre-priorite").addEventListener("change", rendreArchive);
 
   $("liste").addEventListener("click", function (e) {
     /* v1.0.36 : un appui sur une case à cocher la bascule directement
