@@ -268,8 +268,10 @@ button:disabled { opacity: .5; }
    d'édition composées à partir des primitives Collection Vinyle (champ 15 px,
    boutons secondaires discrets de la barre de filtres) */
 .barre-format { grid-column: 1 / -1; display: flex; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
+/* v1.0.51 : rayon harmonise a 10 px, celui des petits boutons secondaires
+   (filtres, choix de theme, pieces jointes, navigation PC). */
 .barre-format button { flex: 0 0 auto; background: var(--input); color: var(--muted); border: 1px solid var(--line);
-  border-radius: 8px; padding: 5px 10px; font-size: 12.5px; cursor: pointer; }
+  border-radius: 10px; padding: 5px 10px; font-size: 12.5px; cursor: pointer; }
 .barre-format button:active { color: var(--accenttx); border-color: rgba(139, 92, 246, 0.5); }
 /* v1.0.35 : cases à cocher des descriptions (éditeur et fiches).
    v1.0.36 : dimensions en em : la case suit la taille du texte, rendue
@@ -342,11 +344,26 @@ select.mini { font-size: 12.5px; padding: 8px 22px 8px 9px; margin: 0; width: au
 #vue-statistiques .grille-2 .carte { margin-bottom: 0; }
 
 /* v1.0.49 : tendance mensuelle - deux barres fines superposees dans une
-   piste unique : creations en violet (degrade par defaut), soldees en gris. */
-.ligne-mensuelle .barre-piste { display: flex; flex-direction: column; justify-content: center; gap: 2px; height: 14px; }
+   piste unique : creations en violet (degrade par defaut), soldees en gris.
+   v1.0.51 : hauteur de la piste alignee sur la regle de la vue statistiques
+   (10 px) : les 14 px declares etaient ecrases par la regle d'identifiant,
+   plus specifique ; les deux barres de 4 px et l'intervalle de 2 px
+   remplissent desormais exactement la piste commune. */
+.ligne-mensuelle .barre-piste { display: flex; flex-direction: column; justify-content: center; gap: 2px; }
 .ligne-mensuelle .barre-valeur { height: 4px; border-radius: 2px; }
 .ligne-mensuelle .barre-soldee { background: #94a3b8; }
 .ligne-mensuelle .valeur { white-space: nowrap; }
+
+/* v1.0.51 : legende de la tendance mensuelle, entre le titre et le graphe :
+   deux pastilles reproduisent exactement la couleur et la forme des barres
+   (degrade violet des creations, gris des soldees), dans le vocabulaire des
+   lignes du graphe (« X créées · Y soldées »). */
+.legende-graph { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px;
+  font-size: 12px; color: var(--muted); letter-spacing: .2px; margin: -8px 0 12px; }
+.legende-graph .pastille { display: inline-block; width: 14px; height: 4px; border-radius: 2px;
+  margin-right: 5px; vertical-align: middle; }
+.pastille.creees { background: linear-gradient(90deg, hsl(262 82% 64%), hsl(284 78% 56%)); }
+.pastille.soldees { background: #94a3b8; }
 
 /* = Collection Vinyle : .ins / .ins-note (résultat et statut de l'assistant IA) = */
 .ia-statut { font-size: 12px; color: var(--muted2); margin-top: 8px; line-height: 1.5; }
