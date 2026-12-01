@@ -320,18 +320,27 @@ select.mini { font-size: 12.5px; padding: 8px 22px 8px 9px; margin: 0; width: au
   .modale-contenu { margin-top: 0; max-width: none; border-radius: 0; min-height: 100%;
     padding: 20px 16px 28px; }
   #edit-description { min-height: 180px; }
-  /* Onglet Ajouter : le formulaire occupe toute la page sous l'en-tête,
-     d'un bord à l'autre, et la description gagne en hauteur. */
-  #vue-ajouter:not(.cachee) { display: flex; flex-direction: column; }
+  /* Onglet Ajouter : la carte remplit l'espace restant sous l'en-tête,
+     la description absorbe toute la hauteur disponible, et le pied de
+     page (numéro de version) reste calé en bas de l'écran. */
+  .conteneur { display: flex; flex-direction: column; }
+  #vue-ajouter:not(.cachee) { flex: 1; display: flex; flex-direction: column; min-height: 0; }
   #vue-ajouter .carte-formulaire {
     flex: 1;
-    min-height: calc(100vh - 230px);
+    display: flex;
+    flex-direction: column;
     margin: -16px -16px 0;
-    padding: 18px 16px 24px;
+    padding: 18px 16px 14px;
     border: none;
     border-radius: 0;
   }
-  #description { min-height: 200px; }
+  #vue-ajouter .grille-formulaire {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto auto auto auto 1fr;
+  }
+  #description { min-height: 120px; }
 }
 
 /* Curseur précis (PC) : survol des cartes = Collection Vinyle */

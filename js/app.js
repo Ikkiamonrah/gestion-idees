@@ -1,4 +1,8 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.29 : sur smartphone, la hauteur de la zone de description
+   s'ajuste dynamiquement : la carte de l'onglet Ajouter remplit
+   l'espace restant, la description absorbe la hauteur disponible et le
+   pied de page (numéro de version) reste calé en bas de l'écran.
    v1.0.28 : sur smartphone, le formulaire de l'onglet Ajouter occupe
    toute la page sous l'en-tête, d'un bord à l'autre, et la zone de
    description gagne en hauteur (200 px).
@@ -78,7 +82,7 @@
    thèmes, statistiques, archive, assistant IA (Mistral AI / Google Gemini),
    réglages, test de clé. */
 
-var VERSION = "1.0.28";
+var VERSION = "1.0.29";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
