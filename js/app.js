@@ -1,4 +1,5 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.50 : colonnes du Kanban reordonnees (Stand-by avant Annulee : une idee suspendue reste vivante, une idee annulee est en fin de course) et correction du top 5 des projets dans les statistiques : le premier projet, d'indice zero, etait traite comme absent et ses idees se repartissaient sur deux lignes au lieu d'etre fusionnees.
    v1.0.49 : duplication d'une idee (liste et archive, copie active et nouvelle avec un numero frais, champs et pieces conserves), tendance mensuelle des idees creees et soldees dans les statistiques (six derniers mois), recapitulatif hebdomadaire du portefeuille d'idees par l'assistant IA, README du depot mis a jour.
    v1.0.48 : vue Kanban simplifiee : les idees actives sont reparties en colonnes par statut (Nouvelle, En cours, Annulee, Stand-by), un appui sur une fiche ouvre sa modification, un appui long suivi d un glissement la deplace vers une autre colonne (statut mis a jour et enregistre).
    v1.0.47 : numerotation lisible des idees (exemple 2026-001) : numero court et stable affiche sur les fiches et dans la fenetre de modification, attribue une seule fois, par annee et dans l ordre chronologique, chercheable, conserve a l import et a la sauvegarde.
@@ -103,7 +104,7 @@
    réglages, test de clé.
 */
 
-var VERSION = "1.0.49";
+var VERSION = "1.0.50";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -757,7 +758,11 @@ var kanbanGlisse = null;
 var kanbanBlocageClic = false;
 
 function statutsKanban() {
-  return STATUTS.filter(function (s) { return s.id !== "soldee"; });
+  /* v1.0.50 : ordre des colonnes revu — Stand-by avant Annulée. Une idée
+     suspendue reste vivante et mérite sa place au centre de la planche ;
+     une idée annulée est en fin de course et ferme la marche. */
+  var ORDRE_KANBAN = ["nouvelle", "etude", "standby", "acceptee"];
+  return ORDRE_KANBAN.map(function (id) { return statutInfo(id); });
 }
 
 function carteKanban(i) {
@@ -1150,14 +1155,20 @@ function rendreStatistiques() {
   }
 
   /* Top 5 des projets : toutes idées confondues (actives et archivées),
-     un projet ne perd pas sa place quand ses idées sont soldées. */
+     un projet ne perd pas sa place quand ses idées sont soldées.
+     v1.0.50 : correction de la fusion — l'indice du premier projet étant 0,
+     le test d'existence le tenait pour absent et ses idées se répartissaient
+     sur deux lignes ; la présence de la clé fait désormais foi. */
   var vuesProjet = {};
   var compteProjet = [];
   for (var q = 0; q < idees.length; q++) {
     var pj = (idees[q].projet || "").trim();
     if (!pj) continue;
     var cleP = pj.toLowerCase();
-    if (!vuesProjet[cleP]) { vuesProjet[cleP] = compteProjet.length; compteProjet.push({ n: pj, v: 0 }); }
+    if (!Object.prototype.hasOwnProperty.call(vuesProjet, cleP)) {
+      vuesProjet[cleP] = compteProjet.length;
+      compteProjet.push({ n: pj, v: 0 });
+    }
     compteProjet[vuesProjet[cleP]].v++;
   }
   compteProjet.sort(function (a, b) { return b.v - a.v || a.n.localeCompare(b.n, "fr"); });
