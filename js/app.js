@@ -1,4 +1,5 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.34 : page Statistiques aeree (cartes et barres plus genereuses) et uniformisee : les zones de repartition par statut et par priorite ont desormais la meme hauteur et leurs barres se repartissent regulierement.
    v1.0.33 : statistiques, zone du nom de projet elargie et de taille fixe (150 px, 116 px sur smartphone), le nom passe sur deux lignes avant troncature.
    v1.0.32 : icone Idees redessinee sur la grille 24 (trait 1.8, coiffes arrondis, culot a deux traits) pour la meme finesse que les autres onglets.
    v1.0.31 : restauration d'un fichier JSON anterieur au champ projet (v1.0.27) : le nom de projet d'une idee existante est conserve si la sauvegarde importee n'en contient pas.
@@ -87,7 +88,7 @@
    réglages, test de clé.
 */
 
-var VERSION = "1.0.33";
+var VERSION = "1.0.34";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
