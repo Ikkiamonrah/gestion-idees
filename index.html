@@ -104,6 +104,11 @@
           <div id="description" class="editeur" contenteditable="true" role="textbox" aria-multiline="true"
                aria-label="Description" spellcheck="true" lang="fr"
                data-placeholder="Description (contexte, bénéfice attendu)"></div>
+          <div class="zone-pieces" id="zone-pieces">
+            <label class="btn-fichier" for="champ-pieces">Joindre une photo ou un fichier<input type="file" id="champ-pieces" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv" /></label>
+            <p class="aide" id="pieces-message"></p>
+            <div class="liste-pieces" id="liste-pieces"></div>
+          </div>
           <button id="btn-ajouter" class="btn-succes">Ajouter l'idée</button>
         </div>
         <datalist id="liste-categories"></datalist>
@@ -307,6 +312,11 @@
           <div id="edit-description" class="editeur" contenteditable="true" role="textbox" aria-multiline="true"
                aria-label="Description" spellcheck="true" lang="fr"
                data-placeholder="Description (contexte, bénéfice attendu)"></div>
+        </div>
+        <div class="plein zone-pieces">
+          <label class="btn-fichier" for="edit-champ-pieces">Joindre une photo ou un fichier<input type="file" id="edit-champ-pieces" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv" /></label>
+          <p class="aide" id="edit-pieces-message"></p>
+          <div class="liste-pieces" id="edit-liste-pieces"></div>
         </div>
       </div>
       <div class="ligne-boutons">

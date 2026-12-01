@@ -178,6 +178,27 @@ button:disabled { opacity: .5; }
 
 /* = Collection Vinyle : .fbar (barre d'outils) = */
 .barre-outils { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+
+/* v1.0.42 : pièces jointes (photos et fichiers) des idées. */
+.zone-pieces { grid-column: 1 / -1; }
+.liste-pieces { display: flex; flex-wrap: wrap; gap: 8px; }
+.piece-apercu { position: relative; }
+.piece-apercu img { width: 84px; height: 84px; object-fit: cover; border-radius: 10px;
+  border: 1px solid var(--line); display: block; }
+.piece-retirer { position: absolute; top: -7px; right: -7px; width: 22px; height: 22px;
+  border-radius: 50%; border: none; cursor: pointer; font-size: 12px; line-height: 1;
+  color: #fff; background: var(--del); padding: 0; }
+.piece-fichier { display: inline-flex; align-items: center; gap: 8px; background: var(--btnsec);
+  color: var(--btnsectx); border: 1px solid var(--line); border-radius: 10px;
+  padding: 8px 10px; font-size: 12.5px; max-width: 100%; }
+.piece-fichier span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 160px; }
+.piece-fichier .piece-retirer { position: static; width: 18px; height: 18px; font-size: 11px; }
+.pieces-carte { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.pieces-carte img { width: 84px; height: 84px; object-fit: cover; border-radius: 10px;
+  border: 1px solid var(--line); display: block; }
+.pieces-carte a.piece-lien { display: inline-flex; align-items: center; gap: 6px;
+  background: var(--btnsec); color: var(--btnsectx); border: 1px solid var(--line);
+  border-radius: 10px; padding: 8px 10px; font-size: 12.5px; text-decoration: none; }
 #btn-nouvelle-idee { flex: 0 0 auto; white-space: nowrap; }
 .en-tete-formulaire { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
 .en-tete-formulaire h2 { margin: 0; }
@@ -383,7 +404,7 @@ select.mini { font-size: 12.5px; padding: 8px 22px 8px 9px; margin: 0; width: au
     flex: 1;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto auto auto auto auto 1fr auto;
+    grid-template-rows: auto auto auto auto auto 1fr auto auto;
     min-height: 0;
   }
   #vue-ajouter #titre { grid-column: 1 / -1; }

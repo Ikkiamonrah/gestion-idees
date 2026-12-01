@@ -1,4 +1,5 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.42 : photos et fichiers joints aux idees : bouton Joindre dans le formulaire et l edition, photos compactees (1200 px, JPEG), jusqu a 5 pieces, apercu sur les fiches, ouverture dans un nouvel onglet, alerte si le stockage local est plein.
    v1.0.41 : bouton Rafraichir l application retire des Reglages (carte Application supprimee, fonction et ecouteur associes retires).
    v1.0.40 : ordre des onglets revu : Idees (position inchangee), Archive, Stats, IA.
    v1.0.39 : ajout d idee integre au menu Idees : onglet Ajouter retire de la navigation, bouton + Ajouter dans la barre d outils, bouton Retour aux idees, touche Echap, onglet Idees actif pendant la saisie.
@@ -95,7 +96,7 @@
    réglages, test de clé.
 */
 
-var VERSION = "1.0.41";
+var VERSION = "1.0.42";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -212,12 +213,19 @@ function completer(i) {
     date: i.date || new Date().toISOString().slice(0, 10),
     dateMaj: i.dateMaj || "",
     archivee: !!i.archivee,
-    dateArchive: i.dateArchive || ""
+    dateArchive: i.dateArchive || "",
+    pieces: i.pieces || []
   };
 }
 
 function sauvegarder() {
-  try { localStorage.setItem(CLE_DONNEES, JSON.stringify(idees)); } catch (e) {}
+  try {
+    localStorage.setItem(CLE_DONNEES, JSON.stringify(idees));
+  } catch (e) {
+    /* Stockage local plein (souvent des pièces jointes trop lourdes) :
+    les dernières modifications ne sont pas enregistrées. */
+    alert("Le stockage local est plein : les dernières modifications ne peuvent pas être enregistrées. Retirez des pièces jointes ou exportez une sauvegarde, puis réessayez.");
+  }
 }
 
 function chargerReglages() {
@@ -377,6 +385,118 @@ function nouvelId() {
   return (crypto.randomUUID) ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2);
 }
 
+/* ---------- Pièces jointes (photos et fichiers) ---------- */
+
+var MAX_PIECES = 5;
+/* Taille maximale d'une pièce (caractères de l'URL de données, soit environ
+   500 Ko de contenu binaire) : le stockage local du navigateur plafonne à
+   quelques mégaoctets pour l'ensemble des idées. */
+var MAX_TAILLE_PIECE = 700000;
+
+var piecesNouvelles = [];
+var piecesEnEdition = [];
+
+function estImage(piece) {
+  return !!piece.type && piece.type.indexOf("image/") === 0;
+}
+
+/* Photo réduite (1200 px de côté maximum, JPEG) pour que le stockage local
+   reste dans des tailles raisonnables. */
+function reduireImage(donnees, rappel) {
+  var img = new Image();
+  img.onload = function () {
+    var cote = Math.max(img.width || 0, img.height || 0);
+    if (!cote || (cote <= 1200 && donnees.length <= 300000)) { rappel(donnees); return; }
+    var k = Math.min(1, 1200 / cote);
+    var toile = document.createElement("canvas");
+    toile.width = Math.max(1, Math.round((img.width || 1200) * k));
+    toile.height = Math.max(1, Math.round((img.height || 900) * k));
+    var ctx = toile.getContext("2d");
+    if (!ctx || !ctx.drawImage) { rappel(donnees); return; }
+    ctx.drawImage(img, 0, 0, toile.width, toile.height);
+    var sortie = toile.toDataURL("image/jpeg", 0.82);
+    rappel(sortie && sortie.indexOf("data:image") === 0 ? sortie : donnees);
+  };
+  img.onerror = function () { rappel(donnees); };
+  img.src = donnees;
+}
+
+/* Lit les fichiers choisis, réduit les photos puis ajoute chaque pièce
+   à la liste, avec un message en cas de limite atteinte. */
+function ajouterFichiers(liste, fichiers, idListe, idMessage) {
+  var index = 0;
+  var message = function (texte) { $(idMessage).textContent = texte; };
+  var traiter = function () {
+    if (index >= fichiers.length) return;
+    var fichier = fichiers[index++];
+    if (liste.length >= MAX_PIECES) {
+      message("Maximum de " + MAX_PIECES + " pièces jointes par idée.");
+      return;
+    }
+    var lecteur = new FileReader();
+    lecteur.onload = function () {
+      var donnees = String(lecteur.result || "");
+      if (donnees.indexOf("data:") !== 0) { message("Ce type de fichier n'est pas lisible."); traiter(); return; }
+      var garder = function (donneesFinales) {
+        if (donneesFinales.length > MAX_TAILLE_PIECE) {
+          /* Le rendu remet un message standard : l'erreur est réaffichée
+             ensuite, sinon elle serait aussitôt effacée. */
+          rendreZonePieces(idListe, liste, idMessage);
+          message("« " + fichier.name + " » est trop volumineux (environ 500 Ko maximum par pièce, photos comprises).");
+        } else {
+          liste.push({ nom: fichier.name || "fichier", type: fichier.type || "", donnees: donneesFinales });
+          rendreZonePieces(idListe, liste, idMessage);
+        }
+        traiter();
+      };
+      if (fichier.type && fichier.type.indexOf("image/") === 0) reduireImage(donnees, garder);
+      else garder(donnees);
+    };
+    lecteur.readAsDataURL(fichier);
+  };
+  traiter();
+}
+
+function rendreZonePieces(idListe, liste, idMessage) {
+  var html = "";
+  for (var i = 0; i < liste.length; i++) {
+    var p = liste[i];
+    var retirer = '<button type="button" class="piece-retirer" data-index="' + i + '" title="Retirer la pièce">✕</button>';
+    if (estImage(p)) {
+      html += '<div class="piece-apercu"><img src="' + p.donnees + '" alt="' + echapper(p.nom) + '">' + retirer + '</div>';
+    } else {
+      html += '<div class="piece-fichier"><span>' + echapper(p.nom) + '</span>' + retirer + '</div>';
+    }
+  }
+  $(idListe).innerHTML = html;
+  if (idMessage) $(idMessage).textContent = liste.length >= MAX_PIECES ? "Maximum de " + MAX_PIECES + " pièces jointes par idée." : "";
+}
+
+function brancherZonePieces(idListe, liste, idMessage) {
+  $(idListe).addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest("button.piece-retirer") : null;
+    if (!b) return;
+    liste.splice(Number(b.getAttribute("data-index")), 1);
+    rendreZonePieces(idListe, liste, idMessage);
+  });
+}
+
+/* Aperçu des pièces sur une fiche : photos en miniatures, autres fichiers
+   en liens téléchargeables. */
+function piecesCarte(i) {
+  var liste = i.pieces || [];
+  if (!liste.length) return "";
+  var html = '<div class="pieces-carte">';
+  for (var p = 0; p < liste.length; p++) {
+    if (estImage(liste[p])) {
+      html += '<a href="' + liste[p].donnees + '" target="_blank" rel="noopener"><img src="' + liste[p].donnees + '" alt="' + echapper(liste[p].nom) + '"></a>';
+    } else {
+      html += '<a class="piece-lien" href="' + liste[p].donnees + '" target="_blank" rel="noopener" download="' + echapper(liste[p].nom) + '">' + echapper(liste[p].nom) + '</a>';
+    }
+  }
+  return html + '</div>';
+}
+
 /* ---------- Thème ---------- */
 
 var ecouteurSysteme = null;
@@ -516,6 +636,7 @@ function carteIdee(i, archive) {
           '<span class="badge statut ' + st.classe + '">' + st.label + '</span>' +
         '</div>' +
         (i.description ? '<div class="description">' + descriptionHTML(i.description) + '</div>' : '') +
+        piecesCarte(i) +
         '<div class="meta">' +
           '<span>' + echapper(i.auteur) + ' · ' + i.date + (i.dateMaj ? ' · modifiée le ' + i.dateMaj : '') + (archive && i.dateArchive ? ' · archivée le ' + i.dateArchive : '') + '</span>' +
           (archive ? "" :
@@ -574,6 +695,7 @@ function ajouterIdee() {
     priorite: $("priorite").value,
     date: aujourdhui()
   }));
+  idees[0].pieces = piecesNouvelles.slice();
   sauvegarder();
   $("titre").value = "";
   $("auteur").value = "";
@@ -581,6 +703,8 @@ function ajouterIdee() {
   $("projet").value = "";
   $("description").innerHTML = "";
   $("priorite").value = "normale";
+  piecesNouvelles.length = 0;
+  rendreZonePieces("liste-pieces", piecesNouvelles, "pieces-message");
   rendre();
   /* Ajout depuis l'onglet dédié : retour au listing pour voir l'idée créée. */
   if (vue === "ajouter") changerVue("idees");
@@ -636,6 +760,10 @@ function ouvrirEdition(id) {
   $("edit-priorite").value = i.priorite;
   remplirStatutsEdition(i);
   $("edit-description").innerHTML = descriptionHTML(i.description);
+  piecesEnEdition.length = 0;
+  var source = i.pieces || [];
+  for (var pj = 0; pj < source.length; pj++) piecesEnEdition.push(source[pj]);
+  rendreZonePieces("edit-liste-pieces", piecesEnEdition, "edit-pieces-message");
   $("modale-edit").classList.remove("cachee");
   $("edit-titre").focus();
 }
@@ -657,6 +785,7 @@ function enregistrerEdition() {
   i.priorite = $("edit-priorite").value;
   i.statut = $("edit-statut").value;
   i.description = lireEditeur($("edit-description"));
+  i.pieces = piecesEnEdition.slice();
   if (i.archivee && i.statut !== "soldee") {
     /* Statut modifié depuis l'archive : l'idée redevient active. */
     i.archivee = false;
@@ -1289,6 +1418,17 @@ function brancherEvenements() {
   /* v1.0.39 : l'ajout d'idée vit uniquement dans le menu Idées. */
   $("btn-nouvelle-idee").addEventListener("click", function () { changerVue("ajouter"); });
   $("btn-annuler-ajout").addEventListener("click", function () { changerVue("idees"); });
+  /* v1.0.42 : pièces jointes, formulaire et fenêtre d'édition. */
+  $("champ-pieces").addEventListener("change", function (e) {
+    ajouterFichiers(piecesNouvelles, e.target.files || [], "liste-pieces", "pieces-message");
+    e.target.value = "";
+  });
+  $("edit-champ-pieces").addEventListener("change", function (e) {
+    ajouterFichiers(piecesEnEdition, e.target.files || [], "edit-liste-pieces", "edit-pieces-message");
+    e.target.value = "";
+  });
+  brancherZonePieces("liste-pieces", piecesNouvelles, "pieces-message");
+  brancherZonePieces("edit-liste-pieces", piecesEnEdition, "edit-pieces-message");
   $("titre").addEventListener("keydown", function (e) { if (e.key === "Enter") ajouterIdee(); });
   $("recherche").addEventListener("input", function (e) { recherche = e.target.value; rendreListe(); });
   $("tri").addEventListener("change", function (e) { tri = e.target.value; rendreListe(); });
