@@ -1,4 +1,5 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.47 : numerotation lisible des idees (exemple 2026-001) : numero court et stable affiche sur les fiches et dans la fenetre de modification, attribue une seule fois, par annee et dans l ordre chronologique, chercheable, conserve a l import et a la sauvegarde.
    v1.0.46 : icones PNG haute resolution ajoutees (64, 180, 192, 512, maskable 512), l icone de lancement n est plus pixelisee.
    v1.0.45 : repartition par categorie des statistiques desormais etablie sur toutes les idees (actives et archivees), comme le top 5 des projets.
    v1.0.44 : colonne Reglages alignee sur Collection Vinyle et Planning Famille : largeur maximale de 520 px, centree (feuille de reglages).
@@ -100,7 +101,7 @@
    réglages, test de clé.
 */
 
-var VERSION = "1.0.46";
+var VERSION = "1.0.47";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -177,6 +178,8 @@ function chargerDonnees() {
     if (brut) {
       idees = JSON.parse(brut);
       if (migrerStatuts()) sauvegarder();
+      /* v1.0.47 : numérotation lisible, attribuée une seule fois. */
+      if (numeroterIdees()) sauvegarder();
       return;
     }
     var ancien = localStorage.getItem(CLE_ANCIENNE);
@@ -185,10 +188,61 @@ function chargerDonnees() {
       idees = liste.map(function (i) {
         return completer(i);
       });
+      if (numeroterIdees()) sauvegarder();
       return;
     }
   } catch (e) { /* stockage indisponible */ }
   idees = IDEES_DEMO.slice();
+  /* Idées de démonstration numérotées à l'affichage ; la première
+     sauvegarde de l'utilisateur les rendra durables. */
+  numeroterIdees();
+}
+
+/* v1.0.47 : numéro lisible de chaque idée, de la forme AAAA-NNN.
+   Le numéro est attribué une seule fois puis conservé tel quel :
+   jamais renuméroté, jamais réutilisé après suppression. Les idées
+   non numérotées (données antérieures, import) reçoivent le numéro
+   suivant de leur année de création, dans l'ordre chronologique. */
+function numeroterIdees() {
+  var modifie = false;
+  var maxParAnnee = {};
+  var i, m;
+  for (i = 0; i < idees.length; i++) {
+    m = /^(\d{4})-(\d+)$/.exec(idees[i].numero || "");
+    if (m) {
+      var n = Number(m[2]);
+      if (!maxParAnnee[m[1]] || n > maxParAnnee[m[1]]) maxParAnnee[m[1]] = n;
+    }
+  }
+  var aNumeroter = [];
+  for (i = 0; i < idees.length; i++) {
+    if (!(idees[i].numero || "").trim()) aNumeroter.push(i);
+  }
+  aNumeroter.sort(function (a, b) {
+    var da = idees[a].date || "";
+    var db = idees[b].date || "";
+    if (da !== db) return da < db ? -1 : 1;
+    return a - b;
+  });
+  for (i = 0; i < aNumeroter.length; i++) {
+    var idee = idees[aNumeroter[i]];
+    var annee = (idee.date || aujourdhui()).slice(0, 4);
+    var suivant = (maxParAnnee[annee] || 0) + 1;
+    maxParAnnee[annee] = suivant;
+    idee.numero = annee + "-" + ("00" + suivant).slice(-3);
+    modifie = true;
+  }
+  return modifie;
+}
+
+/* Numéro disponible pour une nouvelle idée de l'année donnée. */
+function prochainNumero(annee) {
+  var max = 0;
+  for (var i = 0; i < idees.length; i++) {
+    var m = /^(\d{4})-(\d+)$/.exec(idees[i].numero || "");
+    if (m && m[1] === annee && Number(m[2]) > max) max = Number(m[2]);
+  }
+  return annee + "-" + ("00" + (max + 1)).slice(-3);
 }
 
 /* v1.0.23 : le statut « Refusée » disparaît, les idées concernées
@@ -213,6 +267,7 @@ function completer(i) {
     statut: i.statut === "refusee" ? "acceptee" : (i.statut || "nouvelle"),
     priorite: i.priorite || "normale",
     projet: i.projet || "",
+    numero: i.numero || "",
     auteur: i.auteur || "Anonyme",
     date: i.date || new Date().toISOString().slice(0, 10),
     dateMaj: i.dateMaj || "",
@@ -607,7 +662,7 @@ function rendreListe() {
       (filtreStatut === "tous" || i.statut === filtreStatut) &&
       (cat === "toutes" || i.categorie === cat) &&
       (prio === "toutes" || i.priorite === prio) &&
-      (!q || (i.titre + " " + texteBrut(i.description) + " " + i.auteur + " " + (i.projet || "") + " " + (i.categorie || "")).toLowerCase().indexOf(q) >= 0);
+      (!q || (i.numero + " " + i.titre + " " + texteBrut(i.description) + " " + i.auteur + " " + (i.projet || "") + " " + (i.categorie || "")).toLowerCase().indexOf(q) >= 0);
   });
   visibles = trierIdees(visibles, tri);
 
@@ -634,6 +689,7 @@ function carteIdee(i, archive) {
       '<div class="idee-corps">' +
         '<div class="idee-titre">' +
           '<h3>' + echapper(i.titre) + '</h3>' +
+          (i.numero ? '<span class="badge numero">' + echapper(i.numero) + '</span>' : '') +
           '<span class="badge ' + pr.classe + '">' + pr.label + '</span>' +
           (i.projet ? '<span class="badge projet">' + echapper(i.projet) + '</span>' : '') +
           (i.categorie ? '<span class="badge">' + echapper(i.categorie) + '</span>' : '') +
@@ -694,6 +750,7 @@ function ajouterIdee() {
     description: lireEditeur($("description")),
     categorie: $("categorie").value.trim(),
     projet: $("projet").value.trim(),
+    numero: prochainNumero(aujourdhui().slice(0, 4)),
     auteur: $("auteur").value.trim() || "Anonyme",
     statut: "nouvelle",
     priorite: $("priorite").value,
@@ -757,6 +814,8 @@ function ouvrirEdition(id) {
   var i = trouver(id);
   if (!i) return;
   idEnEdition = id;
+  /* v1.0.47 : le numéro lisible figure dans le titre de la fenêtre. */
+  $("titre-modale").textContent = i.numero ? "Modifier l'idée n° " + i.numero : "Modifier l'idée";
   $("edit-titre").value = i.titre;
   $("edit-auteur").value = i.auteur;
   $("edit-categorie").value = i.categorie;
@@ -906,7 +965,7 @@ function rendreArchive() {
     return i.archivee &&
       (cat === "toutes" || i.categorie === cat) &&
       (prio === "toutes" || i.priorite === prio) &&
-      (!q || (i.titre + " " + texteBrut(i.description) + " " + i.auteur + " " + (i.projet || "") + " " + (i.categorie || "")).toLowerCase().indexOf(q) >= 0);
+      (!q || (i.numero + " " + i.titre + " " + texteBrut(i.description) + " " + i.auteur + " " + (i.projet || "") + " " + (i.categorie || "")).toLowerCase().indexOf(q) >= 0);
   });
   archivees = trierIdees(archivees, archiveTri);
   $("archive-vide").textContent = totalArchivees > 0 ? "Aucune idée archivée ne correspond à ces critères." : "Aucune idée archivée.";
@@ -1158,6 +1217,9 @@ function importerContenuTexte(texte) {
     if (!c.projet && precedents[i.id] && precedents[i.id].projet) c.projet = precedents[i.id].projet;
     return c;
   });
+  /* v1.0.47 : les idées importées sans numéro en reçoivent un, jamais
+     réassigné ensuite. */
+  numeroterIdees();
   sauvegarder();
   rendre();
   remplirSelectIA();
@@ -1382,6 +1444,7 @@ function verifierSauvegardeAuto() {
 function reinitialiser() {
   if (!window.confirm("Effacer toutes les données de ce navigateur ?")) return;
   idees = IDEES_DEMO.slice();
+  numeroterIdees();
   sauvegarder();
   rendre();
   remplirSelectIA();
