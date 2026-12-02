@@ -1,4 +1,5 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.63 : couleurs distinctes pour les colonnes du Kanban : chaque colonne porte la teinte de son statut (Nouvelle violette, En cours orange, Stand-by bleue, En retard rouge) par un filet superieur, un titre et un compteur colores et un fond legerement teinte ; les teintes reprennent celles des badges de statut et des graphiques, les textes utilisent les jetons du theme (lisibles en clair comme en sombre) ; regles CSS uniquement, aucun identifiant ni comportement changes.
    v1.0.62 : integration automatique des cases a cocher dans l editeur de description : des qu une ligne commence par une case, le saut de ligne (touche Entree) insere directement une nouvelle case en tete de la ligne suivante ; une case vide glissee en fin de ligne rejoint la tete de la ligne suivante ; un saut de ligne sur une case vide seule referme la liste (la case disparait) ; l assainisseur retire desormais une case vide en fin de description (edition et affichage des fiches) ; identifiants, rendu et comportement du clic sur une case inchanges.
    v1.0.61 : alignement des controles de la barre d outils : hauteur unique de 40 px pour le champ de recherche, les listes deroulantes et les boutons de filtre (alignes entre eux, le bouton + Ajouter garde son style propre) ; champ de recherche elargi (part double des listes, base 200 px, police 14 px) ; regles CSS uniquement, identifiants et comportements inchanges.
    v1.0.60 : pied de page enrichi : horodatage de la derniere sauvegarde des idees affiche au-dessus du numero de version, « Sauvegarde effectuée le jj/mm/aa à HHhMM » (heure locale de l appareil), mis a jour a chaque enregistrement reussi dans le stockage local (sauvegarder) et conserve d une session a l autre dans les reglages (champ derniereSauvegardeIdees) ; la ligne reste vide tant qu aucune sauvegarde n a eu lieu, le pied garde son identifiant et la version reste en derniere ligne.
@@ -116,7 +117,7 @@
    réglages, test de clé.
 */
 
-var VERSION = "1.0.62";
+var VERSION = "1.0.63";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";

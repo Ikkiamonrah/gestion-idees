@@ -158,6 +158,20 @@ h3 { font-size: 10.5px; color: var(--muted2); text-transform: uppercase; letter-
 .kanban-carte.prise { opacity: 0.35; }
 .kanban-carte.fantome { position: fixed; z-index: 100; pointer-events: none; margin: 0;
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35); opacity: 0.92; transform: scale(1.03); }
+/* v1.0.63 : chaque colonne du Kanban porte la teinte de son statut : filet
+   superieur, titre et compteur colores, fond legerement teinte. Les teintes
+   reprennent celles des badges de statut et des graphiques : violet Nouvelle,
+   orange En cours, bleu Stand-by, rouge En retard ; les textes utilisent les
+   jetons du theme (--accenttx, --def1, --del), lisibles en theme clair comme
+   en theme sombre. Identifiants et glisser-deposer inchanges : la colonne
+   visee garde son liseret violet. */
+.kanban-colonne[data-statut="nouvelle"] { --col: #8b5cf6; --coltx: var(--accenttx); --colbg: rgba(139, 92, 246, 0.07); }
+.kanban-colonne[data-statut="etude"] { --col: #f97316; --coltx: var(--def1); --colbg: rgba(249, 115, 22, 0.07); }
+.kanban-colonne[data-statut="standby"] { --col: #3b82f6; --coltx: #2563eb; --colbg: rgba(59, 130, 246, 0.07); }
+.kanban-colonne[data-statut="retard"] { --col: #ef4444; --coltx: var(--del); --colbg: rgba(239, 68, 68, 0.07); }
+.kanban-colonne[data-statut] { border-top: 3px solid var(--col); background: var(--colbg); }
+.kanban-colonne[data-statut] .kanban-titre { color: var(--coltx); }
+.kanban-colonne[data-statut] .kanban-nombre { border-color: var(--col); color: var(--coltx); }
 @media (min-width: 640px) {
   .kanban-colonne { flex: 1 1 0; }
 }
