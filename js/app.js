@@ -1,4 +1,5 @@
 /* Gestion des tâches — application autonome (localStorage)
+   v1.1.1 : controle et optimisation, sans changement de vocabulaire ni de donnees : les dates de creation, de modification et d archivage utilisent la date locale de l appareil (aujourdhui etait calee sur l heure UTC : une tache creee entre minuit et une heure du matin, deux heures en ete, recevait la date de la veille, et une tache creee au petit matin du 1er janvier un numero du millésime precedent) ; statistiques, compteurs de la barre des taches et recapitulatif hebdomadaire de l assistant calcules en un seul passage sur les taches au lieu de relire la liste pour chaque statut, priorite ou categorie ; degrades de couleurs memorises par teinte ; a l import CSV, la priorite et le statut d une ligne sont lus une seule fois ; une variable dupliquée dans les statistiques est renommee. Aucun libelle, aucun identifiant, aucune cle de stockage ne changent.
    v1.1.0 : l application devient « Gestion des taches » : idees renommees en taches dans tous les libelles visibles (titre, onglet Taches, formulaire, fiches, archive, assistant IA, reglages, README, manifeste PWA) ; le statut Soldee devient Terminee (une tache est terminee puis archivee) ; la vue Archive est reduite en hauteur : le descriptif d une tache archivee est masque derriere un bouton « Decouvrir le descriptif » ; les donnees existantes sont conservees (cles du stockage local inchangees, import JSON acceptant l ancienne cle idees, import CSV reconnaissant l ancien libelle Soldee) ; fichiers d export renommes gestion-taches, cle taches dans le JSON exporte et envoye a GitHub, nom de fichier GitHub par defaut taches.json, cache du service worker renomme gestion-taches-1.1.0 ; correction : une ancienne idee Refusee, migree en Annulee, rejoint l archive des ce chargement (l ancien court-circuit differait l archivage au chargement suivant).
    v1.0.64 : menu Reglages reorganise de haut en bas : Theme, Assistant IA, Export et import, Synchronisation GitHub, Reinitialiser, A propos ; la carte « Sauvegarde locale » (frequence manuelle, quotidienne ou hebdomadaire, boutons Sauvegarder maintenant et Restaurer la sauvegarde locale) et ses fonctions sont supprimees : l export JSON de la carte Export et import assure desormais la sauvegarde manuelle ; l eventuel ancien cliche local est purge du navigateur au demarrage et les champs de reglages obsoletes (sauvegardeFrequence, derniereSauvegarde) sont retires.
    v1.0.63 : couleurs distinctes pour les colonnes du Kanban : chaque colonne porte la teinte de son statut (Nouvelle violette, En cours orange, Stand-by bleue, En retard rouge) par un filet superieur, un titre et un compteur colores et un fond legerement teinte ; les teintes reprennent celles des badges de statut et des graphiques, les textes utilisent les jetons du theme (lisibles en clair comme en sombre) ; regles CSS uniquement, aucun identifiant ni comportement changes.
@@ -119,7 +120,7 @@
    réglages, test de clé.
 */
 
-var VERSION = "1.1.0";
+var VERSION = "1.1.1";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -539,7 +540,11 @@ function trouver(id) {
   return null;
 }
 
-function aujourdhui() { return new Date().toISOString().slice(0, 10); }
+/* v1.1.1 : date du jour en heure locale de l'appareil (comme dateLocale) ;
+   l'heure UTC attribuait la date de la veille à une tâche créée entre
+   minuit et une heure du matin (deux heures en été), et le mauvais millésime
+   à la numérotation d'une tâche créée au petit matin du 1er janvier. */
+function aujourdhui() { return dateLocale(); }
 
 /* Date locale AAAA-MM-JJ (fuseau de l'appareil) : l'heure UTC décalerait le
    nom de la sauvegarde sur le jour suivant en fin de soirée (après 23 h à
@@ -718,17 +723,22 @@ function changerVue(nouvelle) {
 
 function rendreStatsMini() {
   var html = "";
-  var actives = 0;
-  for (var t = 0; t < idees.length; t++) if (!idees[t].archivee) actives++;
-  html += '<div class="stat' + (filtreStatut === "tous" ? " actif" : "") + '" data-statut="tous"><div class="nombre">' + actives + '</div><div class="libelle">Toutes</div></div>';
+  /* v1.1.1 : comptage en un seul passage sur les tâches (le compteur
+     global relevisait la liste une fois par statut affiché). */
+  var compteMini = { tous: 0 };
+  for (var t = 0; t < idees.length; t++) {
+    if (!idees[t].archivee) {
+      compteMini.tous++;
+      compteMini[idees[t].statut] = (compteMini[idees[t].statut] || 0) + 1;
+    }
+  }
+  html += '<div class="stat' + (filtreStatut === "tous" ? " actif" : "") + '" data-statut="tous"><div class="nombre">' + compteMini.tous + '</div><div class="libelle">Toutes</div></div>';
   for (var i = 0; i < STATUTS.length; i++) {
     var s = STATUTS[i];
     /* v1.0.53 : Annulée vit dans l'archive, comme Soldée : les deux
        statuts n'ont plus de compteur d'idées actives. */
     if (s.id === "soldee" || s.id === "acceptee") continue;
-    var n = 0;
-    for (var j = 0; j < idees.length; j++) if (!idees[j].archivee && idees[j].statut === s.id) n++;
-    html += '<div class="stat' + (filtreStatut === s.id ? " actif" : "") + '" data-statut="' + s.id + '"><div class="nombre">' + n + '</div><div class="libelle">' + s.label + '</div></div>';
+    html += '<div class="stat' + (filtreStatut === s.id ? " actif" : "") + '" data-statut="' + s.id + '"><div class="nombre">' + (compteMini[s.id] || 0) + '</div><div class="libelle">' + s.label + '</div></div>';
   }
   $("stats-mini").innerHTML = html;
   var cartes = $("stats-mini").querySelectorAll(".stat");
@@ -1220,8 +1230,14 @@ function enregistrerEdition() {
 /* ---------- Vue Statistiques ---------- */
 
 function degradeTeinte(h) {
-  /* Dégradé des barres, calé sur l'application Collection Vinyle. */
-  return "linear-gradient(90deg, hsl(" + h + " 82% 64%), hsl(" + (h + 22) + " 78% 56%))";
+  /* v1.1.1 : dégradé calculé une seule fois par teinte (le graphe des
+     statuts et celui des priorités réutilisaient le même calcul à
+     chaque affichage des statistiques). */
+  if (!degradeTeinte.memoire) degradeTeinte.memoire = {};
+  if (!degradeTeinte.memoire[h]) {
+    degradeTeinte.memoire[h] = "linear-gradient(90deg, hsl(" + h + " 82% 64%), hsl(" + (h + 22) + " 78% 56%))";
+  }
+  return degradeTeinte.memoire[h];
 }
 
 function ligneGraph(etiquette, valeur, max, couleur) {
@@ -1254,15 +1270,24 @@ function rendreStatistiques() {
     ligneGraph("Archivées (" + pctArchivees + " %)", archivees, maxSuivi, "#94a3b8");
 
   var teintesStatut = { nouvelle: degradeTeinte(262), etude: degradeTeinte(25), standby: degradeTeinte(210), retard: degradeTeinte(0) };
+  /* v1.1.1 : comptage en un seul passage sur les tâches actives, la
+     répartition par statut et celle par priorité partageaient chacune
+     leur propre filtre par entité. */
+  var compteStatuts = {};
+  var comptePriorites = {};
+  for (var p = 0; p < actives.length; p++) {
+    compteStatuts[actives[p].statut] = (compteStatuts[actives[p].statut] || 0) + 1;
+    comptePriorites[actives[p].priorite] = (comptePriorites[actives[p].priorite] || 0) + 1;
+  }
   var parStatut = STATUTS.filter(function (s) { return s.id !== "soldee" && s.id !== "acceptee"; }).map(function (s) {
-    return { n: s.label, v: actives.filter(function (i) { return i.statut === s.id; }).length, c: teintesStatut[s.id] };
+    return { n: s.label, v: compteStatuts[s.id] || 0, c: teintesStatut[s.id] };
   });
   var maxS = Math.max.apply(null, parStatut.map(function (x) { return x.v; }));
   $("graph-statut").innerHTML = parStatut.map(function (x) { return ligneGraph(x.n, x.v, maxS, x.c); }).join("");
 
   var teintesPrio = { urgente: degradeTeinte(0), haute: degradeTeinte(25), normale: degradeTeinte(262), basse: "#94a3b8" };
   var parPrio = PRIORITES.map(function (p) {
-    return { n: p.label, v: actives.filter(function (i) { return i.priorite === p.id; }).length, c: teintesPrio[p.id] };
+    return { n: p.label, v: comptePriorites[p.id] || 0, c: teintesPrio[p.id] };
   });
   var maxP = Math.max.apply(null, parPrio.map(function (x) { return x.v; }));
   $("graph-priorite").innerHTML = parPrio.map(function (x) { return ligneGraph(x.n, x.v, maxP, x.c); }).join("");
@@ -1272,16 +1297,23 @@ function rendreStatistiques() {
      ses idées quand elles sont soldées. */
   var vuesCat = {};
   var listeCats = [];
+  /* v1.1.1 : comptage en un seul passage (catégorie et top des projets
+     partagés) : la répartition par catégorie relisait l'ensemble des
+     tâches pour chaque catégorie retenue. */
+  var compteCat = {};
   for (var c = 0; c < idees.length; c++) {
     var cat = (idees[c].categorie || "").trim();
-    if (cat && !vuesCat[cat.toLowerCase()]) { vuesCat[cat.toLowerCase()] = cat; listeCats.push(cat); }
+    if (!cat) continue;
+    var cleCat = cat.toLowerCase();
+    if (!vuesCat[cleCat]) { vuesCat[cleCat] = cat; listeCats.push(cat); compteCat[cleCat] = 0; }
+    compteCat[cleCat]++;
   }
   listeCats.sort(function (a, b) { return a.localeCompare(b, "fr"); });
   if (!listeCats.length) {
     $("graph-categorie").innerHTML = '<p class="vide">Aucune catégorie renseignée.</p>';
   } else {
     var parCat = listeCats.map(function (c) {
-      return { n: c, v: idees.filter(function (i) { return (i.categorie || "").trim().toLowerCase() === c.toLowerCase(); }).length };
+      return { n: c, v: compteCat[c.toLowerCase()] || 0 };
     });
     var maxC = Math.max.apply(null, parCat.map(function (x) { return x.v; }));
     $("graph-categorie").innerHTML = parCat.map(function (x) { return ligneGraph(x.n, x.v, maxC); }).join("");
@@ -1308,8 +1340,10 @@ function rendreStatistiques() {
   if (!compteProjet.length) {
     $("graph-projets").innerHTML = '<p class="vide">Aucun projet renseigné.</p>';
   } else {
-    var maxP = compteProjet[0].v;
-    $("graph-projets").innerHTML = compteProjet.slice(0, 5).map(function (x) { return ligneGraph(x.n, x.v, maxP); }).join("");
+    /* v1.1.1 : la variable est renommée (maxTopProjet) : maxP était
+       déclaré deux fois dans la même fonction. */
+    var maxTopProjet = compteProjet[0].v;
+    $("graph-projets").innerHTML = compteProjet.slice(0, 5).map(function (x) { return ligneGraph(x.n, x.v, maxTopProjet); }).join("");
   }
 
   /* v1.0.49 : tendance mensuelle des six derniers mois, toutes idées
@@ -1471,11 +1505,14 @@ function promptIA(idee, action) {
    vue d'ensemble, points d'attention, actions de la semaine. */
 function promptRecapHebdo() {
   var actives = idees.filter(function (i) { return !i.archivee; });
+  /* v1.1.1 : compteurs établis en un seul passage sur les tâches actives
+     (chaque statut relisait la liste entière). */
+  var compteRecap = {};
+  for (var r = 0; r < actives.length; r++) compteRecap[actives[r].statut] = (compteRecap[actives[r].statut] || 0) + 1;
   var compteStatuts = [];
   for (var s = 0; s < STATUTS.length; s++) {
     if (STATUTS[s].id === "soldee" || STATUTS[s].id === "acceptee") continue;
-    var n = 0;
-    for (var k = 0; k < actives.length; k++) if (actives[k].statut === STATUTS[s].id) n++;
+    var n = compteRecap[STATUTS[s].id] || 0;
     if (n) compteStatuts.push(n + " " + STATUTS[s].label.toLowerCase());
   }
   var apercu = actives.length
@@ -1909,11 +1946,16 @@ function importerCSVTexte(contenu) {
     };
     var titre = val("titre");
     if (!titre) continue;
-    var prio = PRIORITES.filter(function (p) { return p.id === val("priorite").toLowerCase() || p.label.toLowerCase() === val("priorite").toLowerCase(); })[0];
+    /* v1.1.1 : la priorité de la ligne est lue une seule fois (elle était
+       relue plusieurs fois par candidat et par comparaison). */
+    var libellePriorite = val("priorite");
+    var prio = PRIORITES.filter(function (p) { return p.id === libellePriorite.toLowerCase() || p.label.toLowerCase() === libellePriorite.toLowerCase(); })[0];
     /* v1.1.0 : les anciens fichiers portent le libellé « Soldée », renommé
        « Terminée » : la comparaison passe aussi par l'identifiant sans
        accent, les deux libellés sont reconnus à l'import. */
-    var statutTrouve = STATUTS.filter(function (s) { return s.id === val("statut").toLowerCase() || s.id === sansAccent(val("statut")) || s.label.toLowerCase() === val("statut").toLowerCase(); })[0];
+    /* v1.1.1 : le statut de la ligne est lu une seule fois, comme la priorité. */
+    var libelleStatut = val("statut");
+    var statutTrouve = STATUTS.filter(function (s) { return s.id === libelleStatut.toLowerCase() || s.id === sansAccent(libelleStatut) || s.label.toLowerCase() === libelleStatut.toLowerCase(); })[0];
     var archivage = statutTrouve && (statutTrouve.id === "soldee" || statutTrouve.id === "acceptee");
     var dateVal = /^\d{4}-\d{2}-\d{2}$/.test(val("date")) ? val("date") : aujourdhui();
     nouvelles.push(completer({

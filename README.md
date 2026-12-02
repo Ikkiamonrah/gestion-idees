@@ -4,6 +4,8 @@ Application web progressive (PWA) de gestion des tâches : saisie, numérotation
 
 L'application était jusqu'à la version 1.0.64 une gestion des idées ; la version 1.1.0 la transforme en gestion des tâches. Les données existantes sont conservées : clés du stockage local inchangées, import des sauvegardes anciennes accepté (clé idees comme clé taches), ancien statut Soldée reconnu à l'import CSV (renommé Terminée).
 
+La version 1.1.1 corrige et optimise sans rien changer au vocabulaire ni aux données : les dates de création, modification et archivage suivent l'heure locale de l'appareil (une tâche créée entre minuit et une heure du matin recevait auparavant la date de la veille), et les statistiques, compteurs et récapitulatifs sont calculés en un seul passage sur les tâches.
+
 ## Utilisation
 
 Ouvrir index.html dans un navigateur, ou utiliser l'adresse GitHub Pages du dépôt. Aucun serveur ni dépendance n'est nécessaire.
