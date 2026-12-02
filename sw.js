@@ -1,9 +1,9 @@
-/* Service worker de l'application « Gestion des idées ».
+/* Service worker de l'application « Gestion des tâches ».
    Stratégie : cache d'abord pour les ressources locales, mise à jour en arrière-plan.
    Le nom du cache porte le numéro de version de l'application : les deux
    numéros avancent désormais ensemble (voir VERSION dans js/app.js). */
 
-const CACHE = "gestion-idees-1.0.64";
+const CACHE = "gestion-taches-1.1.0";
 
 const RESSOURCES = [
   "./",

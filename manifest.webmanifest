@@ -1,7 +1,7 @@
 {
-  "name": "Gestion des idées",
-  "short_name": "Idées",
-  "description": "Collecte, évaluation et suivi des propositions d'amélioration.",
+  "name": "Gestion des tâches",
+  "short_name": "Tâches",
+  "description": "Saisie, suivi et organisation des tâches.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",

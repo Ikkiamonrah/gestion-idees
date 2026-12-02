@@ -1,4 +1,5 @@
-/* Gestion des idées — application autonome (localStorage)
+/* Gestion des tâches — application autonome (localStorage)
+   v1.1.0 : l application devient « Gestion des taches » : idees renommees en taches dans tous les libelles visibles (titre, onglet Taches, formulaire, fiches, archive, assistant IA, reglages, README, manifeste PWA) ; le statut Soldee devient Terminee (une tache est terminee puis archivee) ; la vue Archive est reduite en hauteur : le descriptif d une tache archivee est masque derriere un bouton « Decouvrir le descriptif » ; les donnees existantes sont conservees (cles du stockage local inchangees, import JSON acceptant l ancienne cle idees, import CSV reconnaissant l ancien libelle Soldee) ; fichiers d export renommes gestion-taches, cle taches dans le JSON exporte et envoye a GitHub, nom de fichier GitHub par defaut taches.json, cache du service worker renomme gestion-taches-1.1.0 ; correction : une ancienne idee Refusee, migree en Annulee, rejoint l archive des ce chargement (l ancien court-circuit differait l archivage au chargement suivant).
    v1.0.64 : menu Reglages reorganise de haut en bas : Theme, Assistant IA, Export et import, Synchronisation GitHub, Reinitialiser, A propos ; la carte « Sauvegarde locale » (frequence manuelle, quotidienne ou hebdomadaire, boutons Sauvegarder maintenant et Restaurer la sauvegarde locale) et ses fonctions sont supprimees : l export JSON de la carte Export et import assure desormais la sauvegarde manuelle ; l eventuel ancien cliche local est purge du navigateur au demarrage et les champs de reglages obsoletes (sauvegardeFrequence, derniereSauvegarde) sont retires.
    v1.0.63 : couleurs distinctes pour les colonnes du Kanban : chaque colonne porte la teinte de son statut (Nouvelle violette, En cours orange, Stand-by bleue, En retard rouge) par un filet superieur, un titre et un compteur colores et un fond legerement teinte ; les teintes reprennent celles des badges de statut et des graphiques, les textes utilisent les jetons du theme (lisibles en clair comme en sombre) ; regles CSS uniquement, aucun identifiant ni comportement changes.
    v1.0.62 : integration automatique des cases a cocher dans l editeur de description : des qu une ligne commence par une case, le saut de ligne (touche Entree) insere directement une nouvelle case en tete de la ligne suivante ; une case vide glissee en fin de ligne rejoint la tete de la ligne suivante ; un saut de ligne sur une case vide seule referme la liste (la case disparait) ; l assainisseur retire desormais une case vide en fin de description (edition et affichage des fiches) ; identifiants, rendu et comportement du clic sur une case inchanges.
@@ -118,7 +119,7 @@
    réglages, test de clé.
 */
 
-var VERSION = "1.0.64";
+var VERSION = "1.1.0";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -127,13 +128,16 @@ var CLE_REGLAGES = "gestion-idees-reglages";
 var CLE_SAUVEGARDE = "gestion-idees-sauvegarde";
 var CLE_GITHUB = "gestion-idees-github";
 
+/* v1.1.0 : le statut « Soldée » est renommé « Terminée » : une tâche est
+   terminée puis archivée ; l'identifiant soldee et la classe CSS sont
+   conservés, les données enregistrées restent lisibles sans migration. */
 var STATUTS = [
   { id: "nouvelle", label: "Nouvelle", classe: "statut-nouvelle" },
   { id: "etude", label: "En cours", classe: "statut-etude" },
   { id: "standby", label: "Stand-by", classe: "statut-standby" },
   { id: "retard", label: "En retard", classe: "statut-retard" },
   { id: "acceptee", label: "Annulée", classe: "statut-acceptee" },
-  { id: "soldee", label: "Soldée", classe: "statut-soldee" }
+  { id: "soldee", label: "Terminée", classe: "statut-soldee" }
 ];
 
 var PRIORITES = [
@@ -197,7 +201,12 @@ function chargerDonnees() {
     var brut = localStorage.getItem(CLE_DONNEES);
     if (brut) {
       idees = JSON.parse(brut);
-      if (migrerStatuts() || archiverAnnulees()) sauvegarder();
+      /* v1.1.0 : les deux migrations s'appliquent dès ce chargement
+         (l'ancien « || » court-circuitait l'archivage des annulées
+         quand le statut « Refusée » venait d'être migré). */
+      var migreRefusees = migrerStatuts();
+      var migreAnnulees = archiverAnnulees();
+      if (migreRefusees || migreAnnulees) sauvegarder();
       /* v1.0.47 : numérotation lisible, attribuée une seule fois. */
       if (numeroterIdees()) sauvegarder();
       return;
@@ -213,7 +222,7 @@ function chargerDonnees() {
     }
   } catch (e) { /* stockage indisponible */ }
   idees = IDEES_DEMO.slice();
-  /* Idées de démonstration numérotées à l'affichage ; la première
+  /* Tâches de démonstration numérotées à l'affichage ; la première
      sauvegarde de l'utilisateur les rendra durables. */
   numeroterIdees();
 }
@@ -590,7 +599,7 @@ function ajouterFichiers(liste, fichiers, idListe, idMessage) {
     if (index >= fichiers.length) return;
     var fichier = fichiers[index++];
     if (liste.length >= MAX_PIECES) {
-      message("Maximum de " + MAX_PIECES + " pièces jointes par idée.");
+      message("Maximum de " + MAX_PIECES + " pièces jointes par tâche.");
       return;
     }
     var lecteur = new FileReader();
@@ -629,7 +638,7 @@ function rendreZonePieces(idListe, liste, idMessage) {
     }
   }
   $(idListe).innerHTML = html;
-  if (idMessage) $(idMessage).textContent = liste.length >= MAX_PIECES ? "Maximum de " + MAX_PIECES + " pièces jointes par idée." : "";
+  if (idMessage) $(idMessage).textContent = liste.length >= MAX_PIECES ? "Maximum de " + MAX_PIECES + " pièces jointes par tâche." : "";
 }
 
 function brancherZonePieces(idListe, liste, idMessage) {
@@ -705,7 +714,7 @@ function changerVue(nouvelle) {
   window.scrollTo(0, 0);
 }
 
-/* ---------- Vue Idées ---------- */
+/* ---------- Vue Tâches ---------- */
 
 function rendreStatsMini() {
   var html = "";
@@ -804,7 +813,7 @@ function carteIdee(i, archive) {
           (i.categorie ? '<span class="badge">' + echapper(i.categorie) + '</span>' : '') +
           '<span class="badge statut ' + st.classe + '">' + st.label + '</span>' +
         '</div>' +
-        (i.description ? '<div class="description">' + descriptionHTML(i.description) + '</div>' : '') +
+        (i.description ? (archive ? '<button type="button" class="btn-discret btn-descriptif" data-action="descriptif">Découvrir le descriptif</button><div class="description cachee">' + descriptionHTML(i.description) + '</div>' : '<div class="description">' + descriptionHTML(i.description) + '</div>') : '') +
         piecesCarte(i) +
         '<div class="meta">' +
           '<span>' + echapper(i.auteur) + ' · ' + i.date + (i.dateMaj ? ' · modifiée le ' + i.dateMaj : '') + (archive && i.dateArchive ? ' · archivée le ' + i.dateArchive : '') + '</span>' +
@@ -1038,7 +1047,7 @@ function brancherKanban() {
   });
 }
 
-/* ---------- Actions sur les idées ---------- */
+/* ---------- Actions sur les tâches ---------- */
 
 function ajouterIdee() {
   var titre = $("titre").value.trim();
@@ -1138,7 +1147,7 @@ function dupliquerIdee(id) {
 }
 
 function purger(id) {
-  if (!window.confirm("Supprimer définitivement cette idée ?")) return;
+  if (!window.confirm("Supprimer définitivement cette tâche ?")) return;
   idees = idees.filter(function (x) { return x.id !== id; });
   sauvegarder();
   rendre();
@@ -1161,7 +1170,7 @@ function ouvrirEdition(id) {
   if (!i) return;
   idEnEdition = id;
   /* v1.0.47 : le numéro lisible figure dans le titre de la fenêtre. */
-  $("titre-modale").textContent = i.numero ? "Modifier l'idée n° " + i.numero : "Modifier l'idée";
+  $("titre-modale").textContent = i.numero ? "Modifier la tâche n° " + i.numero : "Modifier la tâche";
   $("edit-titre").value = i.titre;
   $("edit-auteur").value = i.auteur;
   $("edit-categorie").value = i.categorie;
@@ -1304,7 +1313,7 @@ function rendreStatistiques() {
   }
 
   /* v1.0.49 : tendance mensuelle des six derniers mois, toutes idées
-     confondues : créations (barre violette) et soldées (barre grise),
+     confondues : créations (barre violette) et terminées (barre grise),
      calculées sur la date de création et la date d'archivage. */
   var MOIS_COURTS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
   var aujM = aujourdhui();
@@ -1334,12 +1343,12 @@ function rendreStatistiques() {
     if (mois[v].soldes > maxMensuel) maxMensuel = mois[v].soldes;
   }
   $("graph-mensuelle").innerHTML = maxMensuel === 0
-    ? '<p class="vide">Aucune idée enregistrée.</p>'
+    ? '<p class="vide">Aucune tâche enregistrée.</p>'
     : mois.map(function (m) { return ligneMensuelle(MOIS_COURTS[m.m] + " " + m.annee, m.creees, m.soldes, maxMensuel); }).join("");
 }
 
 /* v1.0.49 : ligne du graphe mensuel : deux barres fines superposées dans
-   une piste unique, créations en violet (dégradé par défaut) et soldées
+   une piste unique, créations en violet (dégradé par défaut) et terminées
    en gris, sur l'échelle commune des six mois affichés. */
 function ligneMensuelle(etiquette, creees, soldes, max) {
   var pc = max > 0 ? Math.round(creees / max * 100) : 0;
@@ -1350,11 +1359,22 @@ function ligneMensuelle(etiquette, creees, soldes, max) {
       '<div class="barre-valeur" style="width:' + pc + '%"></div>' +
       '<div class="barre-valeur barre-soldee" style="width:' + ps + '%"></div>' +
     '</div>' +
-    '<span class="valeur">' + creees + ' créées · ' + soldes + ' soldées</span>' +
+    '<span class="valeur">' + creees + ' créées · ' + soldes + ' terminées</span>' +
     '</div>';
 }
 
 /* ---------- Vue Archive ---------- */
+
+/* v1.1.0 : vue Archive réduite en hauteur : le descriptif d'une tâche
+   archivée est masqué derrière le bouton « Découvrir le descriptif » ;
+   un appui ouvre ou referme le descriptif sans quitter la liste. */
+function basculerDescriptifArchive(carte) {
+  var zone = carte.querySelector(".description");
+  var bouton = carte.querySelector('[data-action="descriptif"]');
+  if (!zone || !bouton) return;
+  var masquee = zone.classList.toggle("cachee");
+  bouton.textContent = masquee ? "Découvrir le descriptif" : "Masquer le descriptif";
+}
 
 function rendreArchive() {
   /* v1.0.38 : filtres de l'archive, calqués sur la liste des idées
@@ -1371,7 +1391,7 @@ function rendreArchive() {
       (!q || (i.numero + " " + i.titre + " " + texteBrut(i.description) + " " + i.auteur + " " + (i.projet || "") + " " + (i.categorie || "")).toLowerCase().indexOf(q) >= 0);
   });
   archivees = trierIdees(archivees, archiveTri);
-  $("archive-vide").textContent = totalArchivees > 0 ? "Aucune idée archivée ne correspond à ces critères." : "Aucune idée archivée.";
+  $("archive-vide").textContent = totalArchivees > 0 ? "Aucune tâche archivée ne correspond à ces critères." : "Aucune tâche archivée.";
   $("archive-vide").classList.toggle("cachee", archivees.length > 0);
   $("liste-archive").innerHTML = archivees.map(function (i) { return carteIdee(i, true); }).join("");
 }
@@ -1382,67 +1402,67 @@ function remplirSelectIA() {
   var actives = idees.filter(function (i) { return !i.archivee; });
   $("ia-idee").innerHTML = actives.length
     ? actives.map(function (i) { return '<option value="' + i.id + '">' + echapper(i.titre) + '</option>'; }).join("")
-    : '<option value="">Aucune idée active</option>';
+    : '<option value="">Aucune tâche active</option>';
 }
 
 function promptIA(idee, action) {
   if (action === "recap") return promptRecapHebdo();
   if (action === "reformuler") {
-    return "Tu es assistant qualité dans une usine. Réécris clairement et professionnellement l'idée suivante. " +
+    return "Tu es assistant qualité dans une usine. Réécris clairement et professionnellement la tâche suivante. " +
       "Réponds STRICTEMENT au format :\nTITRE: <titre reformulé court>\nDESCRIPTION: <2 à 3 phrases>\n" +
-      "Idée : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
+      "Tâche : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
   }
   if (action === "plan") {
-    return "Propose un plan d'action en 4 à 6 étapes numérotées, concises, pour mettre en oeuvre l'idée suivante " +
+    return "Propose un plan d'action en 4 à 6 étapes numérotées, concises, pour mettre en oeuvre la tâche suivante " +
       "(contexte industriel : production, qualité, sécurité). Réponds uniquement les étapes.\n" +
-      "Idée : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
+      "Tâche : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
   }
   if (action === "categoriser") {
     var cats = categoriesUtilisees();
     var consigne = cats.length
-      ? "Parmi les catégories déjà utilisées : " + cats.join(", ") + ", réponds uniquement la catégorie la plus adaptée à cette idée, sans autre texte."
-      : "Propose une catégorie pertinente pour cette idée, en un ou deux mots maximum, sans autre texte.";
+      ? "Parmi les catégories déjà utilisées : " + cats.join(", ") + ", réponds uniquement la catégorie la plus adaptée à cette tâche, sans autre texte."
+      : "Propose une catégorie pertinente pour cette tâche, en un ou deux mots maximum, sans autre texte.";
     return consigne + "\n" +
-      "Idée : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
+      "Tâche : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
   }
   if (action === "challenger") {
-    return "Tu es un expert industriel exigeant. Examine cette idée de manière critique et constructive : " +
+    return "Tu es un expert industriel exigeant. Examine cette tâche de manière critique et constructive : " +
       "liste 3 à 5 points faibles ou risques concrets (titre POINTS FAIBLES), puis 2 à 3 questions à trancher avant d'aller plus loin (titre QUESTIONS). " +
       "Ne propose pas de solution, reste factuel et concis.\n" +
-      "Idée : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
+      "Tâche : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
   }
   if (action === "kpis") {
-    return "Propose 3 à 4 indicateurs de mesure (KPI) simples et concrets pour suivre l'efficacité de cette idée " +
+    return "Propose 3 à 4 indicateurs de mesure (KPI) simples et concrets pour suivre l'efficacité de cette tâche " +
       "après sa mise en oeuvre (contexte industriel). Pour chaque indicateur : nom, unité de mesure, fréquence de relevé. " +
       "Réponds uniquement la liste, un indicateur par ligne.\n" +
-      "Idée : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
+      "Tâche : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
   }
   if (action === "couts") {
-    return "Estime les coûts et les gains de cette idée en contexte industriel. Structure la réponse en deux listes : " +
+    return "Estime les coûts et les gains de cette tâche en contexte industriel. Structure la réponse en deux listes : " +
       "COUTS (investissement, main d'oeuvre, formation, maintenance) et GAINS (productivité, qualité, sécurité, délais), " +
       "avec pour chaque ligne une estimation qualitative (faible, moyenne, élevée) ou chiffrée si justifiable. " +
       "Termine par une ligne VERDICT indiquant si le gain probable justifie l'effort.\n" +
-      "Idée : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
+      "Tâche : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
   }
   if (action === "risques") {
-    return "Identifie les risques concrets de cette idée en contexte industriel et les parades possibles. " +
+    return "Identifie les risques concrets de cette tâche en contexte industriel et les parades possibles. " +
       "Pour chaque risque : intitulé court, gravité estimée (faible, moyenne, élevée), parade en une phrase. " +
       "3 à 5 risques maximum, réponds uniquement la liste.\n" +
-      "Idée : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
+      "Tâche : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
   }
   if (action === "deploiement") {
-    return "Définis les étapes de déploiement de cette idée sur un site industriel : préparation, pilote, généralisation, " +
+    return "Définis les étapes de déploiement de cette tâche sur un site industriel : préparation, pilote, généralisation, " +
       "ancrage dans le standard. Réponds uniquement par des étapes numérotées, une action précise par étape, " +
       "avec l'équipe concernée entre crochets quand c'est utile.\n" +
-      "Idée : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
+      "Tâche : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
   }
   if (action === "resume") {
     return "Rédige un résumé de 4 à 5 lignes destiné à la direction : contexte, apport attendu, effort estimé. " +
       "Ton factuel et professionnel, sans listes à puces et sans introduction.\n" +
-      "Idée : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
+      "Tâche : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
   }
-  return "Analyse cette idée d'amélioration continue en trois listes courtes : Bénéfices, Risques, Complexité (estimation faible/moyenne/élevée). Réponds de façon concise.\n" +
-    "Idée : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
+  return "Analyse cette tâche d'amélioration continue en trois listes courtes : Bénéfices, Risques, Complexité (estimation faible/moyenne/élevée). Réponds de façon concise.\n" +
+    "Tâche : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
 }
 
 /* v1.0.49 : récapitulatif hebdomadaire du portefeuille d'idées. Le
@@ -1459,8 +1479,8 @@ function promptRecapHebdo() {
     if (n) compteStatuts.push(n + " " + STATUTS[s].label.toLowerCase());
   }
   var apercu = actives.length
-    ? "Portefeuille : " + actives.length + " idées actives" + (compteStatuts.length ? " (" + compteStatuts.join(", ") + ")" : "") + "."
-    : "Portefeuille : aucune idée active.";
+    ? "Portefeuille : " + actives.length + " tâches actives" + (compteStatuts.length ? " (" + compteStatuts.join(", ") + ")" : "") + "."
+    : "Portefeuille : aucune tâche active.";
   var lignes = actives.map(function (i) {
     return "- [" + (i.numero || "sans numéro") + "] " + i.titre +
       " | statut : " + statutInfo(i.statut).label +
@@ -1469,13 +1489,13 @@ function promptRecapHebdo() {
       " | créée le " + i.date +
       (i.dateMaj ? " | modifiée le " + i.dateMaj : "");
   }).join("\n");
-  return "Tu es un assistant de pilotage industriel. Rédige le récapitulatif hebdomadaire du portefeuille d'idées d'amélioration, en trois parties titrées exactement :\n" +
+  return "Tu es un assistant de pilotage industriel. Rédige le récapitulatif hebdomadaire du portefeuille de tâches d'amélioration, en trois parties titrées exactement :\n" +
     "VUE D'ENSEMBLE : 2 à 3 lignes factuelles sur l'état et l'évolution du portefeuille.\n" +
-    "POINTS D'ATTENTION : idées urgentes, en attente depuis longtemps ou bloquées, en citant leur numéro entre crochets et la raison en une ligne.\n" +
-    "ACTIONS DE LA SEMAINE : 3 actions concrètes maximum pour faire avancer le portefeuille, une ligne chacune, avec le numéro de l'idée concernée entre crochets.\n" +
+    "POINTS D'ATTENTION : tâches urgentes, en attente depuis longtemps ou bloquées, en citant leur numéro entre crochets et la raison en une ligne.\n" +
+    "ACTIONS DE LA SEMAINE : 3 actions concrètes maximum pour faire avancer le portefeuille, une ligne chacune, avec le numéro de la tâche concernée entre crochets.\n" +
     "Ton factuel et professionnel, pas d'introduction ni de conclusion.\n" +
     apercu + "\n" +
-    (lignes ? "Idées actives :\n" + lignes : "Aucune idée active dans le portefeuille.");
+    (lignes ? "Tâches actives :\n" + lignes : "Aucune tâche active dans le portefeuille.");
 }
 
 function appelerMistral(prompt, cle) {
@@ -1515,7 +1535,7 @@ function lancerIA() {
   /* v1.0.49 : le récapitulatif hebdomadaire porte sur l'ensemble du
      portefeuille : aucune idée sélectionnée n'est nécessaire. */
   var idee = action === "recap" ? null : trouver(id);
-  if (!idee && action !== "recap") { $("ia-statut").textContent = "Aucune idée sélectionnée."; $("ia-statut").classList.remove("cachee"); return; }
+  if (!idee && action !== "recap") { $("ia-statut").textContent = "Aucune tâche sélectionnée."; $("ia-statut").classList.remove("cachee"); return; }
   if (!reglages.iaCle) {
     $("ia-statut").textContent = "Aucune clé API configurée : renseignez-la dans Réglages.";
     $("ia-statut").classList.remove("cachee");
@@ -1580,7 +1600,7 @@ function appliquerIA() {
   sauvegarder();
   rendre();
   remplirSelectIA();
-  $("ia-statut").textContent = "Idée mise à jour.";
+  $("ia-statut").textContent = "Tâche mise à jour.";
   $("ia-statut").classList.remove("cachee");
 }
 
@@ -1598,11 +1618,11 @@ function remplirReglages() {
   var cfgGh = lireConfigGh();
   $("gh-proprio").value = cfgGh.proprio || "";
   $("gh-depot").value = cfgGh.depot || "";
-  $("gh-fichier").value = cfgGh.fichier || "idees.json";
+  $("gh-fichier").value = cfgGh.fichier || "taches.json";
   $("gh-jeton").value = cfgGh.jeton || "";
   $("gh-auto").checked = !!cfgGh.auto;
   if (cfgGh.dernierEnvoi) statutGh("Dernier envoi GitHub : " + formaterDate(cfgGh.dernierEnvoi) + ".");
-  $("apropos").textContent = "Gestion des idées · version " + VERSION + " · application web progressive autonome.";
+  $("apropos").textContent = "Gestion des tâches · version " + VERSION + " · application web progressive autonome.";
 }
 
 function enregistrerReglagesIA() {
@@ -1647,7 +1667,7 @@ function telechargerFichier(contenu, nom, type) {
 }
 
 function exporterDonnees() {
-  telechargerFichier(JSON.stringify({ version: VERSION, idees: idees }, null, 2), "gestion-idees-export.json", "application/json");
+  telechargerFichier(JSON.stringify({ version: VERSION, taches: idees }, null, 2), "gestion-taches-export.json", "application/json");
 }
 
 /* Colonnes communes des exports CSV et Excel : les libellés lisibles
@@ -1700,7 +1720,7 @@ function genererCSV() {
 }
 
 function exporterCSV() {
-  telechargerFichier(genererCSV(), "gestion-idees-" + dateLocale() + ".csv", "text/csv;charset=utf-8");
+  telechargerFichier(genererCSV(), "gestion-taches-" + dateLocale() + ".csv", "text/csv;charset=utf-8");
 }
 
 /* Export Excel : classeur xlsx généré sans bibliothèque. L'archive ZIP
@@ -1798,14 +1818,14 @@ function genererXLSX() {
   return creerZip([
     { nom: "[Content_Types].xml", octets: octetsUTF8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>') },
     { nom: "_rels/.rels", octets: octetsUTF8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>') },
-    { nom: "xl/workbook.xml", octets: octetsUTF8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Idées" sheetId="1" r:id="rId1"/></sheets></workbook>') },
+    { nom: "xl/workbook.xml", octets: octetsUTF8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Tâches" sheetId="1" r:id="rId1"/></sheets></workbook>') },
     { nom: "xl/_rels/workbook.xml.rels", octets: octetsUTF8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>') },
     { nom: "xl/worksheets/sheet1.xml", octets: octetsUTF8(feuille) }
   ]);
 }
 
 function exporterXLSX() {
-  telechargerFichier(genererXLSX(), "gestion-idees-" + dateLocale() + ".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  telechargerFichier(genererXLSX(), "gestion-taches-" + dateLocale() + ".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
 }
 
 /* ---------- v1.0.55 : import CSV ---------- */
@@ -1845,12 +1865,12 @@ function analyserCSV(contenu) {
   return lignes;
 }
 
-/* Import CSV : les idées du fichier sont AJOUTÉES aux existantes après
+/* Import CSV : les tâches du fichier sont AJOUTÉES aux existantes après
    confirmation (contrairement à l'import JSON qui remplace tout).
    Colonnes reconnues, sans casse ni accent : Titre (obligatoire pour
    qu'une ligne compte), Description, Catégorie, Projet, Priorité,
    Auteur, Statut, Date. Priorités et statuts sont acceptés par
-   identifiant ou libellé ; un statut Soldée ou Annulée envoie l'idée
+   identifiant ou libellé ; un statut Terminée ou Annulée envoie la tâche
    à l'archive, conformément à la règle des statuts d'archive. */
 function importerCSVTexte(contenu) {
   var lignes = analyserCSV(contenu);
@@ -1890,7 +1910,10 @@ function importerCSVTexte(contenu) {
     var titre = val("titre");
     if (!titre) continue;
     var prio = PRIORITES.filter(function (p) { return p.id === val("priorite").toLowerCase() || p.label.toLowerCase() === val("priorite").toLowerCase(); })[0];
-    var statutTrouve = STATUTS.filter(function (s) { return s.id === val("statut").toLowerCase() || s.label.toLowerCase() === val("statut").toLowerCase(); })[0];
+    /* v1.1.0 : les anciens fichiers portent le libellé « Soldée », renommé
+       « Terminée » : la comparaison passe aussi par l'identifiant sans
+       accent, les deux libellés sont reconnus à l'import. */
+    var statutTrouve = STATUTS.filter(function (s) { return s.id === val("statut").toLowerCase() || s.id === sansAccent(val("statut")) || s.label.toLowerCase() === val("statut").toLowerCase(); })[0];
     var archivage = statutTrouve && (statutTrouve.id === "soldee" || statutTrouve.id === "acceptee");
     var dateVal = /^\d{4}-\d{2}-\d{2}$/.test(val("date")) ? val("date") : aujourdhui();
     nouvelles.push(completer({
@@ -1908,9 +1931,9 @@ function importerCSVTexte(contenu) {
     }));
   }
   if (!nouvelles.length) return 0;
-  if (!window.confirm("Ajouter " + nouvelles.length + " idée" + (nouvelles.length > 1 ? "s" : "") + " importée" + (nouvelles.length > 1 ? "s" : "") + " aux idées existantes ?")) return 0;
+  if (!window.confirm("Ajouter " + nouvelles.length + " tâche" + (nouvelles.length > 1 ? "s" : "") + " importée" + (nouvelles.length > 1 ? "s" : "") + " aux tâches existantes ?")) return 0;
   for (var n = 0; n < nouvelles.length; n++) idees.unshift(nouvelles[n]);
-  /* Règle commune aux imports : un statut d'archive place l'idée dans
+  /* Règle commune aux imports : un statut d'archive place la tâche dans
      l'archive ; le numéro est attribué ensuite, une fois pour toutes. */
   archiverAnnulees();
   numeroterIdees();
@@ -1925,8 +1948,8 @@ function importerCSVFichier(fichier) {
   lecteur.onload = function () {
     try {
       var n = importerCSVTexte(lecteur.result);
-      if (n > 0) alert("Import CSV réussi : " + n + " idée" + (n > 1 ? "s" : "") + " ajoutée" + (n > 1 ? "s" : "") + ".");
-      else alert("Aucune idée importée : le fichier doit comporter une colonne Titre.");
+      if (n > 0) alert("Import CSV réussi : " + n + " tâche" + (n > 1 ? "s" : "") + " ajoutée" + (n > 1 ? "s" : "") + ".");
+      else alert("Aucune tâche importée : le fichier doit comporter une colonne Titre.");
     } catch (e) {
       alert("Fichier CSV illisible.");
     }
@@ -1941,9 +1964,11 @@ function importerCSVFichier(fichier) {
    toujours confirmation. */
 function importerContenuTexte(texte, sansConfirmer) {
   var data = JSON.parse(texte);
-  var liste = data.idees || data;
+  /* v1.1.0 : la clé des exports est désormais taches ; les sauvegardes
+     anciennes (clé idees) restent acceptées à l'import. */
+  var liste = data.taches || data.idees || data;
   if (!Array.isArray(liste)) throw new Error("format");
-  if (!sansConfirmer && !window.confirm("Remplacer les " + idees.length + " idées actuelles par " + liste.length + " idées importées ?")) return false;
+  if (!sansConfirmer && !window.confirm("Remplacer les " + idees.length + " tâches actuelles par " + liste.length + " tâches importées ?")) return false;
   /* v1.0.31 : un fichier créé avant le champ projet (v1.0.27) ne doit pas
      effacer le nom de projet d'une idée existante portant le même
      identifiant ; le projet connu est conservé si l'importé n'en a pas. */
@@ -1969,7 +1994,7 @@ function importerDonnees(fichier) {
   var lecteur = new FileReader();
   lecteur.onload = function () {
     try {
-      if (importerContenuTexte(lecteur.result)) alert("Import réussi : " + idees.length + " idées.");
+      if (importerContenuTexte(lecteur.result)) alert("Import réussi : " + idees.length + " tâches.");
     } catch (e) {
       alert("Fichier invalide.");
     }
@@ -2002,7 +2027,7 @@ function statutGh(message) {
 
 function urlGh(c) {
   return "https://api.github.com/repos/" + encodeURIComponent(c.proprio) + "/" + encodeURIComponent(c.depot) +
-    "/contents/" + String(c.fichier || "idees.json").split("/").map(encodeURIComponent).join("/");
+    "/contents/" + String(c.fichier || "taches.json").split("/").map(encodeURIComponent).join("/");
 }
 
 /* Lit la carte des Réglages et enregistre la configuration ; le SHA du
@@ -2011,7 +2036,7 @@ function lireChampsGh() {
   var c = {
     proprio: $("gh-proprio").value.trim(),
     depot: $("gh-depot").value.trim(),
-    fichier: $("gh-fichier").value.trim() || "idees.json",
+    fichier: $("gh-fichier").value.trim() || "taches.json",
     jeton: $("gh-jeton").value.trim(),
     auto: $("gh-auto").checked
   };
@@ -2048,9 +2073,9 @@ function envoyerGh(auto) {
   if (!auto) statutGh("Envoi en cours…");
   return lireDistantGh(c).then(function (fichier) {
     var corps = {
-      message: "Gestion des idées · " + new Date().toISOString() + " · version " + VERSION,
+      message: "Gestion des tâches · " + new Date().toISOString() + " · version " + VERSION,
       branch: "main",
-      content: b64EncoderGh(JSON.stringify({ version: VERSION, idees: idees }, null, 2))
+      content: b64EncoderGh(JSON.stringify({ version: VERSION, taches: idees }, null, 2))
     };
     if (fichier && fichier.sha) corps.sha = fichier.sha;
     return fetch(urlGh(c), {
@@ -2066,7 +2091,7 @@ function envoyerGh(auto) {
       ecrireConfigGh(c);
       statutGh(auto
         ? "Sauvegarde GitHub automatique effectuée (" + formaterDate(c.dernierEnvoi) + ")."
-        : "Idées envoyées vers GitHub (" + idees.length + ").");
+        : "Tâches envoyées vers GitHub (" + idees.length + ").");
     });
   }).catch(function (e) {
     if (auto) { if (window.console && console.warn) console.warn("Sync GitHub : " + e.message); }
@@ -2092,8 +2117,8 @@ function recupererGh(auto) {
     c.dernierSha = fichier.sha;
     ecrireConfigGh(c);
     statutGh(auto
-      ? "Idées synchronisées depuis GitHub (" + idees.length + ")."
-      : "Idées récupérées depuis GitHub (" + idees.length + ").");
+      ? "Tâches synchronisées depuis GitHub (" + idees.length + ")."
+      : "Tâches récupérées depuis GitHub (" + idees.length + ").");
   }).catch(function (e) {
     if (auto) { if (window.console && console.warn) console.warn("Sync GitHub : " + e.message); }
     else statutGh("Échec : " + e.message + ".");
@@ -2255,6 +2280,7 @@ function brancherEvenements() {
     var carte = e.target.closest(".idee");
     if (!carte) return;
     var id = carte.getAttribute("data-id");
+    if (e.target.closest('[data-action="descriptif"]')) { basculerDescriptifArchive(carte); return; }
     if (e.target.closest('[data-action="editer"]')) ouvrirEdition(id);
     else if (e.target.closest('[data-action="dupliquer"]')) dupliquerIdee(id);
     else if (e.target.closest('[data-action="restaurer"]')) restaurer(id);
@@ -2320,6 +2346,6 @@ brancherEvenements();
 try { localStorage.removeItem(CLE_SAUVEGARDE); } catch (e) {}
 recupererGh(true);
 planifierSauvegardeGh();
-$("pied-version").textContent = "Gestion des idées · version " + VERSION;
+$("pied-version").textContent = "Gestion des tâches · version " + VERSION;
 majPiedSauvegarde();
 rendre();
