@@ -1,4 +1,5 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.57 : synchronisation GitHub a la place de Google Drive (carte « Synchronisation GitHub » des Reglages : proprietaire, depot des donnees, fichier, jeton fine-grained limite au depot Contents Read and write, case « Récupérer à l ouverture », boutons Envoyer et Récupérer, API contents de GitHub : GET pour lire le SHA, PUT avec le SHA pour mettre a jour) ; sauvegarde automatique vers GitHub toutes les 5 minutes et recuperation automatique a l ouverture si la case est cochee (SHA distant compare au dernier envoye) ; l import automatique remplace les idees locales sans confirmation, l import manuel demande confirmation comme l import d un fichier ; la carte et les fonctions Google Drive sont supprimees.
    v1.0.56 : menu Reglages, exports et imports compactes sur une seule carte « Sauvegarde, export et import » a la maniere de Collection Vinyle : chaque fonction devient une grande zone de touche pleine largeur (emoji, titre en gras, aide en gris dessous), filets fins entre les lignes, note commune en bas de carte ; les cinq fonctions (export JSON, import JSON, export CSV, export Excel, import CSV), leurs identifiants et leurs comportements sont inchanges, seules les classes de presentation changent (action-plein remplace btn-primaire btn-plein et btn-fichier-primaire btn-plein).
    v1.0.55 : fonctions de sauvegarde et d import alignees sur Collection Vinyle : boutons d action pleine largeur sur les cartes d export et d import, cartes Exporter en CSV, Exporter en Excel (classeur xlsx genere sans bibliotheque : archive ZIP ecrite a la main, cellules en texte) et Importer un CSV (separateur ; ou , deduit de la premiere ligne, colonnes Titre, Description, Categorie, Projet, Priorite, Auteur, Statut, Date ; les idees sont ajoutees aux existantes apres confirmation, un statut Soldée ou Annulée les envoie a l archive), note commune sur les fichiers exportes, telechargement commun aux exports.
    v1.0.54 : menu Reglages uniformise sur Collection Vinyle : une carte par fonction (Theme, Assistant IA, Exporter la sauvegarde, Importer une sauvegarde, Reinitialiser, Google Drive, Sauvegarde locale, A propos), libelle Client IA (facultatif) au-dessus du champ, bouton d action seul sur sa ligne avec emojis d export et d import, aide sous chaque bouton ; identifiants et comportements conserves, message d enregistrement de l IA affiche desormais dans la carte Assistant IA, variante principale du bouton d import assortie au degrade des boutons d action.
@@ -110,12 +111,12 @@
    réglages, test de clé.
 */
 
-var VERSION = "1.0.56";
+var VERSION = "1.0.57";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
 var CLE_SAUVEGARDE = "gestion-idees-sauvegarde";
-var SCOPE_DRIVE = "https://www.googleapis.com/auth/drive.file";
+var CLE_GITHUB = "gestion-idees-github";
 
 var STATUTS = [
   { id: "nouvelle", label: "Nouvelle", classe: "statut-nouvelle" },
@@ -169,7 +170,7 @@ var IDEES_DEMO = [
 ];
 
 var idees = [];
-var reglages = { theme: "systeme", iaProvider: "mistral", iaCle: "", driveClientId: "", sauvegardeFrequence: "manuelle", derniereSauvegarde: "" };
+var reglages = { theme: "systeme", iaProvider: "mistral", iaCle: "", sauvegardeFrequence: "manuelle", derniereSauvegarde: "" };
 var vue = "idees";
 var filtreStatut = "tous";
 var tri = "recent";
@@ -1514,7 +1515,15 @@ function remplirReglages() {
   }
   $("ia-provider").value = reglages.iaProvider;
   $("ia-cle").value = reglages.iaCle;
-  $("drive-client").value = reglages.driveClientId;
+  /* v1.0.57 : carte Synchronisation GitHub, la configuration (y compris le
+     jeton) vit dans une clé localStorage dédiée. */
+  var cfgGh = lireConfigGh();
+  $("gh-proprio").value = cfgGh.proprio || "";
+  $("gh-depot").value = cfgGh.depot || "";
+  $("gh-fichier").value = cfgGh.fichier || "idees.json";
+  $("gh-jeton").value = cfgGh.jeton || "";
+  $("gh-auto").checked = !!cfgGh.auto;
+  if (cfgGh.dernierEnvoi) statutGh("Dernier envoi GitHub : " + formaterDate(cfgGh.dernierEnvoi) + ".");
   $("sauvegarde-freq").value = reglages.sauvegardeFrequence;
   var dateSauvegarde = reglages.derniereSauvegarde
     ? "Dernière sauvegarde locale : " + formaterDate(reglages.derniereSauvegarde) + "."
@@ -1854,11 +1863,15 @@ function importerCSVFichier(fichier) {
 }
 
 
-function importerContenuTexte(texte) {
+/* v1.0.57 : le second paramètre (sansConfirmer) sert à la récupération
+   automatique depuis GitHub, qui remplace les idées locales sans demande
+   de confirmation ; l'import manuel (fichier ou bouton Récupérer) demande
+   toujours confirmation. */
+function importerContenuTexte(texte, sansConfirmer) {
   var data = JSON.parse(texte);
   var liste = data.idees || data;
   if (!Array.isArray(liste)) throw new Error("format");
-  if (!window.confirm("Remplacer les " + idees.length + " idées actuelles par " + liste.length + " idées importées ?")) return false;
+  if (!sansConfirmer && !window.confirm("Remplacer les " + idees.length + " idées actuelles par " + liste.length + " idées importées ?")) return false;
   /* v1.0.31 : un fichier créé avant le champ projet (v1.0.27) ne doit pas
      effacer le nom de projet d'une idée existante portant le même
      identifiant ; le projet connu est conservé si l'importé n'en a pas. */
@@ -1892,160 +1905,138 @@ function importerDonnees(fichier) {
   lecteur.readAsText(fichier);
 }
 
-/* ---------- Google Drive (envoi et chargement d'une sauvegarde JSON) ----------
-   Nécessite un identifiant client OAuth Google configuré pour ce site
-   (Cloud Console, origine JavaScript autorisée). Le jeton d'accès reste en
-   mémoire, il n'est jamais stocké ; l'application ne demande que le scope
-   drive.file, limité aux fichiers qu'elle crée elle-même. */
+/* ---------- v1.0.57 : Synchronisation GitHub (envoi et récupération) ----------
+   La carte « Synchronisation GitHub » des Réglages remplace l'ancienne carte
+   Google Drive. Configuration et jeton « fine-grained » (Contents : Read and
+   write) stockés sur cet appareil, API contents de GitHub : GET pour lire le
+   SHA du fichier distant, PUT avec ce SHA pour le mettre à jour. Sauvegarde
+   automatique toutes les 5 minutes, récupération automatique à l'ouverture
+   si la case est cochée (SHA distant comparé au dernier envoyé). */
 
-var jetonDrive = null;
-
-function statutDrive(message) {
-  $("drive-statut").textContent = message;
-  $("drive-statut").classList.remove("cachee");
+function lireConfigGh() {
+  try {
+    return JSON.parse(localStorage.getItem(CLE_GITHUB)) || {};
+  } catch (e) { return {}; }
 }
 
-function chargerGsi() {
-  return new Promise(function (resoudre, rejeter) {
-    if (window.google && window.google.accounts && window.google.accounts.oauth2) return resoudre();
-    var s = document.createElement("script");
-    s.src = "https://accounts.google.com/gsi/client";
-    s.onload = function () { resoudre(); };
-    s.onerror = function () { rejeter(new Error("script Google indisponible")); };
-    (document.head || document.documentElement).appendChild(s);
-  });
+function ecrireConfigGh(c) {
+  try { localStorage.setItem(CLE_GITHUB, JSON.stringify(c)); } catch (e) {}
 }
 
-function autoriserDrive() {
-  reglages.driveClientId = $("drive-client").value.trim();
-  sauvegarderReglages();
-  if (!reglages.driveClientId) {
-    statutDrive("Renseignez d'abord l'identifiant client OAuth (voir la procédure dans l'aide).");
-    return;
-  }
-  statutDrive("Autorisation Google en cours…");
-  chargerGsi().then(function () {
-    var client = window.google.accounts.oauth2.initTokenClient({
-      client_id: reglages.driveClientId,
-      callback: function (reponse) {
-        if (reponse && reponse.access_token) {
-          jetonDrive = reponse.access_token;
-          statutDrive("Accès Drive autorisé. Vous pouvez envoyer ou charger une sauvegarde.");
-        } else {
-          statutDrive("Autorisation refusée ou interrompue.");
-        }
-      }
-    });
-    client.requestAccessToken({ scope: SCOPE_DRIVE });
-  }).catch(function (e) {
-    statutDrive("Échec de l'autorisation : " + e.message + ".");
-  });
+function statutGh(message) {
+  $("gh-statut").textContent = message;
+  $("gh-statut").classList.remove("cachee");
 }
 
-function contenuSauvegarde() {
-  return JSON.stringify({ version: VERSION, idees: idees }, null, 2);
+function urlGh(c) {
+  return "https://api.github.com/repos/" + encodeURIComponent(c.proprio) + "/" + encodeURIComponent(c.depot) +
+    "/contents/" + String(c.fichier || "idees.json").split("/").map(encodeURIComponent).join("/");
 }
 
-function nomSauvegardeDrive() {
-  return "sav_gestion_idees_" + dateLocale() + ".json";
+/* Lit la carte des Réglages et enregistre la configuration ; le SHA du
+   dernier envoi et son horodatage sont conservés d'une saisie à l'autre. */
+function lireChampsGh() {
+  var c = {
+    proprio: $("gh-proprio").value.trim(),
+    depot: $("gh-depot").value.trim(),
+    fichier: $("gh-fichier").value.trim() || "idees.json",
+    jeton: $("gh-jeton").value.trim(),
+    auto: $("gh-auto").checked
+  };
+  var preced = lireConfigGh();
+  if (preced.dernierSha) c.dernierSha = preced.dernierSha;
+  if (preced.dernierEnvoi) c.dernierEnvoi = preced.dernierEnvoi;
+  ecrireConfigGh(c);
+  return c;
 }
 
-function envoyerVersDrive() {
-  if (!jetonDrive) {
-    statutDrive("Autorisez d'abord l'accès Drive.");
-    return;
-  }
-  statutDrive("Envoi vers Drive en cours…");
-  var nom = nomSauvegardeDrive();
-  var q = encodeURIComponent("name = '" + nom + "' and trashed = false");
-  fetch("https://www.googleapis.com/drive/v3/files?q=" + q + "&fields=files(id,name)", {
-    headers: { "Authorization": "Bearer " + jetonDrive }
-  }).then(function (r) {
-    if (!r.ok) throw new Error("Drive : erreur " + r.status);
-    return r.json();
-  }).then(function (d) {
-    var existant = (d.files && d.files[0]) || null;
-    /* Fichier du jour déjà présent : son contenu est remplacé, sinon un
-       nouveau fichier daté est créé (un seul fichier par journée). */
-    if (existant) {
-      return fetch("https://www.googleapis.com/upload/drive/v3/files/" + encodeURIComponent(existant.id) + "?uploadType=media&fields=id,name", {
-        method: "PATCH",
-        headers: { "Authorization": "Bearer " + jetonDrive, "Content-Type": "application/json" },
-        body: contenuSauvegarde()
-      }).then(function (r2) {
-        if (!r2.ok) throw new Error("Drive : erreur " + r2.status);
-        return r2.json();
-      });
+function b64EncoderGh(t) { return btoa(unescape(encodeURIComponent(t))); }
+function b64DecoderGh(t) { return decodeURIComponent(escape(atob(String(t).replace(/\s/g, "")))); }
+
+function entetesGh(c) {
+  return { "Authorization": "Bearer " + c.jeton, "Accept": "application/vnd.github+json" };
+}
+
+function lireDistantGh(c) {
+  return fetch(urlGh(c) + "?ref=main", { headers: entetesGh(c) }).then(function (r) {
+    if (!r.ok) {
+      if (r.status === 404) return null;
+      throw new Error("lecture du dépôt : " + r.status);
     }
-    var bordure = "gedi" + Date.now();
-    var meta = JSON.stringify({ name: nom, mimeType: "application/json" });
-    var corps = "--" + bordure + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + meta +
-      "\r\n--" + bordure + "\r\nContent-Type: application/json\r\n\r\n" + contenuSauvegarde() +
-      "\r\n--" + bordure + "--";
-    return fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name", {
-      method: "POST",
-      headers: { "Authorization": "Bearer " + jetonDrive, "Content-Type": "multipart/related; boundary=" + bordure },
-      body: corps
-    }).then(function (r2) {
-      if (!r2.ok) throw new Error("Drive : erreur " + r2.status);
-      return r2.json();
-    });
-  }).then(function (f) {
-    statutDrive("Sauvegarde envoyée sur Drive : " + f.name + ".");
-  }).catch(function (e) {
-    statutDrive("Échec de l'envoi : " + e.message + ". Vérifiez l'autorisation et la connexion.");
+    return r.json();
   });
 }
 
-function chargerDepuisDrive() {
-  if (!jetonDrive) {
-    statutDrive("Autorisez d'abord l'accès Drive.");
+function envoyerGh(auto) {
+  var c = auto ? lireConfigGh() : lireChampsGh();
+  if (!c.proprio || !c.depot || !c.jeton) {
+    if (!auto) statutGh("Renseignez propriétaire, dépôt et jeton.");
     return;
   }
-  statutDrive("Recherche des sauvegardes sur Drive…");
-  var q = encodeURIComponent("name contains 'sav_gestion_idees_' and trashed = false");
-  fetch("https://www.googleapis.com/drive/v3/files?q=" + q + "&orderBy=modifiedTime desc&pageSize=10&fields=files(id,name,modifiedTime)", {
-    headers: { "Authorization": "Bearer " + jetonDrive }
-  }).then(function (r) {
-    if (!r.ok) throw new Error("Drive : erreur " + r.status);
-    return r.json();
-  }).then(function (d) {
-    var fichiers = d.files || [];
-    if (!fichiers.length) {
-      $("drive-liste").classList.add("cachee");
-      statutDrive("Aucune sauvegarde trouvée sur Drive.");
+  if (!auto) statutGh("Envoi en cours…");
+  return lireDistantGh(c).then(function (fichier) {
+    var corps = {
+      message: "Gestion des idées · " + new Date().toISOString() + " · version " + VERSION,
+      branch: "main",
+      content: b64EncoderGh(JSON.stringify({ version: VERSION, idees: idees }, null, 2))
+    };
+    if (fichier && fichier.sha) corps.sha = fichier.sha;
+    return fetch(urlGh(c), {
+      method: "PUT",
+      headers: { "Authorization": "Bearer " + c.jeton, "Accept": "application/vnd.github+json", "Content-Type": "application/json" },
+      body: JSON.stringify(corps)
+    }).then(function (r) {
+      if (!r.ok) throw new Error("envoi : " + r.status);
+      return r.json();
+    }).then(function (rep) {
+      c.dernierSha = rep.content.sha;
+      c.dernierEnvoi = new Date().toISOString();
+      ecrireConfigGh(c);
+      statutGh(auto
+        ? "Sauvegarde GitHub automatique effectuée (" + formaterDate(c.dernierEnvoi) + ")."
+        : "Idées envoyées vers GitHub (" + idees.length + ").");
+    });
+  }).catch(function (e) {
+    if (auto) { if (window.console && console.warn) console.warn("Sync GitHub : " + e.message); }
+    else statutGh("Échec : " + e.message + ".");
+  });
+}
+
+function recupererGh(auto) {
+  var c = auto ? lireConfigGh() : lireChampsGh();
+  if (!c.proprio || !c.depot || !c.jeton || (auto && !c.auto)) {
+    if (!auto) statutGh("Renseignez propriétaire, dépôt et jeton.");
+    return;
+  }
+  if (!auto) statutGh("Récupération en cours…");
+  return lireDistantGh(c).then(function (fichier) {
+    if (!fichier) throw new Error("fichier introuvable dans le dépôt");
+    if (auto && fichier.sha === c.dernierSha) return;
+    var data = JSON.parse(b64DecoderGh(fichier.content));
+    if (!importerContenuTexte(JSON.stringify(data), auto)) {
+      if (!auto) statutGh("Récupération annulée.");
       return;
     }
-    $("drive-liste").innerHTML = fichiers.map(function (f) {
-      return '<div class="ligne-drive"><span>' + echapper(f.name) + '</span>' +
-        '<button class="btn-discret" data-action="restaurer-drive" data-id="' + f.id + '">Restaurer</button></div>';
-    }).join("");
-    $("drive-liste").classList.remove("cachee");
-    statutDrive(fichiers.length + " sauvegarde(s) trouvée(s). Choisissez celle à restaurer.");
+    c.dernierSha = fichier.sha;
+    ecrireConfigGh(c);
+    statutGh(auto
+      ? "Idées synchronisées depuis GitHub (" + idees.length + ")."
+      : "Idées récupérées depuis GitHub (" + idees.length + ").");
   }).catch(function (e) {
-    statutDrive("Échec de la recherche : " + e.message + ".");
+    if (auto) { if (window.console && console.warn) console.warn("Sync GitHub : " + e.message); }
+    else statutGh("Échec : " + e.message + ".");
   });
 }
 
-function restaurerDepuisDrive(id) {
-  statutDrive("Chargement de la sauvegarde…");
-  fetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(id) + "?alt=media", {
-    headers: { "Authorization": "Bearer " + jetonDrive }
-  }).then(function (r) {
-    if (!r.ok) throw new Error("Drive : erreur " + r.status);
-    return r.text();
-  }).then(function (texte) {
-    if (importerContenuTexte(texte)) {
-      $("drive-liste").classList.add("cachee");
-      statutDrive("Sauvegarde restaurée : " + idees.length + " idées.");
-    } else {
-      statutDrive("Restauration annulée.");
-    }
-  }).catch(function (e) {
-    statutDrive("Échec du chargement : " + e.message + ".");
-  });
+/* v1.0.57 : sauvegarde GitHub automatique toutes les 5 minutes ; la boucle
+   se réarme sans fin et reste silencieuse tant que la carte n'est pas
+   configurée. */
+function planifierSauvegardeGh() {
+  setTimeout(function () {
+    envoyerGh(true);
+    planifierSauvegardeGh();
+  }, 5 * 60 * 1000);
 }
-
 /* ---------- Sauvegarde locale planifiée (manuelle, quotidienne, hebdomadaire) ---- */
 
 function statutSauvegarde(message) {
@@ -2084,7 +2075,6 @@ function restaurerSauvegardeLocale() {
 function sauvegarderMaintenant() {
   sauvegarderLocalement();
   statutSauvegarde("Sauvegarde locale effectuée (" + formaterDate(reglages.derniereSauvegarde) + ").");
-  if (jetonDrive) envoyerVersDrive();
   remplirReglages();
 }
 
@@ -2263,13 +2253,9 @@ function brancherEvenements() {
     this.value = "";
   });
   $("btn-raz").addEventListener("click", reinitialiser);
-  $("btn-drive-auth").addEventListener("click", autoriserDrive);
-  $("btn-drive-envoyer").addEventListener("click", envoyerVersDrive);
-  $("btn-drive-charger").addEventListener("click", chargerDepuisDrive);
-  $("drive-liste").addEventListener("click", function (e) {
-    var cible = e.target && e.target.closest ? e.target.closest('[data-action="restaurer-drive"]') : null;
-    if (cible) restaurerDepuisDrive(cible.getAttribute("data-id"));
-  });
+  $("btn-gh-envoyer").addEventListener("click", function () { envoyerGh(false); });
+  $("btn-gh-recuperer").addEventListener("click", function () { recupererGh(false); });
+  $("gh-auto").addEventListener("change", lireChampsGh);
   $("btn-sauvegarde").addEventListener("click", sauvegarderMaintenant);
   $("btn-restaurer-sauvegarde").addEventListener("click", restaurerSauvegardeLocale);
   $("sauvegarde-freq").addEventListener("change", function () {
@@ -2285,5 +2271,7 @@ appliquerTheme();
 chargerDonnees();
 brancherEvenements();
 verifierSauvegardeAuto();
+recupererGh(true);
+planifierSauvegardeGh();
 $("pied").textContent = "Gestion des idées · version " + VERSION;
 rendre();
