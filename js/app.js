@@ -1,4 +1,5 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.52 : planche du Kanban adaptee a l orientation de l ecran : en portrait (smartphone, tablette), les colonnes s empilent sur toute la largeur et se lisent d un seul defilement vertical ; en paysage, la planche defilable a l horizontale est conservee. Le glisser-deposer est inchange, la colonne visee reste celle situee sous le doigt.
    v1.0.51 : legende de la tendance mensuelle reveue en pastilles aux couleurs exactes des barres (degrade violet des creations, gris des soldees), placee entre le titre et le graphe et alignee sur le vocabulaire des lignes (creees / soldees) ; uniformite graphique : hauteur de la piste mensuelle alignee sur la piste commune des statistiques (les 14 px declares etaient ecrases par la regle de la vue), rayons des petits boutons secondaires harmonises a 10 px (barre de mise en forme alignee sur les filtres et le choix de theme).
    v1.0.50 : colonnes du Kanban reordonnees (Stand-by avant Annulee : une idee suspendue reste vivante, une idee annulee est en fin de course) et correction du top 5 des projets dans les statistiques : le premier projet, d'indice zero, etait traite comme absent et ses idees se repartissaient sur deux lignes au lieu d'etre fusionnees.
    v1.0.49 : duplication d'une idee (liste et archive, copie active et nouvelle avec un numero frais, champs et pieces conserves), tendance mensuelle des idees creees et soldees dans les statistiques (six derniers mois), recapitulatif hebdomadaire du portefeuille d'idees par l'assistant IA, README du depot mis a jour.
@@ -105,7 +106,7 @@
    réglages, test de clé.
 */
 
-var VERSION = "1.0.51";
+var VERSION = "1.0.52";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";

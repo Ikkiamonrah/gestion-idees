@@ -161,6 +161,16 @@ h3 { font-size: 10.5px; color: var(--muted2); text-transform: uppercase; letter-
 @media (min-width: 640px) {
   .kanban-colonne { flex: 1 1 0; }
 }
+/* v1.0.52 : en orientation portrait (smartphone, tablette), la planche du
+   Kanban s'empile : chaque colonne occupe toute la largeur, a la suite des
+   autres, et la planche se lit d'un seul defilement vertical ; en paysage,
+   la planche defilable a l'horizontale est conservee, les colonnes y gagnent
+   en largeur par le defilement lateral. Le glisser-deposer est inchange :
+   la colonne visee reste celle situee sous le doigt. */
+@media (orientation: portrait) and (max-width: 1099px) {
+  .kanban { flex-direction: column; overflow: visible; align-items: stretch; padding: 2px 0 14px; }
+  .kanban-colonne { flex: none; max-width: none; width: 100%; }
+}
 .statut-acceptee { background: rgba(239, 68, 68, 0.15); color: var(--del); }
 .prio-urgente { background: rgba(239, 68, 68, 0.15); color: var(--del); }
 /* v1.0.35 : statut Stand-by, teinte bleue. */
