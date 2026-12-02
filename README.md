@@ -26,7 +26,7 @@ Ouvrir index.html dans un navigateur, ou utiliser l'adresse GitHub Pages du dép
 - Réglages : thème clair, sombre ou système, fournisseur et clé IA, synchronisation GitHub (envoi et récupération des idées dans un dépôt dédié, jeton « fine-grained » Contents : Read and write, récupération automatique à l'ouverture, sauvegarde automatique toutes les 5 minutes), export et import JSON (compatibles avec les sauvegardes anciennes), export CSV (séparateur point-virgule, libellés lisibles), export Excel (classeur xlsx généré sans bibliothèque), import CSV (les idées du fichier sont ajoutées aux existantes après confirmation ; colonnes reconnues sans casse ni accent : Titre, Description, Catégorie, Projet, Priorité, Auteur, Statut, Date ; un statut Soldée ou Annulée envoie l'idée à l'archive), sauvegarde locale manuelle ou automatique (quotidienne, hebdomadaire), réinitialisation.
 - Sauvegarde des données dans le navigateur (localStorage), par appareil ; l'application fonctionne intégralement hors ligne.
 - Affichage adapté smartphone, tablette et PC, modes portrait et paysage.
-- Pied de page avec numéro de version (incrémenté à chaque évolution).
+- Pied de page : horodatage de la dernière sauvegarde (« Sauvegarde effectuée le jj/mm/aa à HHhMM », heure locale, mis à jour à chaque enregistrement réussi) affiché au-dessus du numéro de version (incrémenté à chaque évolution).
 
 ## Assistant IA
 

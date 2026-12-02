@@ -1,4 +1,5 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.60 : pied de page enrichi : horodatage de la derniere sauvegarde des idees affiche au-dessus du numero de version, « Sauvegarde effectuée le jj/mm/aa à HHhMM » (heure locale de l appareil), mis a jour a chaque enregistrement reussi dans le stockage local (sauvegarder) et conserve d une session a l autre dans les reglages (champ derniereSauvegardeIdees) ; la ligne reste vide tant qu aucune sauvegarde n a eu lieu, le pied garde son identifiant et la version reste en derniere ligne.
    v1.0.59 : suppression d'une idee depuis la liste active : bouton « Supprimer définitivement » ajoute aux fiches actives apres Modifier, la fonction purger existante (confirmation puis retrait definitif) est branchee au clic ; le bouton et le comportement de l'archive sont inchanges, le README du depot mentionne la nouvelle possibilite.
    v1.0.58 : carte « Export et import » (anciennement « Sauvegarde, export et import ») alignee visuellement a 100 % sur Planning Famille : liste encadree .setlist de lignes cliquables .setrow (icone SVG fine violette de 22 px, titre en gras dans .sr-t b, aide grise 12 px dans .sr-t span), filet fin entre les lignes sauf la derniere, emojis remplaces par des icones vectorielles, exports regroupes avant les imports, note concise sous la liste ; identifiants et comportements des cinq fonctions inchanges.
    v1.0.57 : synchronisation GitHub a la place de Google Drive (carte « Synchronisation GitHub » des Reglages : proprietaire, depot des donnees, fichier, jeton fine-grained limite au depot Contents Read and write, case « Récupérer à l ouverture », boutons Envoyer et Récupérer, API contents de GitHub : GET pour lire le SHA, PUT avec le SHA pour mettre a jour) ; sauvegarde automatique vers GitHub toutes les 5 minutes et recuperation automatique a l ouverture si la case est cochee (SHA distant compare au dernier envoye) ; l import automatique remplace les idees locales sans confirmation, l import manuel demande confirmation comme l import d un fichier ; la carte et les fonctions Google Drive sont supprimees.
@@ -113,7 +114,7 @@
    réglages, test de clé.
 */
 
-var VERSION = "1.0.59";
+var VERSION = "1.0.60";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -172,7 +173,7 @@ var IDEES_DEMO = [
 ];
 
 var idees = [];
-var reglages = { theme: "systeme", iaProvider: "mistral", iaCle: "", sauvegardeFrequence: "manuelle", derniereSauvegarde: "" };
+var reglages = { theme: "systeme", iaProvider: "mistral", iaCle: "", sauvegardeFrequence: "manuelle", derniereSauvegarde: "", derniereSauvegardeIdees: "" };
 var vue = "idees";
 var filtreStatut = "tous";
 var tri = "recent";
@@ -308,6 +309,12 @@ function completer(i) {
 function sauvegarder() {
   try {
     localStorage.setItem(CLE_DONNEES, JSON.stringify(idees));
+    /* v1.0.60 : horodatage de la sauvegarde des idées, conservé dans
+       les réglages et affiché en pied de page ; il n'est actualisé
+       qu'en cas d'enregistrement réussi. */
+    reglages.derniereSauvegardeIdees = new Date().toISOString();
+    try { localStorage.setItem(CLE_REGLAGES, JSON.stringify(reglages)); } catch (e2) {}
+    majPiedSauvegarde();
   } catch (e) {
     /* Stockage local plein (souvent des pièces jointes trop lourdes) :
     les dernières modifications ne sont pas enregistrées. */
@@ -2054,6 +2061,23 @@ function formaterDate(iso) {
   return String(iso).slice(0, 16).replace("T", " ");
 }
 
+/* v1.0.60 : horodatage lisible de la dernière sauvegarde des idées,
+   « Sauvegarde effectuée le jj/mm/aa à HHhMM », en heure locale
+   de l'appareil (l'heure UTC décalerait la date en fin de soirée). */
+function formaterDatePied(iso) {
+  var d = new Date(iso);
+  var deux = function (n) { return (n < 10 ? "0" : "") + n; };
+  return deux(d.getDate()) + "/" + deux(d.getMonth() + 1) + "/" + String(d.getFullYear()).slice(-2) +
+    " à " + deux(d.getHours()) + "h" + deux(d.getMinutes());
+}
+
+/* v1.0.60 : ligne de pied de page au-dessus de la version ; vide tant
+   qu'aucune sauvegarde n'a eu lieu sur cet appareil. */
+function majPiedSauvegarde() {
+  var el = $("pied-sauvegarde");
+  if (el) el.textContent = reglages.derniereSauvegardeIdees ? "Sauvegarde effectuée le " + formaterDatePied(reglages.derniereSauvegardeIdees) : "";
+}
+
 function sauvegarderLocalement() {
   reglages.derniereSauvegarde = new Date().toISOString();
   try {
@@ -2281,5 +2305,6 @@ brancherEvenements();
 verifierSauvegardeAuto();
 recupererGh(true);
 planifierSauvegardeGh();
-$("pied").textContent = "Gestion des idées · version " + VERSION;
+$("pied-version").textContent = "Gestion des idées · version " + VERSION;
+majPiedSauvegarde();
 rendre();
