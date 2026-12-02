@@ -200,17 +200,18 @@
     <section id="vue-reglages" class="vue cachee">
       <h2 class="titre-vue">Réglages</h2>
       <div class="carte">
-        <h3>Affichage</h3>
+        <h3>Thème</h3>
         <div class="choix-theme" id="choix-theme">
           <button data-theme-pref="clair">Clair</button>
           <button data-theme-pref="sombre">Sombre</button>
           <button data-theme-pref="systeme">Système</button>
         </div>
+        <p class="aide">Clair, sombre ou selon la préférence du système. Le choix s'applique immédiatement et reste mémorisé sur cet appareil.</p>
       </div>
       <div class="carte">
         <h3>Assistant IA</h3>
         <div class="grille-reglages">
-          <label for="ia-provider">Fournisseur</label>
+          <label for="ia-provider">Client IA (facultatif)</label>
           <select id="ia-provider">
             <option value="mistral">Mistral AI</option>
             <option value="gemini">Google Gemini</option>
@@ -219,19 +220,32 @@
           <input type="password" id="ia-cle" placeholder="Clé API du fournisseur" />
         </div>
         <div class="ligne-boutons">
-          <button id="btn-reglages-ia" class="btn-primaire">Enregistrer</button>
-          <button id="btn-test-ia">Tester la clé</button>
+          <button id="btn-reglages-ia" class="btn-primaire">Enregistrer l'IA</button>
+          <button id="btn-test-ia">Tester</button>
         </div>
+        <p class="aide">Créez une clé sur console.mistral.ai ou aistudio.google.com. La clé reste stockée uniquement sur votre appareil.</p>
         <div id="test-ia-statut" class="ia-statut cachee"></div>
       </div>
       <div class="carte">
-        <h3>Données</h3>
+        <h3>Exporter la sauvegarde</h3>
         <div class="ligne-boutons">
-          <button id="btn-export">Exporter (JSON)</button>
-          <label class="btn-fichier">Importer (JSON)<input type="file" id="btn-import" accept=".json,application/json" /></label>
-          <button id="btn-raz" class="btn-danger">Réinitialiser</button>
+          <button id="btn-export" class="btn-primaire">📥 Exporter la sauvegarde</button>
         </div>
-        <p class="aide">Les données sont conservées localement dans ce navigateur. L'export permet de les transférer vers un autre appareil.</p>
+        <p class="aide">Télécharge un fichier JSON (gestion-idees-export.json) contenant toutes les idées et réglages, pour les transférer vers un autre appareil.</p>
+      </div>
+      <div class="carte">
+        <h3>Importer une sauvegarde</h3>
+        <div class="ligne-boutons">
+          <label class="btn-fichier btn-fichier-primaire">📤 Importer une sauvegarde<input type="file" id="btn-import" accept=".json,application/json" /></label>
+        </div>
+        <p class="aide">Restaure un fichier JSON exporté précédemment. Les idées et réglages du fichier remplacent ceux de cet appareil.</p>
+      </div>
+      <div class="carte">
+        <h3>Réinitialiser</h3>
+        <div class="ligne-boutons">
+          <button id="btn-raz" class="btn-danger">Effacer toutes les données</button>
+        </div>
+        <p class="aide">Supprime définitivement les idées, pièces jointes et réglages de cet appareil. Opération irréversible.</p>
       </div>
       <div class="carte">
         <h3>Google Drive</h3>
@@ -249,7 +263,7 @@
         <p class="aide">Nécessite un identifiant OAuth Google créé pour ce site (Cloud Console, origine autorisée : ikkiamonrah.github.io). L'application n'accède qu'aux fichiers qu'elle crée elle-même.</p>
       </div>
       <div class="carte">
-        <h3>Sauvegarde</h3>
+        <h3>Sauvegarde locale</h3>
         <div class="grille-reglages">
           <label for="sauvegarde-freq">Fréquence</label>
           <select id="sauvegarde-freq">

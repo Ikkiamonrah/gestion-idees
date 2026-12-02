@@ -1,4 +1,5 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.54 : menu Reglages uniformise sur Collection Vinyle : une carte par fonction (Theme, Assistant IA, Exporter la sauvegarde, Importer une sauvegarde, Reinitialiser, Google Drive, Sauvegarde locale, A propos), libelle Client IA (facultatif) au-dessus du champ, bouton d action seul sur sa ligne avec emojis d export et d import, aide sous chaque bouton ; identifiants et comportements conserves, message d enregistrement de l IA affiche desormais dans la carte Assistant IA, variante principale du bouton d import assortie au degrade des boutons d action.
    v1.0.53 : statut En retard ajoute et colonne En retard sur la planche Kanban a la place d Annulee (une idee en retard reste vivante et visible : compteurs, filtres, fiches, edition, statistiques, badge rouge) ; le statut Annulee (badge gris, comme Soldee) devient un statut d archive : une idee basculee en Annulee depuis la fiche rejoint l archive, les donnees anciennes sont mises en conformite au chargement et a l import, et la restauration ramene les idees annulees en cours.
    v1.0.52 : planche du Kanban adaptee a l orientation de l ecran : en portrait (smartphone, tablette), les colonnes s empilent sur toute la largeur et se lisent d un seul defilement vertical ; en paysage, la planche defilable a l horizontale est conservee. Le glisser-deposer est inchange, la colonne visee reste celle situee sous le doigt.
    v1.0.51 : legende de la tendance mensuelle reveue en pastilles aux couleurs exactes des barres (degrade violet des creations, gris des soldees), placee entre le titre et le graphe et alignee sur le vocabulaire des lignes (creees / soldees) ; uniformite graphique : hauteur de la piste mensuelle alignee sur la piste commune des statistiques (les 14 px declares etaient ecrases par la regle de la vue), rayons des petits boutons secondaires harmonises a 10 px (barre de mise en forme alignee sur les filtres et le choix de theme).
@@ -107,7 +108,7 @@
    réglages, test de clé.
 */
 
-var VERSION = "1.0.53";
+var VERSION = "1.0.54";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -1525,8 +1526,8 @@ function enregistrerReglagesIA() {
   reglages.iaProvider = $("ia-provider").value;
   reglages.iaCle = $("ia-cle").value.trim();
   sauvegarderReglages();
-  $("ia-statut").textContent = "Réglages IA enregistrés.";
-  $("ia-statut").classList.remove("cachee");
+  $("test-ia-statut").textContent = "Réglages IA enregistrés.";
+  $("test-ia-statut").classList.remove("cachee");
 }
 
 function testerCleIA() {
