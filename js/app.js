@@ -1,4 +1,5 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.61 : alignement des controles de la barre d outils : hauteur unique de 40 px pour le champ de recherche, les listes deroulantes et les boutons de filtre (alignes entre eux, le bouton + Ajouter garde son style propre) ; champ de recherche elargi (part double des listes, base 200 px, police 14 px) ; regles CSS uniquement, identifiants et comportements inchanges.
    v1.0.60 : pied de page enrichi : horodatage de la derniere sauvegarde des idees affiche au-dessus du numero de version, « Sauvegarde effectuée le jj/mm/aa à HHhMM » (heure locale de l appareil), mis a jour a chaque enregistrement reussi dans le stockage local (sauvegarder) et conserve d une session a l autre dans les reglages (champ derniereSauvegardeIdees) ; la ligne reste vide tant qu aucune sauvegarde n a eu lieu, le pied garde son identifiant et la version reste en derniere ligne.
    v1.0.59 : suppression d'une idee depuis la liste active : bouton « Supprimer définitivement » ajoute aux fiches actives apres Modifier, la fonction purger existante (confirmation puis retrait definitif) est branchee au clic ; le bouton et le comportement de l'archive sont inchanges, le README du depot mentionne la nouvelle possibilite.
    v1.0.58 : carte « Export et import » (anciennement « Sauvegarde, export et import ») alignee visuellement a 100 % sur Planning Famille : liste encadree .setlist de lignes cliquables .setrow (icone SVG fine violette de 22 px, titre en gras dans .sr-t b, aide grise 12 px dans .sr-t span), filet fin entre les lignes sauf la derniere, emojis remplaces par des icones vectorielles, exports regroupes avant les imports, note concise sous la liste ; identifiants et comportements des cinq fonctions inchanges.
@@ -114,7 +115,7 @@
    réglages, test de clé.
 */
 
-var VERSION = "1.0.60";
+var VERSION = "1.0.61";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";

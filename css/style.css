@@ -268,15 +268,19 @@ button:disabled { opacity: .5; }
 #btn-nouvelle-idee { flex: 0 0 auto; white-space: nowrap; }
 .en-tete-formulaire { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
 .en-tete-formulaire h2 { margin: 0; }
-.barre-outils input[type="search"] { flex: 1 1 130px; min-width: 120px; width: auto; margin-bottom: 0;
-  font-size: 12.5px; padding: 8px 12px; -webkit-appearance: none; }
-.barre-outils select { flex: 1; min-width: 0; width: auto; margin: 0; padding: 8px 22px 8px 9px; font-size: 12.5px;
-  background-position: right 8px center; }
+/* v1.0.61 : alignement des contrôles de la barre d'outils : hauteur unique de
+   40 px (border-box) pour le champ de recherche, les listes déroulantes et les
+   boutons de filtre ; le champ de recherche est élargi (part double des listes,
+   base 200 px, police 14 px). Le bouton « + Ajouter » garde son style propre. */
+.barre-outils input[type="search"] { flex: 2 1 200px; min-width: 180px; width: auto; margin-bottom: 0;
+  height: 40px; font-size: 14px; padding: 8px 12px; -webkit-appearance: none; }
+.barre-outils select { flex: 1; min-width: 0; width: auto; margin: 0; height: 40px;
+  padding: 8px 24px 8px 10px; font-size: 13px; background-position: right 9px center; }
 
 /* = Collection Vinyle : .viewbar (filtres de statut et choix de thème) = */
 .filtres { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; width: 100%; }
 .filtres button { flex: 1; background: var(--input); color: var(--muted); border: 1px solid var(--line);
-  border-radius: 10px; padding: 7px 4px; font-size: 12px; cursor: pointer; }
+  border-radius: 10px; height: 40px; padding: 0 4px; font-size: 13px; cursor: pointer; }
 .filtres button.actif { background: rgba(139, 92, 246, 0.18); color: var(--accenttx); border-color: rgba(139, 92, 246, 0.5); }
 .choix-theme { display: flex; gap: 6px; flex-wrap: wrap; }
 .choix-theme button { flex: 1; background: var(--input); color: var(--muted); border: 1px solid var(--line);
