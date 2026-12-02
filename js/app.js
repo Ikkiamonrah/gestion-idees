@@ -1,4 +1,5 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.58 : carte « Export et import » (anciennement « Sauvegarde, export et import ») alignee visuellement a 100 % sur Planning Famille : liste encadree .setlist de lignes cliquables .setrow (icone SVG fine violette de 22 px, titre en gras dans .sr-t b, aide grise 12 px dans .sr-t span), filet fin entre les lignes sauf la derniere, emojis remplaces par des icones vectorielles, exports regroupes avant les imports, note concise sous la liste ; identifiants et comportements des cinq fonctions inchanges.
    v1.0.57 : synchronisation GitHub a la place de Google Drive (carte « Synchronisation GitHub » des Reglages : proprietaire, depot des donnees, fichier, jeton fine-grained limite au depot Contents Read and write, case « Récupérer à l ouverture », boutons Envoyer et Récupérer, API contents de GitHub : GET pour lire le SHA, PUT avec le SHA pour mettre a jour) ; sauvegarde automatique vers GitHub toutes les 5 minutes et recuperation automatique a l ouverture si la case est cochee (SHA distant compare au dernier envoye) ; l import automatique remplace les idees locales sans confirmation, l import manuel demande confirmation comme l import d un fichier ; la carte et les fonctions Google Drive sont supprimees.
    v1.0.56 : menu Reglages, exports et imports compactes sur une seule carte « Sauvegarde, export et import » a la maniere de Collection Vinyle : chaque fonction devient une grande zone de touche pleine largeur (emoji, titre en gras, aide en gris dessous), filets fins entre les lignes, note commune en bas de carte ; les cinq fonctions (export JSON, import JSON, export CSV, export Excel, import CSV), leurs identifiants et leurs comportements sont inchanges, seules les classes de presentation changent (action-plein remplace btn-primaire btn-plein et btn-fichier-primaire btn-plein).
    v1.0.55 : fonctions de sauvegarde et d import alignees sur Collection Vinyle : boutons d action pleine largeur sur les cartes d export et d import, cartes Exporter en CSV, Exporter en Excel (classeur xlsx genere sans bibliotheque : archive ZIP ecrite a la main, cellules en texte) et Importer un CSV (separateur ; ou , deduit de la premiere ligne, colonnes Titre, Description, Categorie, Projet, Priorite, Auteur, Statut, Date ; les idees sont ajoutees aux existantes apres confirmation, un statut Soldée ou Annulée les envoie a l archive), note commune sur les fichiers exportes, telechargement commun aux exports.
@@ -111,7 +112,7 @@
    réglages, test de clé.
 */
 
-var VERSION = "1.0.57";
+var VERSION = "1.0.58";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -1315,7 +1316,6 @@ function promptIA(idee, action) {
       "Idée : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
   }
   if (action === "plan") {
-    return "Propose un plan d'action en 4 à 6 étapes numérotées, concises, pour mettre en oeuvre l'idée suivante " +
       "(contexte industriel : production, qualité, sécurité). Réponds uniquement les étapes.\n" +
       "Idée : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
   }

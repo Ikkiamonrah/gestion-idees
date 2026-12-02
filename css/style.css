@@ -219,21 +219,25 @@ button:disabled { opacity: .5; }
   border-radius: 12px; padding: 10px 14px; font-size: 14px; font-weight: 600; }
 .btn-fichier input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden;
   margin-bottom: 0; padding: 0; border: none; background: none; }
-/* v1.0.56 : carte Sauvegarde, export et import compactée à la manière de
-   Collection Vinyle : chaque fonction est une grande zone de touche pleine
-   largeur (emoji, titre en gras, aide en gris sous le titre), séparée de la
-   suivante par un filet fin ; les imports conservent leur champ fichier
-   masqué (correctif iOS) porté par l'étiquette. */
-.action-plein { display: block; width: 100%; box-sizing: border-box; text-align: left;
-  background: none; border: none; box-shadow: none; cursor: pointer;
-  color: var(--fg); font-size: 14px; font-weight: 600; font-family: inherit; padding: 12px 2px; margin: 0; }
-.action-plein + .action-plein { border-top: 1px solid var(--line); }
-.action-emoji { display: inline-block; width: 22px; }
-.action-titre { font-size: 14px; }
-.action-aide { display: block; margin-left: 22px; margin-top: 2px;
-  color: var(--muted); font-size: 12.5px; font-weight: 400; line-height: 1.35; }
-.action-note { border-top: 1px solid var(--line); margin: 2px 0 0; padding: 10px 2px 0; }
-.action-plein:active { opacity: .7; }
+/* v1.0.58 : carte « Export et import » calquée sur Planning Famille et
+   Collection Vinyle : liste encadrée à coins arrondis de lignes cliquables,
+   icônes vectorielles fines violettes (SVG, trait 1,5), titre en gras et
+   aide grise plus petite dessous, filet fin entre les lignes, la dernière
+   sans filet. Les imports conservent leur champ fichier masqué (correctif
+   iOS) porté par l'étiquette. */
+.setlist { border: 1px solid var(--line); border-radius: 14px; background: var(--card); overflow: hidden; }
+.setrow { display: flex; align-items: center; gap: 12px; padding: 12px 14px; cursor: pointer;
+  width: 100%; box-sizing: border-box; text-align: left; background: none; border: none;
+  border-bottom: 1px solid var(--line); box-shadow: none; color: var(--fg);
+  font-size: 14px; font-family: inherit; margin: 0; border-radius: 0; }
+.setrow:last-child { border-bottom: none; }
+.setrow svg { width: 22px; height: 22px; color: var(--accent); fill: none;
+  stroke: currentColor; stroke-width: 1.5; flex: none; }
+.setrow .sr-t { flex: 1; min-width: 0; }
+.setrow .sr-t b { display: block; font-size: 14px; font-weight: 600; }
+.setrow .sr-t span { display: block; font-size: 12px; color: var(--muted);
+  line-height: 1.4; font-weight: 400; }
+.setrow:active { opacity: .7; }
 
 /* = Collection Vinyle : .mod / .del = */
 .btn-discret { color: var(--mod); background: none; border: none; font-size: 13px; cursor: pointer; padding: 4px 12px 4px 0; }
