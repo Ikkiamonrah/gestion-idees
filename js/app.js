@@ -1,4 +1,5 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.55 : fonctions de sauvegarde et d import alignees sur Collection Vinyle : boutons d action pleine largeur sur les cartes d export et d import, cartes Exporter en CSV, Exporter en Excel (classeur xlsx genere sans bibliotheque : archive ZIP ecrite a la main, cellules en texte) et Importer un CSV (separateur ; ou , deduit de la premiere ligne, colonnes Titre, Description, Categorie, Projet, Priorite, Auteur, Statut, Date ; les idees sont ajoutees aux existantes apres confirmation, un statut Soldée ou Annulée les envoie a l archive), note commune sur les fichiers exportes, telechargement commun aux exports.
    v1.0.54 : menu Reglages uniformise sur Collection Vinyle : une carte par fonction (Theme, Assistant IA, Exporter la sauvegarde, Importer une sauvegarde, Reinitialiser, Google Drive, Sauvegarde locale, A propos), libelle Client IA (facultatif) au-dessus du champ, bouton d action seul sur sa ligne avec emojis d export et d import, aide sous chaque bouton ; identifiants et comportements conserves, message d enregistrement de l IA affiche desormais dans la carte Assistant IA, variante principale du bouton d import assortie au degrade des boutons d action.
    v1.0.53 : statut En retard ajoute et colonne En retard sur la planche Kanban a la place d Annulee (une idee en retard reste vivante et visible : compteurs, filtres, fiches, edition, statistiques, badge rouge) ; le statut Annulee (badge gris, comme Soldee) devient un statut d archive : une idee basculee en Annulee depuis la fiche rejoint l archive, les donnees anciennes sont mises en conformite au chargement et a l import, et la restauration ramene les idees annulees en cours.
    v1.0.52 : planche du Kanban adaptee a l orientation de l ecran : en portrait (smartphone, tablette), les colonnes s empilent sur toute la largeur et se lisent d un seul defilement vertical ; en paysage, la planche defilable a l horizontale est conservee. Le glisser-deposer est inchange, la colonne visee reste celle situee sous le doigt.
@@ -108,7 +109,7 @@
    réglages, test de clé.
 */
 
-var VERSION = "1.0.54";
+var VERSION = "1.0.55";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -1551,14 +1552,306 @@ function testerCleIA() {
   });
 }
 
-function exporterDonnees() {
-  var charge = new Blob([JSON.stringify({ version: VERSION, idees: idees }, null, 2)], { type: "application/json" });
+/* ---------- v1.0.55 : téléchargement commun et exports CSV / Excel ---------- */
+
+/* Téléchargement commun aux exports (JSON, CSV, Excel). */
+function telechargerFichier(contenu, nom, type) {
+  var charge = new Blob([contenu], { type: type });
   var lien = document.createElement("a");
   lien.href = URL.createObjectURL(charge);
-  lien.download = "gestion-idees-export.json";
+  lien.download = nom;
   lien.click();
   URL.revokeObjectURL(lien.href);
 }
+
+function exporterDonnees() {
+  telechargerFichier(JSON.stringify({ version: VERSION, idees: idees }, null, 2), "gestion-idees-export.json", "application/json");
+}
+
+/* Colonnes communes des exports CSV et Excel : les libellés lisibles
+   (priorités, statuts) facilitent la relecture dans un tableur. */
+function entetesExport() {
+  return ["Numéro", "Titre", "Description", "Catégorie", "Projet", "Priorité", "Statut", "Auteur", "Créée le", "Modifiée le", "Archivée", "Archivée le"];
+}
+
+function lignesExport() {
+  var lignes = [];
+  for (var i = 0; i < idees.length; i++) {
+    var d = idees[i];
+    lignes.push([
+      d.numero || "",
+      d.titre || "",
+      texteBrut(d.description),
+      d.categorie || "",
+      d.projet || "",
+      prioriteInfo(d.priorite).label,
+      statutInfo(d.statut).label,
+      d.auteur || "",
+      d.date || "",
+      d.dateMaj || "",
+      d.archivee ? "oui" : "non",
+      d.dateArchive || ""
+    ]);
+  }
+  return lignes;
+}
+
+/* Export CSV : séparateur point-virgule (Excel français), guillemets
+   doublés selon la norme, marque d'ordre UTF-8 pour les accents. */
+function ligneCSV(valeur) {
+  var t = String(valeur == null ? "" : valeur);
+  if (/[";\r\n]/.test(t)) t = '"' + t.replace(/"/g, '""') + '"';
+  return t;
+}
+
+function genererCSV() {
+  var lignes = [entetesExport()];
+  var corps = lignesExport();
+  for (var i = 0; i < corps.length; i++) lignes.push(corps[i]);
+  var sortie = [];
+  for (var l = 0; l < lignes.length; l++) {
+    var champs = [];
+    for (var c = 0; c < lignes[l].length; c++) champs.push(ligneCSV(lignes[l][c]));
+    sortie.push(champs.join(";"));
+  }
+  return "\uFEFF" + sortie.join("\r\n");
+}
+
+function exporterCSV() {
+  telechargerFichier(genererCSV(), "gestion-idees-" + dateLocale() + ".csv", "text/csv;charset=utf-8");
+}
+
+/* Export Excel : classeur xlsx généré sans bibliothèque. L'archive ZIP
+   est écrite à la main (méthode stockage, sans compression) avec les
+   fichiers XML minimaux d'un classeur d'une feuille ; les cellules sont
+   en texte (inlineStr), ce qu'Excel, Numbers et LibreOffice ouvrent
+   directement. */
+
+var TABLE_CRC = null;
+
+function crc32(octets) {
+  if (!TABLE_CRC) {
+    TABLE_CRC = [];
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      TABLE_CRC.push(c >>> 0);
+    }
+  }
+  var crc = 0xFFFFFFFF;
+  for (var i = 0; i < octets.length; i++) crc = TABLE_CRC[(crc ^ octets[i]) & 0xFF] ^ (crc >>> 8);
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+
+function octetsUTF8(texte) {
+  var out = [];
+  var t = String(texte == null ? "" : texte);
+  for (var i = 0; i < t.length; i++) {
+    var c = t.charCodeAt(i);
+    if (c < 0x80) out.push(c);
+    else if (c < 0x800) out.push(0xC0 | (c >> 6), 0x80 | (c & 63));
+    else out.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+  }
+  return out;
+}
+
+function creerZip(entrees) {
+  var local = [];
+  var central = [];
+  var offset = 0;
+  var heure = 12 << 11;
+  var jour = ((2026 - 1980) << 9) | (12 << 5) | 1;
+  var push16 = function (arr, v) { arr.push(v & 255, (v >> 8) & 255); };
+  var push32 = function (arr, v) { arr.push(v & 255, (v >> 8) & 255, (v >> 16) & 255, (v >>> 24) & 255); };
+  for (var e = 0; e < entrees.length; e++) {
+    var nom = octetsUTF8(entrees[e].nom);
+    var donnees = entrees[e].octets;
+    var crc = crc32(donnees);
+    local.push(0x50, 0x4B, 0x03, 0x04);
+    push16(local, 20); push16(local, 0); push16(local, 0); push16(local, heure); push16(local, jour);
+    push32(local, crc); push32(local, donnees.length); push32(local, donnees.length);
+    push16(local, nom.length); push16(local, 0);
+    local = local.concat(nom).concat(donnees);
+    central.push(0x50, 0x4B, 0x01, 0x02);
+    push16(central, 20); push16(central, 20); push16(central, 0); push16(central, 0);
+    push16(central, heure); push16(central, jour);
+    push32(central, crc); push32(central, donnees.length); push32(central, donnees.length);
+    push16(central, nom.length); push16(central, 0); push16(central, 0);
+    push16(central, 0); push16(central, 0); push32(central, 0); push32(central, offset);
+    central = central.concat(nom);
+    offset += 30 + nom.length + donnees.length;
+  }
+  var fin = [0x50, 0x4B, 0x05, 0x06];
+  push16(fin, 0); push16(fin, 0); push16(fin, entrees.length); push16(fin, entrees.length);
+  push32(fin, central.length); push32(fin, local.length); push16(fin, 0);
+  return new Uint8Array(local.concat(central).concat(fin));
+}
+
+function echapperXML(t) {
+  return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+}
+
+function colonneXLSX(index) {
+  var s = "";
+  var n = index + 1;
+  while (n > 0) {
+    s = String.fromCharCode(65 + ((n - 1) % 26)) + s;
+    n = Math.floor((n - 1) / 26);
+  }
+  return s;
+}
+
+function genererXLSX() {
+  var lignes = [entetesExport()].concat(lignesExport());
+  var feuille = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>';
+  for (var r = 0; r < lignes.length; r++) {
+    feuille += '<row r="' + (r + 1) + '">';
+    for (var c = 0; c < lignes[r].length; c++) {
+      feuille += '<c r="' + colonneXLSX(c) + (r + 1) + '" t="inlineStr"><is><t xml:space="preserve">' + echapperXML(lignes[r][c]) + '</t></is></c>';
+    }
+    feuille += '</row>';
+  }
+  feuille += '</sheetData></worksheet>';
+  return creerZip([
+    { nom: "[Content_Types].xml", octets: octetsUTF8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>') },
+    { nom: "_rels/.rels", octets: octetsUTF8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>') },
+    { nom: "xl/workbook.xml", octets: octetsUTF8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Idées" sheetId="1" r:id="rId1"/></sheets></workbook>') },
+    { nom: "xl/_rels/workbook.xml.rels", octets: octetsUTF8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>') },
+    { nom: "xl/worksheets/sheet1.xml", octets: octetsUTF8(feuille) }
+  ]);
+}
+
+function exporterXLSX() {
+  telechargerFichier(genererXLSX(), "gestion-idees-" + dateLocale() + ".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+}
+
+/* ---------- v1.0.55 : import CSV ---------- */
+
+/* Analyse d'un contenu CSV : séparateur déduit de la première ligne
+   (point-virgule ou virgule), guillemets doublés selon la norme,
+   marque d'ordre UTF-8 retirée, lignes vides ignorées. */
+function analyserCSV(contenu) {
+  var texte = String(contenu == null ? "" : contenu);
+  if (texte.charCodeAt(0) === 0xFEFF) texte = texte.slice(1);
+  var finLigne = texte.indexOf("\n");
+  var premiere = finLigne === -1 ? texte : texte.slice(0, finLigne);
+  var sep = premiere.split(";").length >= premiere.split(",").length ? ";" : ",";
+  var lignes = [];
+  var champ = "";
+  var ligne = [];
+  var cite = false;
+  for (var i = 0; i < texte.length; i++) {
+    var c = texte.charAt(i);
+    if (cite) {
+      if (c === '"') {
+        if (texte.charAt(i + 1) === '"') { champ += '"'; i++; }
+        else cite = false;
+      } else champ += c;
+    } else if (c === '"') cite = true;
+    else if (c === sep) { ligne.push(champ); champ = ""; }
+    else if (c === "\n") {
+      ligne.push(champ); champ = "";
+      if (ligne.length > 1 || ligne[0] !== "") lignes.push(ligne);
+      ligne = [];
+    } else if (c !== "\r") champ += c;
+  }
+  if (champ !== "" || ligne.length) {
+    ligne.push(champ);
+    if (ligne.length > 1 || ligne[0] !== "") lignes.push(ligne);
+  }
+  return lignes;
+}
+
+/* Import CSV : les idées du fichier sont AJOUTÉES aux existantes après
+   confirmation (contrairement à l'import JSON qui remplace tout).
+   Colonnes reconnues, sans casse ni accent : Titre (obligatoire pour
+   qu'une ligne compte), Description, Catégorie, Projet, Priorité,
+   Auteur, Statut, Date. Priorités et statuts sont acceptés par
+   identifiant ou libellé ; un statut Soldée ou Annulée envoie l'idée
+   à l'archive, conformément à la règle des statuts d'archive. */
+function importerCSVTexte(contenu) {
+  var lignes = analyserCSV(contenu);
+  if (lignes.length < 2) return 0;
+  var sansAccent = function (t) {
+    return String(t).trim().toLowerCase()
+      .replace(/[éèêë]/g, "e").replace(/[àâä]/g, "a")
+      .replace(/[îï]/g, "i").replace(/[ôö]/g, "o")
+      .replace(/[ûùü]/g, "u").replace(/ç/g, "c");
+  };
+  var entetes = lignes[0].map(sansAccent);
+  var position = {};
+  var champs = [
+    ["titre", "titre", "idee", "title"],
+    ["description", "description"],
+    ["categorie", "categorie", "category"],
+    ["projet", "projet", "project"],
+    ["priorite", "priorite", "priority"],
+    ["auteur", "auteur", "author"],
+    ["statut", "statut", "status"],
+    ["date", "date", "creee le", "cree le", "date de creation"]
+  ];
+  for (var g = 0; g < champs.length; g++) {
+    for (var v = 0; v < champs[g].length; v++) {
+      var ix = entetes.indexOf(champs[g][v]);
+      if (ix !== -1) { position[champs[g][0]] = ix; break; }
+    }
+  }
+  if (position.titre === undefined) return 0;
+  var nouvelles = [];
+  for (var l = 1; l < lignes.length; l++) {
+    var val = function (cle) {
+      var p = position[cle];
+      if (p === undefined || lignes[l][p] === undefined) return "";
+      return String(lignes[l][p]).trim();
+    };
+    var titre = val("titre");
+    if (!titre) continue;
+    var prio = PRIORITES.filter(function (p) { return p.id === val("priorite").toLowerCase() || p.label.toLowerCase() === val("priorite").toLowerCase(); })[0];
+    var statutTrouve = STATUTS.filter(function (s) { return s.id === val("statut").toLowerCase() || s.label.toLowerCase() === val("statut").toLowerCase(); })[0];
+    var archivage = statutTrouve && (statutTrouve.id === "soldee" || statutTrouve.id === "acceptee");
+    var dateVal = /^\d{4}-\d{2}-\d{2}$/.test(val("date")) ? val("date") : aujourdhui();
+    nouvelles.push(completer({
+      id: nouvelId(),
+      titre: titre,
+      description: val("description"),
+      categorie: val("categorie"),
+      projet: val("projet"),
+      priorite: prio ? prio.id : "normale",
+      statut: statutTrouve ? statutTrouve.id : "nouvelle",
+      auteur: val("auteur") || "Anonyme",
+      date: dateVal,
+      archivee: !!archivage,
+      dateArchive: archivage ? aujourdhui() : ""
+    }));
+  }
+  if (!nouvelles.length) return 0;
+  if (!window.confirm("Ajouter " + nouvelles.length + " idée" + (nouvelles.length > 1 ? "s" : "") + " importée" + (nouvelles.length > 1 ? "s" : "") + " aux idées existantes ?")) return 0;
+  for (var n = 0; n < nouvelles.length; n++) idees.unshift(nouvelles[n]);
+  /* Règle commune aux imports : un statut d'archive place l'idée dans
+     l'archive ; le numéro est attribué ensuite, une fois pour toutes. */
+  archiverAnnulees();
+  numeroterIdees();
+  sauvegarder();
+  rendre();
+  remplirSelectIA();
+  return nouvelles.length;
+}
+
+function importerCSVFichier(fichier) {
+  var lecteur = new FileReader();
+  lecteur.onload = function () {
+    try {
+      var n = importerCSVTexte(lecteur.result);
+      if (n > 0) alert("Import CSV réussi : " + n + " idée" + (n > 1 ? "s" : "") + " ajoutée" + (n > 1 ? "s" : "") + ".");
+      else alert("Aucune idée importée : le fichier doit comporter une colonne Titre.");
+    } catch (e) {
+      alert("Fichier CSV illisible.");
+    }
+  };
+  lecteur.readAsText(fichier);
+}
+
 
 function importerContenuTexte(texte) {
   var data = JSON.parse(texte);
@@ -1960,6 +2253,12 @@ function brancherEvenements() {
   $("btn-export").addEventListener("click", exporterDonnees);
   $("btn-import").addEventListener("change", function () {
     if (this.files && this.files[0]) importerDonnees(this.files[0]);
+    this.value = "";
+  });
+  $("btn-export-csv").addEventListener("click", exporterCSV);
+  $("btn-export-xlsx").addEventListener("click", exporterXLSX);
+  $("btn-import-csv").addEventListener("change", function () {
+    if (this.files && this.files[0]) importerCSVFichier(this.files[0]);
     this.value = "";
   });
   $("btn-raz").addEventListener("click", reinitialiser);

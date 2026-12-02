@@ -218,6 +218,10 @@ button:disabled { opacity: .5; }
    assortie au dégradé des boutons d'action de Collection Vinyle. */
 .btn-fichier-primaire { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; border: none;
   box-shadow: 0 4px 16px rgba(139, 92, 246, 0.25); }
+/* v1.0.55 : boutons d'action pleine largeur des cartes d'export et d'import
+   des Réglages, alignés sur Collection Vinyle (une carte, un bouton, toute la largeur). */
+.ligne-boutons .btn-plein { flex: 1 1 100%; }
+.btn-fichier.btn-plein { display: block; width: 100%; box-sizing: border-box; text-align: center; }
 
 /* = Collection Vinyle : .mod / .del = */
 .btn-discret { color: var(--mod); background: none; border: none; font-size: 13px; cursor: pointer; padding: 4px 12px 4px 0; }

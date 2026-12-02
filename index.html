@@ -229,17 +229,39 @@
       <div class="carte">
         <h3>Exporter la sauvegarde</h3>
         <div class="ligne-boutons">
-          <button id="btn-export" class="btn-primaire">📥 Exporter la sauvegarde</button>
+          <button id="btn-export" class="btn-primaire btn-plein">📥 Exporter la sauvegarde</button>
         </div>
-        <p class="aide">Télécharge un fichier JSON (gestion-idees-export.json) contenant toutes les idées et réglages, pour les transférer vers un autre appareil.</p>
+        <p class="aide">Fichier JSON complet : idées, descriptions, catégories, projets et pièces jointes (gestion-idees-export.json).</p>
       </div>
       <div class="carte">
         <h3>Importer une sauvegarde</h3>
         <div class="ligne-boutons">
-          <label class="btn-fichier btn-fichier-primaire">📤 Importer une sauvegarde<input type="file" id="btn-import" accept=".json,application/json" /></label>
+          <label class="btn-fichier btn-fichier-primaire btn-plein">📤 Importer une sauvegarde<input type="file" id="btn-import" accept=".json,application/json" /></label>
         </div>
-        <p class="aide">Restaure un fichier JSON exporté précédemment. Les idées et réglages du fichier remplacent ceux de cet appareil.</p>
+        <p class="aide">Restaurer un fichier JSON exporté précédemment.</p>
       </div>
+      <div class="carte">
+        <h3>Exporter en CSV</h3>
+        <div class="ligne-boutons">
+          <button id="btn-export-csv" class="btn-primaire btn-plein">📊 Exporter en CSV</button>
+        </div>
+        <p class="aide">Tableur universel : Excel, Numbers, LibreOffice...</p>
+      </div>
+      <div class="carte">
+        <h3>Exporter en Excel</h3>
+        <div class="ligne-boutons">
+          <button id="btn-export-xlsx" class="btn-primaire btn-plein">📁 Exporter en Excel</button>
+        </div>
+        <p class="aide">Classeur xlsx prêt à l'emploi.</p>
+      </div>
+      <div class="carte">
+        <h3>Importer un CSV</h3>
+        <div class="ligne-boutons">
+          <label class="btn-fichier btn-fichier-primaire btn-plein">📥 Importer un CSV<input type="file" id="btn-import-csv" accept=".csv,text/csv" /></label>
+        </div>
+        <p class="aide">Ajouter des idées depuis un tableur (colonnes Titre, Description, Catégorie, Projet, Priorité, Auteur, Statut, Date).</p>
+      </div>
+      <p class="aide">Les fichiers exportés sont enregistrés dans les téléchargements de l'appareil ; conservez la sauvegarde JSON hors du téléphone (Drive, e-mail...). L'import d'une sauvegarde remplace les idées actuelles après confirmation ; l'import CSV ajoute aux idées existantes.</p>
       <div class="carte">
         <h3>Réinitialiser</h3>
         <div class="ligne-boutons">
