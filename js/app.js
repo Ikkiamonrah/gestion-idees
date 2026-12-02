@@ -1,4 +1,5 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.56 : menu Reglages, exports et imports compactes sur une seule carte « Sauvegarde, export et import » a la maniere de Collection Vinyle : chaque fonction devient une grande zone de touche pleine largeur (emoji, titre en gras, aide en gris dessous), filets fins entre les lignes, note commune en bas de carte ; les cinq fonctions (export JSON, import JSON, export CSV, export Excel, import CSV), leurs identifiants et leurs comportements sont inchanges, seules les classes de presentation changent (action-plein remplace btn-primaire btn-plein et btn-fichier-primaire btn-plein).
    v1.0.55 : fonctions de sauvegarde et d import alignees sur Collection Vinyle : boutons d action pleine largeur sur les cartes d export et d import, cartes Exporter en CSV, Exporter en Excel (classeur xlsx genere sans bibliotheque : archive ZIP ecrite a la main, cellules en texte) et Importer un CSV (separateur ; ou , deduit de la premiere ligne, colonnes Titre, Description, Categorie, Projet, Priorite, Auteur, Statut, Date ; les idees sont ajoutees aux existantes apres confirmation, un statut Soldée ou Annulée les envoie a l archive), note commune sur les fichiers exportes, telechargement commun aux exports.
    v1.0.54 : menu Reglages uniformise sur Collection Vinyle : une carte par fonction (Theme, Assistant IA, Exporter la sauvegarde, Importer une sauvegarde, Reinitialiser, Google Drive, Sauvegarde locale, A propos), libelle Client IA (facultatif) au-dessus du champ, bouton d action seul sur sa ligne avec emojis d export et d import, aide sous chaque bouton ; identifiants et comportements conserves, message d enregistrement de l IA affiche desormais dans la carte Assistant IA, variante principale du bouton d import assortie au degrade des boutons d action.
    v1.0.53 : statut En retard ajoute et colonne En retard sur la planche Kanban a la place d Annulee (une idee en retard reste vivante et visible : compteurs, filtres, fiches, edition, statistiques, badge rouge) ; le statut Annulee (badge gris, comme Soldee) devient un statut d archive : une idee basculee en Annulee depuis la fiche rejoint l archive, les donnees anciennes sont mises en conformite au chargement et a l import, et la restauration ramene les idees annulees en cours.
@@ -109,7 +110,7 @@
    réglages, test de clé.
 */
 
-var VERSION = "1.0.55";
+var VERSION = "1.0.56";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
