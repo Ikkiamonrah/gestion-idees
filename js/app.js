@@ -1316,6 +1316,7 @@ function promptIA(idee, action) {
       "Idée : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
   }
   if (action === "plan") {
+    return "Propose un plan d'action en 4 à 6 étapes numérotées, concises, pour mettre en oeuvre l'idée suivante " +
       "(contexte industriel : production, qualité, sécurité). Réponds uniquement les étapes.\n" +
       "Idée : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
   }
