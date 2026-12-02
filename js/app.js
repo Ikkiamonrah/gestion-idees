@@ -1,4 +1,5 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.53 : statut En retard ajoute et colonne En retard sur la planche Kanban a la place d Annulee (une idee en retard reste vivante et visible : compteurs, filtres, fiches, edition, statistiques, badge rouge) ; le statut Annulee (badge gris, comme Soldee) devient un statut d archive : une idee basculee en Annulee depuis la fiche rejoint l archive, les donnees anciennes sont mises en conformite au chargement et a l import, et la restauration ramene les idees annulees en cours.
    v1.0.52 : planche du Kanban adaptee a l orientation de l ecran : en portrait (smartphone, tablette), les colonnes s empilent sur toute la largeur et se lisent d un seul defilement vertical ; en paysage, la planche defilable a l horizontale est conservee. Le glisser-deposer est inchange, la colonne visee reste celle situee sous le doigt.
    v1.0.51 : legende de la tendance mensuelle reveue en pastilles aux couleurs exactes des barres (degrade violet des creations, gris des soldees), placee entre le titre et le graphe et alignee sur le vocabulaire des lignes (creees / soldees) ; uniformite graphique : hauteur de la piste mensuelle alignee sur la piste commune des statistiques (les 14 px declares etaient ecrases par la regle de la vue), rayons des petits boutons secondaires harmonises a 10 px (barre de mise en forme alignee sur les filtres et le choix de theme).
    v1.0.50 : colonnes du Kanban reordonnees (Stand-by avant Annulee : une idee suspendue reste vivante, une idee annulee est en fin de course) et correction du top 5 des projets dans les statistiques : le premier projet, d'indice zero, etait traite comme absent et ses idees se repartissaient sur deux lignes au lieu d'etre fusionnees.
@@ -106,7 +107,7 @@
    réglages, test de clé.
 */
 
-var VERSION = "1.0.52";
+var VERSION = "1.0.53";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -116,8 +117,9 @@ var SCOPE_DRIVE = "https://www.googleapis.com/auth/drive.file";
 var STATUTS = [
   { id: "nouvelle", label: "Nouvelle", classe: "statut-nouvelle" },
   { id: "etude", label: "En cours", classe: "statut-etude" },
-  { id: "acceptee", label: "Annulée", classe: "statut-acceptee" },
   { id: "standby", label: "Stand-by", classe: "statut-standby" },
+  { id: "retard", label: "En retard", classe: "statut-retard" },
+  { id: "acceptee", label: "Annulée", classe: "statut-acceptee" },
   { id: "soldee", label: "Soldée", classe: "statut-soldee" }
 ];
 
@@ -182,7 +184,7 @@ function chargerDonnees() {
     var brut = localStorage.getItem(CLE_DONNEES);
     if (brut) {
       idees = JSON.parse(brut);
-      if (migrerStatuts()) sauvegarder();
+      if (migrerStatuts() || archiverAnnulees()) sauvegarder();
       /* v1.0.47 : numérotation lisible, attribuée une seule fois. */
       if (numeroterIdees()) sauvegarder();
       return;
@@ -193,7 +195,7 @@ function chargerDonnees() {
       idees = liste.map(function (i) {
         return completer(i);
       });
-      if (numeroterIdees()) sauvegarder();
+      if (numeroterIdees() || archiverAnnulees()) sauvegarder();
       return;
     }
   } catch (e) { /* stockage indisponible */ }
@@ -257,6 +259,21 @@ function migrerStatuts() {
   for (var i = 0; i < idees.length; i++) {
     if (idees[i] && idees[i].statut === "refusee") {
       idees[i].statut = "acceptee";
+      modifie = true;
+    }
+  }
+  return modifie;
+}
+
+/* v1.0.53 : le statut Annulée vit désormais dans l'archive, comme Soldée.
+   Une idée active portant ce statut (données créées avant cette version,
+   ou issues d'une sauvegarde importée) y est basculée au chargement. */
+function archiverAnnulees() {
+  var modifie = false;
+  for (var i = 0; i < idees.length; i++) {
+    if (idees[i] && idees[i].statut === "acceptee" && !idees[i].archivee) {
+      idees[i].archivee = true;
+      if (!idees[i].dateArchive) idees[i].dateArchive = aujourdhui();
       modifie = true;
     }
   }
@@ -618,7 +635,9 @@ function rendreStatsMini() {
   html += '<div class="stat' + (filtreStatut === "tous" ? " actif" : "") + '" data-statut="tous"><div class="nombre">' + actives + '</div><div class="libelle">Toutes</div></div>';
   for (var i = 0; i < STATUTS.length; i++) {
     var s = STATUTS[i];
-    if (s.id === "soldee") continue;
+    /* v1.0.53 : Annulée vit dans l'archive, comme Soldée : les deux
+       statuts n'ont plus de compteur d'idées actives. */
+    if (s.id === "soldee" || s.id === "acceptee") continue;
     var n = 0;
     for (var j = 0; j < idees.length; j++) if (!idees[j].archivee && idees[j].statut === s.id) n++;
     html += '<div class="stat' + (filtreStatut === s.id ? " actif" : "") + '" data-statut="' + s.id + '"><div class="nombre">' + n + '</div><div class="libelle">' + s.label + '</div></div>';
@@ -635,7 +654,7 @@ function rendreStatsMini() {
 
 function rendreFiltres() {
   var actives = idees.filter(function (i) { return !i.archivee; });
-  var visibles = STATUTS.filter(function (s) { return s.id !== "soldee"; });
+  var visibles = STATUTS.filter(function (s) { return s.id !== "soldee" && s.id !== "acceptee"; });
   var boutons = [{ id: "tous", label: "Toutes (" + actives.length + ")" }].concat(visibles.map(function (s) { return { id: s.id, label: s.label }; }));
   $("filtres").innerHTML = boutons.map(function (b) {
     return '<button data-filtre="' + b.id + '" class="' + (filtreStatut === b.id ? "actif" : "") + '">' + b.label + '</button>';
@@ -760,10 +779,10 @@ var kanbanGlisse = null;
 var kanbanBlocageClic = false;
 
 function statutsKanban() {
-  /* v1.0.50 : ordre des colonnes revu — Stand-by avant Annulée. Une idée
-     suspendue reste vivante et mérite sa place au centre de la planche ;
-     une idée annulée est en fin de course et ferme la marche. */
-  var ORDRE_KANBAN = ["nouvelle", "etude", "standby", "acceptee"];
+  /* v1.0.53 : la colonne En retard remplace Annulée sur la planche.
+     Une idée en retard reste vivante et mérite sa place sur la planche ;
+     une idée annulée a quitté le jeu, elle vit désormais dans l'archive. */
+  var ORDRE_KANBAN = ["nouvelle", "etude", "standby", "retard"];
   return ORDRE_KANBAN.map(function (id) { return statutInfo(id); });
 }
 
@@ -812,7 +831,9 @@ function colonneKanban(x, y) {
 function deplacerKanban(id, statutCible) {
   var i = trouver(id);
   var cible = statutInfo(statutCible);
-  if (!i || i.archivee || cible.id === "soldee" || i.statut === cible.id) return;
+  /* v1.0.53 : Soldée et Annulée sont des statuts d'archive : aucune
+     colonne ne les porte, un déplacement vers eux est refusé. */
+  if (!i || i.archivee || cible.id === "soldee" || cible.id === "acceptee" || i.statut === cible.id) return;
   i.statut = cible.id;
   i.dateMaj = aujourdhui();
   sauvegarder();
@@ -978,12 +999,28 @@ function archiver(id) {
   if (vue === "archive") rendreArchive();
 }
 
+/* v1.0.53 : mise en Annulée — le statut Annulée vit dans l'archive :
+   l'idée basculée en Annulée depuis la fiche y rejoint les idées
+   soldées, avec la date du jour comme date d'archivage. */
+function annuler(id) {
+  var i = trouver(id);
+  if (!i) return;
+  i.archivee = true;
+  i.statut = "acceptee";
+  i.dateArchive = aujourdhui();
+  sauvegarder();
+  rendre();
+  if (vue === "archive") rendreArchive();
+}
+
 function restaurer(id) {
   var i = trouver(id);
   if (!i) return;
   i.archivee = false;
   i.dateArchive = "";
-  if (i.statut === "soldee") i.statut = "etude";
+  /* v1.0.53 : une idée annulée restaurée redevient En cours, comme
+     une idée soldée : les deux statuts sont propres à l'archive. */
+  if (i.statut === "soldee" || i.statut === "acceptee") i.statut = "etude";
   sauvegarder();
   rendre();
   rendreArchive();
@@ -1027,9 +1064,11 @@ function purger(id) {
 }
 
 function remplirStatutsEdition(i) {
-  /* Idée archivée : le statut « Soldée » reste sélectionnable ; la modifier
-     en choisissant un autre statut la désarchive. */
-  var liste = STATUTS.filter(function (s) { return i.archivee || s.id !== "soldee"; });
+  /* Idée archivée : les statuts « Soldée » et « Annulée » restent
+     sélectionnables ; la modifier en choisissant un autre statut la
+     désarchive. Idée active : les deux statuts d'archive sont proposés
+     par les sélecteurs de fiches, pas par la fenêtre (v1.0.53). */
+  var liste = STATUTS.filter(function (s) { return i.archivee || (s.id !== "soldee" && s.id !== "acceptee"); });
   $("edit-statut").innerHTML = liste.map(function (s) {
     return '<option value="' + s.id + '"' + (s.id === i.statut ? ' selected' : '') + '>' + s.label + '</option>';
   }).join("");
@@ -1074,8 +1113,9 @@ function enregistrerEdition() {
   i.statut = $("edit-statut").value;
   i.description = lireEditeur($("edit-description"));
   i.pieces = piecesEnEdition.slice();
-  if (i.archivee && i.statut !== "soldee") {
-    /* Statut modifié depuis l'archive : l'idée redevient active. */
+  if (i.archivee && i.statut !== "soldee" && i.statut !== "acceptee") {
+    /* Statut modifié depuis l'archive : l'idée redevient active. Les
+       statuts Soldée et Annulée la maintiennent dans l'archive (v1.0.53). */
     i.archivee = false;
     i.dateArchive = "";
   }
@@ -1122,8 +1162,8 @@ function rendreStatistiques() {
     ligneGraph("En cours (" + pctEnCours + " %)", actives.length, maxSuivi, degradeTeinte(262)) +
     ligneGraph("Archivées (" + pctArchivees + " %)", archivees, maxSuivi, "#94a3b8");
 
-  var teintesStatut = { nouvelle: degradeTeinte(262), etude: degradeTeinte(25), acceptee: degradeTeinte(0), standby: degradeTeinte(210) };
-  var parStatut = STATUTS.filter(function (s) { return s.id !== "soldee"; }).map(function (s) {
+  var teintesStatut = { nouvelle: degradeTeinte(262), etude: degradeTeinte(25), standby: degradeTeinte(210), retard: degradeTeinte(0) };
+  var parStatut = STATUTS.filter(function (s) { return s.id !== "soldee" && s.id !== "acceptee"; }).map(function (s) {
     return { n: s.label, v: actives.filter(function (i) { return i.statut === s.id; }).length, c: teintesStatut[s.id] };
   });
   var maxS = Math.max.apply(null, parStatut.map(function (x) { return x.v; }));
@@ -1331,7 +1371,7 @@ function promptRecapHebdo() {
   var actives = idees.filter(function (i) { return !i.archivee; });
   var compteStatuts = [];
   for (var s = 0; s < STATUTS.length; s++) {
-    if (STATUTS[s].id === "soldee") continue;
+    if (STATUTS[s].id === "soldee" || STATUTS[s].id === "acceptee") continue;
     var n = 0;
     for (var k = 0; k < actives.length; k++) if (actives[k].statut === STATUTS[s].id) n++;
     if (n) compteStatuts.push(n + " " + STATUTS[s].label.toLowerCase());
@@ -1535,7 +1575,9 @@ function importerContenuTexte(texte) {
     return c;
   });
   /* v1.0.47 : les idées importées sans numéro en reçoivent un, jamais
-     réassigné ensuite. */
+     réassigné ensuite. v1.0.53 : une idée importée encore active avec le
+     statut Annulée rejoint l'archive, comme au chargement. */
+  archiverAnnulees();
   numeroterIdees();
   sauvegarder();
   rendre();
@@ -1858,6 +1900,7 @@ function brancherEvenements() {
       var i = trouver(e.target.closest(".idee").getAttribute("data-id"));
       if (!i) return;
       if (e.target.value === "soldee") { archiver(i.id); return; }
+      if (e.target.value === "acceptee") { annuler(i.id); return; }
       i.statut = e.target.value;
       sauvegarder();
       rendre();
