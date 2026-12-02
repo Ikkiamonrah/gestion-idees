@@ -1,4 +1,5 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.59 : suppression d'une idee depuis la liste active : bouton « Supprimer définitivement » ajoute aux fiches actives apres Modifier, la fonction purger existante (confirmation puis retrait definitif) est branchee au clic ; le bouton et le comportement de l'archive sont inchanges, le README du depot mentionne la nouvelle possibilite.
    v1.0.58 : carte « Export et import » (anciennement « Sauvegarde, export et import ») alignee visuellement a 100 % sur Planning Famille : liste encadree .setlist de lignes cliquables .setrow (icone SVG fine violette de 22 px, titre en gras dans .sr-t b, aide grise 12 px dans .sr-t span), filet fin entre les lignes sauf la derniere, emojis remplaces par des icones vectorielles, exports regroupes avant les imports, note concise sous la liste ; identifiants et comportements des cinq fonctions inchanges.
    v1.0.57 : synchronisation GitHub a la place de Google Drive (carte « Synchronisation GitHub » des Reglages : proprietaire, depot des donnees, fichier, jeton fine-grained limite au depot Contents Read and write, case « Récupérer à l ouverture », boutons Envoyer et Récupérer, API contents de GitHub : GET pour lire le SHA, PUT avec le SHA pour mettre a jour) ; sauvegarde automatique vers GitHub toutes les 5 minutes et recuperation automatique a l ouverture si la case est cochee (SHA distant compare au dernier envoye) ; l import automatique remplace les idees locales sans confirmation, l import manuel demande confirmation comme l import d un fichier ; la carte et les fonctions Google Drive sont supprimees.
    v1.0.56 : menu Reglages, exports et imports compactes sur une seule carte « Sauvegarde, export et import » a la maniere de Collection Vinyle : chaque fonction devient une grande zone de touche pleine largeur (emoji, titre en gras, aide en gris dessous), filets fins entre les lignes, note commune en bas de carte ; les cinq fonctions (export JSON, import JSON, export CSV, export Excel, import CSV), leurs identifiants et leurs comportements sont inchanges, seules les classes de presentation changent (action-plein remplace btn-primaire btn-plein et btn-fichier-primaire btn-plein).
@@ -112,7 +113,7 @@
    réglages, test de clé.
 */
 
-var VERSION = "1.0.58";
+var VERSION = "1.0.59";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -708,7 +709,10 @@ function carteIdee(i, archive) {
     boutons =
       '<button class="btn-discret" data-action="archiver">Archiver</button>' +
       '<button class="btn-discret" data-action="dupliquer">Dupliquer</button>' +
-      '<button class="btn-discret" data-action="editer">Modifier</button>';
+      '<button class="btn-discret" data-action="editer">Modifier</button>' +
+      /* v1.0.59 : suppression définitive depuis la liste active,
+         avec la confirmation de purger(). */
+      '<button class="btn-discret" data-action="purger">Supprimer définitivement</button>';
   } else {
     boutons =
       '<button class="btn-discret" data-action="editer">Modifier</button>' +
@@ -2175,6 +2179,9 @@ function brancherEvenements() {
       archiver(id);
     } else if (e.target.closest('[data-action="dupliquer"]')) {
       dupliquerIdee(id);
+    } else if (e.target.closest('[data-action="purger"]')) {
+      /* v1.0.59 : suppression définitive d'une idée active. */
+      purger(id);
     } else if (!e.target.closest("select") && !e.target.closest("button")) {
       /* Fiche cliquable : un appui ailleurs sur la carte ouvre la modification. */
       ouvrirEdition(id);
