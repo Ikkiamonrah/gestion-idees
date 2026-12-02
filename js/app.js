@@ -1,4 +1,5 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.62 : integration automatique des cases a cocher dans l editeur de description : des qu une ligne commence par une case, le saut de ligne (touche Entree) insere directement une nouvelle case en tete de la ligne suivante ; une case vide glissee en fin de ligne rejoint la tete de la ligne suivante ; un saut de ligne sur une case vide seule referme la liste (la case disparait) ; l assainisseur retire desormais une case vide en fin de description (edition et affichage des fiches) ; identifiants, rendu et comportement du clic sur une case inchanges.
    v1.0.61 : alignement des controles de la barre d outils : hauteur unique de 40 px pour le champ de recherche, les listes deroulantes et les boutons de filtre (alignes entre eux, le bouton + Ajouter garde son style propre) ; champ de recherche elargi (part double des listes, base 200 px, police 14 px) ; regles CSS uniquement, identifiants et comportements inchanges.
    v1.0.60 : pied de page enrichi : horodatage de la derniere sauvegarde des idees affiche au-dessus du numero de version, « Sauvegarde effectuée le jj/mm/aa à HHhMM » (heure locale de l appareil), mis a jour a chaque enregistrement reussi dans le stockage local (sauvegarder) et conserve d une session a l autre dans les reglages (champ derniereSauvegardeIdees) ; la ligne reste vide tant qu aucune sauvegarde n a eu lieu, le pied garde son identifiant et la version reste en derniere ligne.
    v1.0.59 : suppression d'une idee depuis la liste active : bouton « Supprimer définitivement » ajoute aux fiches actives apres Modifier, la fonction purger existante (confirmation puis retrait definitif) est branchee au clic ; le bouton et le comportement de l'archive sont inchanges, le README du depot mentionne la nouvelle possibilite.
@@ -115,7 +116,7 @@
    réglages, test de clé.
 */
 
-var VERSION = "1.0.61";
+var VERSION = "1.0.62";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -384,10 +385,15 @@ function assainirFragment(n, dansListe) {
   return contenu() + "<br>";
 }
 
+/* v1.0.62 : une case vide en fin de description n'a pas de sens (aucun
+   texte a cocher) : elle est retiree au meme titre que les sauts de
+   ligne finaux, a l enregistrement comme a l affichage. */
 function assainirHTML(html) {
   var zone = document.createElement("div");
   zone.innerHTML = html;
-  return assainirNoeud(zone, false).replace(/(?:<br>)+$/i, "").replace(/^(?:<br>)+/i, "");
+  return assainirNoeud(zone, false)
+    .replace(/(?:(?:<br>)|<span class="case"><\/span>(?:&nbsp;|\s)*)+$/i, "")
+    .replace(/^(?:<br>)+/i, "");
 }
 
 function contientBaliseMiseEnForme(t) {
@@ -412,6 +418,20 @@ function texteBrut(t) {
 function lireEditeur(zone) {
   if (!zone.textContent.trim() && !zone.innerHTML.replace(/<br\s*\/?>/gi, "").trim()) return "";
   return assainirHTML(zone.innerHTML);
+}
+
+/* v1.0.62 : place le curseur à la fin de la zone d'édition ; après une
+   réécriture du contenu, le point d'insertion est rétabli pour que la
+   suite de la frappe se poursuive au bon endroit ; sans effet si l'API
+   de sélection du navigateur n'est pas disponible. */
+function placerCurseurFin(zone) {
+  if (!document.createRange || !window.getSelection) return;
+  var plage = document.createRange();
+  plage.selectNodeContents(zone);
+  plage.collapse(false);
+  var selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(plage);
 }
 
 function brancherEditeur(zoneId, barreId) {
@@ -443,6 +463,41 @@ function brancherEditeur(zoneId, barreId) {
   zone.addEventListener("input", function () {
     /* Zone vidée : retirer le <br> résiduel pour restaurer le texte indicatif */
     if (!zone.textContent.trim() && zone.innerHTML.replace(/<br\s*\/?>/gi, "").trim() === "") zone.innerHTML = "";
+  });
+  /* v1.0.62 : intégration automatique des cases à cocher : dès qu'une
+     ligne commence par une case, le saut de ligne en propose une
+     nouvelle en tête de la ligne suivante ; une case vide glissée en
+     fin de ligne rejoint la tête de la ligne suivante ; un saut de
+     ligne sur une case vide seule referme la liste (la case disparaît). */
+  zone.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    zone.focus();
+    var html = zone.innerHTML;
+    var segments = html.split(/<br\s*\/?>/i);
+    var courante = segments[segments.length - 1] || "";
+    var finCase = /<span class="case"><\/span>(?:&nbsp;|\s)*$/i.exec(courante);
+    var sansFinCase = finCase ? courante.slice(0, finCase.index) : courante;
+    var apresEspaces = sansFinCase.replace(/^(?:&nbsp;|\s)+/, "");
+    var teteCase = /^<span class="case(?:\s+cochee)?"><\/span>/i.exec(apresEspaces);
+    if (finCase && apresEspaces === "") {
+      /* Case vide seule sur la ligne : sortie de la liste, la case disparaît. */
+      zone.innerHTML = html.slice(0, html.length - finCase[0].length);
+      placerCurseurFin(zone);
+      document.execCommand("insertHTML", false, "<br>");
+      return;
+    }
+    if (finCase || (teteCase && apresEspaces.slice(teteCase[0].length).replace(/(?:&nbsp;|\s)+$/, "") !== "")) {
+      /* La ligne porte une case : la ligne suivante en reçoit une. */
+      if (finCase) {
+        zone.innerHTML = html.slice(0, html.length - finCase[0].length);
+        placerCurseurFin(zone);
+      }
+      document.execCommand("insertHTML", false, "<br>");
+      document.execCommand("insertHTML", false, '<span class="case"></span>&nbsp;');
+      return;
+    }
+    document.execCommand("insertHTML", false, "<br>");
   });
 }
 

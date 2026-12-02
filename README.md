@@ -14,7 +14,7 @@ Ouvrir index.html dans un navigateur, ou utiliser l'adresse GitHub Pages du dép
 
 ## Fonctionnalités
 
-- Soumission d'une idée : titre, description enrichie (gras, italique, souligné, listes, cases à cocher), catégorie libre, projet, auteur, priorité (basse, normale, haute, urgente), pièces jointes (photos compactées et fichiers, cinq maximum).
+- Soumission d'une idée : titre, description enrichie (gras, italique, souligné, listes, cases à cocher proposées automatiquement à chaque saut de ligne dès que la ligne précédente en commence une, case vide de fin de ligne reportée en tête de la ligne suivante, case vide seule retirée à la fermeture de la liste), catégorie libre, projet, auteur, priorité (basse, normale, haute, urgente), pièces jointes (photos compactées et fichiers, cinq maximum).
 - Numérotation lisible et stable de chaque idée (format AAAA-NNN, exemple 2026-001), attribuée une seule fois à la création ou lors de la migration des données existantes, affichée sur les fiches et dans la fenêtre de modification, incluse dans la recherche.
 - Statuts : Nouvelle, En cours, Annulée, Stand-by ; l'archivage passe l'idée en Soldée.
 - Vue Kanban : colonnes par statut dans l'ordre Nouvelle, En cours, Stand-by, En retard, fiches compactes avec compteur par colonne, déplacement d'une fiche par appui long et glissement (statut mis à jour et enregistré), ouverture de la modification par appui simple ; en paysage, planche défilable à l'horizontale, en portrait (smartphone, tablette), colonnes empilées sur toute la largeur pour une lecture verticale d'un seul défilement.
