@@ -238,13 +238,6 @@
         <p class="aide">Les fichiers exportés sont enregistrés dans les téléchargements de l'appareil. L'import d'une sauvegarde remplace les idées actuelles après confirmation ; l'import CSV ajoute aux idées existantes.</p>
       </div>
       <div class="carte">
-        <h3>Réinitialiser</h3>
-        <div class="ligne-boutons">
-          <button id="btn-raz" class="btn-danger">Effacer toutes les données</button>
-        </div>
-        <p class="aide">Supprime définitivement les idées, pièces jointes et réglages de cet appareil. Opération irréversible.</p>
-      </div>
-      <div class="carte">
         <h3>Synchronisation GitHub</h3>
         <div class="grille-reglages">
           <label for="gh-proprio">Propriétaire</label>
@@ -268,21 +261,11 @@
         <p class="aide">Jeton « fine-grained » limité au dépôt (Contents : Read and write), stocké sur cet appareil. Sauvegarde automatique toutes les 5 minutes ; récupération à l'ouverture si la case est cochée.</p>
       </div>
       <div class="carte">
-        <h3>Sauvegarde locale</h3>
-        <div class="grille-reglages">
-          <label for="sauvegarde-freq">Fréquence</label>
-          <select id="sauvegarde-freq">
-            <option value="manuelle">Manuelle</option>
-            <option value="quotidienne">Quotidienne</option>
-            <option value="hebdomadaire">Hebdomadaire</option>
-          </select>
-        </div>
+        <h3>Réinitialiser</h3>
         <div class="ligne-boutons">
-          <button id="btn-sauvegarde" class="btn-primaire">Sauvegarder maintenant</button>
-          <button id="btn-restaurer-sauvegarde">Restaurer la sauvegarde locale</button>
+          <button id="btn-raz" class="btn-danger">Effacer toutes les données</button>
         </div>
-        <div id="sauvegarde-statut" class="ia-statut cachee"></div>
-        <p class="aide">La sauvegarde locale copie les idées dans le navigateur, à l'abri d'une réinitialisation accidentelle. Les sauvegardes quotidiennes et hebdomadaires s'effectuent automatiquement à l'ouverture de l'application.</p>
+        <p class="aide">Supprime définitivement les idées, pièces jointes et réglages de cet appareil. Opération irréversible.</p>
       </div>
       <div class="carte">
         <h3>À propos</h3>

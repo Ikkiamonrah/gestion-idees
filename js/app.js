@@ -1,4 +1,5 @@
 /* Gestion des idées — application autonome (localStorage)
+   v1.0.64 : menu Reglages reorganise de haut en bas : Theme, Assistant IA, Export et import, Synchronisation GitHub, Reinitialiser, A propos ; la carte « Sauvegarde locale » (frequence manuelle, quotidienne ou hebdomadaire, boutons Sauvegarder maintenant et Restaurer la sauvegarde locale) et ses fonctions sont supprimees : l export JSON de la carte Export et import assure desormais la sauvegarde manuelle ; l eventuel ancien cliche local est purge du navigateur au demarrage et les champs de reglages obsoletes (sauvegardeFrequence, derniereSauvegarde) sont retires.
    v1.0.63 : couleurs distinctes pour les colonnes du Kanban : chaque colonne porte la teinte de son statut (Nouvelle violette, En cours orange, Stand-by bleue, En retard rouge) par un filet superieur, un titre et un compteur colores et un fond legerement teinte ; les teintes reprennent celles des badges de statut et des graphiques, les textes utilisent les jetons du theme (lisibles en clair comme en sombre) ; regles CSS uniquement, aucun identifiant ni comportement changes.
    v1.0.62 : integration automatique des cases a cocher dans l editeur de description : des qu une ligne commence par une case, le saut de ligne (touche Entree) insere directement une nouvelle case en tete de la ligne suivante ; une case vide glissee en fin de ligne rejoint la tete de la ligne suivante ; un saut de ligne sur une case vide seule referme la liste (la case disparait) ; l assainisseur retire desormais une case vide en fin de description (edition et affichage des fiches) ; identifiants, rendu et comportement du clic sur une case inchanges.
    v1.0.61 : alignement des controles de la barre d outils : hauteur unique de 40 px pour le champ de recherche, les listes deroulantes et les boutons de filtre (alignes entre eux, le bouton + Ajouter garde son style propre) ; champ de recherche elargi (part double des listes, base 200 px, police 14 px) ; regles CSS uniquement, identifiants et comportements inchanges.
@@ -117,10 +118,12 @@
    réglages, test de clé.
 */
 
-var VERSION = "1.0.63";
+var VERSION = "1.0.64";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
+/* v1.0.64 : clé de l'ancienne sauvegarde locale ; la fonction est retirée,
+   l'éventuel cliché restant est purgé au démarrage. */
 var CLE_SAUVEGARDE = "gestion-idees-sauvegarde";
 var CLE_GITHUB = "gestion-idees-github";
 
@@ -176,7 +179,7 @@ var IDEES_DEMO = [
 ];
 
 var idees = [];
-var reglages = { theme: "systeme", iaProvider: "mistral", iaCle: "", sauvegardeFrequence: "manuelle", derniereSauvegarde: "", derniereSauvegardeIdees: "" };
+var reglages = { theme: "systeme", iaProvider: "mistral", iaCle: "", derniereSauvegardeIdees: "" };
 var vue = "idees";
 var filtreStatut = "tous";
 var tri = "recent";
@@ -328,7 +331,13 @@ function sauvegarder() {
 function chargerReglages() {
   try {
     var brut = localStorage.getItem(CLE_REGLAGES);
-    if (brut) reglages = Object.assign(reglages, JSON.parse(brut));
+    if (brut) {
+      reglages = Object.assign(reglages, JSON.parse(brut));
+      /* v1.0.64 : champs de l'ancienne sauvegarde locale retirés des
+         réglages persistés. */
+      delete reglages.sauvegardeFrequence;
+      delete reglages.derniereSauvegarde;
+    }
   } catch (e) {}
 }
 
@@ -1593,12 +1602,6 @@ function remplirReglages() {
   $("gh-jeton").value = cfgGh.jeton || "";
   $("gh-auto").checked = !!cfgGh.auto;
   if (cfgGh.dernierEnvoi) statutGh("Dernier envoi GitHub : " + formaterDate(cfgGh.dernierEnvoi) + ".");
-  $("sauvegarde-freq").value = reglages.sauvegardeFrequence;
-  var dateSauvegarde = reglages.derniereSauvegarde
-    ? "Dernière sauvegarde locale : " + formaterDate(reglages.derniereSauvegarde) + "."
-    : "Aucune sauvegarde locale enregistrée pour l'instant.";
-  $("sauvegarde-statut").textContent = dateSauvegarde;
-  $("sauvegarde-statut").classList.remove("cachee");
   $("apropos").textContent = "Gestion des idées · version " + VERSION + " · application web progressive autonome.";
 }
 
@@ -2106,12 +2109,7 @@ function planifierSauvegardeGh() {
     planifierSauvegardeGh();
   }, 5 * 60 * 1000);
 }
-/* ---------- Sauvegarde locale planifiée (manuelle, quotidienne, hebdomadaire) ---- */
-
-function statutSauvegarde(message) {
-  $("sauvegarde-statut").textContent = message;
-  $("sauvegarde-statut").classList.remove("cachee");
-}
+/* ---------- Dates lisibles et pied de page de sauvegarde ---------- */
 
 function formaterDate(iso) {
   if (!iso) return "jamais";
@@ -2133,42 +2131,6 @@ function formaterDatePied(iso) {
 function majPiedSauvegarde() {
   var el = $("pied-sauvegarde");
   if (el) el.textContent = reglages.derniereSauvegardeIdees ? "Sauvegarde effectuée le " + formaterDatePied(reglages.derniereSauvegardeIdees) : "";
-}
-
-function sauvegarderLocalement() {
-  reglages.derniereSauvegarde = new Date().toISOString();
-  try {
-    localStorage.setItem(CLE_SAUVEGARDE, JSON.stringify({ date: reglages.derniereSauvegarde, idees: idees }));
-  } catch (e) {}
-  sauvegarderReglages();
-}
-
-function restaurerSauvegardeLocale() {
-  try {
-    var brut = localStorage.getItem(CLE_SAUVEGARDE);
-    if (!brut) { statutSauvegarde("Aucune sauvegarde locale enregistrée pour l'instant."); return; }
-    if (importerContenuTexte(brut)) {
-      var snap = JSON.parse(brut);
-      statutSauvegarde("Sauvegarde locale du " + formaterDate(snap.date) + " restaurée : " + idees.length + " idées.");
-    } else {
-      statutSauvegarde("Restauration annulée.");
-    }
-  } catch (e) {
-    statutSauvegarde("Sauvegarde locale illisible.");
-  }
-}
-
-function sauvegarderMaintenant() {
-  sauvegarderLocalement();
-  statutSauvegarde("Sauvegarde locale effectuée (" + formaterDate(reglages.derniereSauvegarde) + ").");
-  remplirReglages();
-}
-
-function verifierSauvegardeAuto() {
-  if (reglages.sauvegardeFrequence === "manuelle") return;
-  var seuil = reglages.sauvegardeFrequence === "quotidienne" ? 24 : 168;
-  var dernier = reglages.derniereSauvegarde ? new Date(reglages.derniereSauvegarde).getTime() : 0;
-  if (Date.now() - dernier >= seuil * 3600 * 1000) sauvegarderLocalement();
 }
 
 function reinitialiser() {
@@ -2345,12 +2307,6 @@ function brancherEvenements() {
   $("btn-gh-envoyer").addEventListener("click", function () { envoyerGh(false); });
   $("btn-gh-recuperer").addEventListener("click", function () { recupererGh(false); });
   $("gh-auto").addEventListener("change", lireChampsGh);
-  $("btn-sauvegarde").addEventListener("click", sauvegarderMaintenant);
-  $("btn-restaurer-sauvegarde").addEventListener("click", restaurerSauvegardeLocale);
-  $("sauvegarde-freq").addEventListener("change", function () {
-    reglages.sauvegardeFrequence = this.value;
-    sauvegarderReglages();
-  });
 }
 
 /* ---------- Démarrage ---------- */
@@ -2359,7 +2315,9 @@ chargerReglages();
 appliquerTheme();
 chargerDonnees();
 brancherEvenements();
-verifierSauvegardeAuto();
+/* v1.0.64 : purge de l'éventuel cliché de l'ancienne sauvegarde locale,
+   remplacée par l'export JSON de la carte Export et import. */
+try { localStorage.removeItem(CLE_SAUVEGARDE); } catch (e) {}
 recupererGh(true);
 planifierSauvegardeGh();
 $("pied-version").textContent = "Gestion des idées · version " + VERSION;
