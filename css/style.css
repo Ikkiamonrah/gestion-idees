@@ -109,6 +109,10 @@ h3 { font-size: 10.5px; color: var(--muted2); text-transform: uppercase; letter-
 /* = Collection Vinyle : .hint = */
 .aide { font-size: 12.5px; color: var(--muted); line-height: 1.6; margin: 6px 0 14px; }
 
+/* v1.2.1 : index des mises à jour 1.2.x dans la carte À propos
+   (une ligne numérotée par mise à jour, retours à la ligne conservés). */
+#apropos-maj { white-space: pre-line; margin: 0 0 14px; }
+
 /* = Collection Vinyle : .empty = */
 .vide { text-align: center; color: var(--muted2); padding: 48px 20px; line-height: 1.7; }
 

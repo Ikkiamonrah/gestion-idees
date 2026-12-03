@@ -8,6 +8,13 @@ La version 1.1.1 corrige et optimise sans rien changer au vocabulaire ni aux don
 
 La version 1.2.0 ajoute la synthèse IA sur le Kanban : l'action « Rédiger la synthèse affichée sur le Kanban » de l'assistant produit une synthèse opérationnelle d'une ou deux phrases, enregistrée sur la tâche et affichée sous le titre de sa fiche Kanban (deux lignes maximum), pour lire la tâche d'un coup d'œil.
 
+La version 1.2.1 ajoute l'index des mises à jour de la série 1.2.x : la carte À propos des Réglages affiche la liste numérotée de ces évolutions (numéro d'ordre, version et contenu), et ce README ouvre une section dédiée ci-dessous. Aucune donnée, aucun identifiant et aucune clé de stockage ne changent.
+
+## Index des mises à jour 1.2.x
+
+1. 1.2.0 : synthèse IA sur le Kanban : l'action « Rédiger la synthèse affichée sur le Kanban » de l'assistant produit une synthèse opérationnelle d'une ou deux phrases, enregistrée sur la tâche et affichée sous le titre de sa fiche Kanban (deux lignes maximum), pour lire la tâche d'un coup d'œil.
+2. 1.2.1 : index des mises à jour de la série 1.2.x : liste numérotée (numéro d'ordre, version et contenu) dans la carte À propos des Réglages et section dédiée de ce README ; aucune donnée, aucun identifiant, aucune clé de stockage ne changent.
+
 ## Utilisation
 
 Ouvrir index.html dans un navigateur, ou utiliser l'adresse GitHub Pages du dépôt. Aucun serveur ni dépendance n'est nécessaire.
@@ -51,4 +58,4 @@ La clé API est saisie dans Réglages et reste stockée uniquement dans le navig
 
 ## Développement
 
-Le numéro de version figure dans la constante VERSION de js/app.js, affichée en pied de page, et dans le nom du cache du service worker (sw.js) : les deux numéros avancent ensemble à chaque évolution publiée. Le service worker met l'application à jour en arrière-plan : la nouvelle version s'applique à la réouverture suivante. Les clés du stockage local (gestion-idees-v2, gestion-idees-reglages, gestion-idees-github) conservent leur nom historique pour préserver les données enregistrées ; les identifiants internes du code (idees, carteIdee, etc.) sont conservés dans le même but.
+Le numéro de version figure dans la constante VERSION de js/app.js, affichée en pied de page, et dans le nom du cache du service worker (sw.js) : les deux numéros avancent ensemble à chaque évolution publiée. Chaque évolution est décrite dans une entrée de version en tête de js/app.js ; celles de la série 1.2.x sont de plus indexées dans la carte À propos des Réglages et dans la section « Index des mises à jour 1.2.x » de ce README. Le service worker met l'application à jour en arrière-plan : la nouvelle version s'applique à la réouverture suivante. Les clés du stockage local (gestion-idees-v2, gestion-idees-reglages, gestion-idees-github) conservent leur nom historique pour préserver les données enregistrées ; les identifiants internes du code (idees, carteIdee, etc.) sont conservés dans le même but.
