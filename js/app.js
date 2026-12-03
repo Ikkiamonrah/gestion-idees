@@ -1,134 +1,6 @@
-/* Gestion des tâches — application autonome (localStorage)
-   v1.0.70 : menu Reglages converti en fenetre modale au standard visuel de Collection Vinyle et Planning Famille : panneau unique en feuille (520 px), sections separees par un espace de 14 px, bouton de reinitialisation rouge pleine largeur, A propos en fin de panneau, bouton Fermer pleine largeur en bas ; le bouton reglages de l en-tete ouvre la fenetre au lieu de changer de vue ; tous les identifiants, reglages, donnees et comportements sont conserves.
-   v1.0.69 : hauteur du bandeau haut calée sur Planning Famille et Collection Vinyles : le bouton reglages de l en-tête passe de 28 à 38 px de haut (marges internes verticales 9 px), le bandeau atteint la hauteur des deux autres applications ; règle CSS uniquement, aucun identifiant, aucune donnée ni aucun comportement ne changent.
-   v1.0.68 : remise en place des trois fonctions de la 1.0.66 fonctionnelle, ecrasees dans le depot par la mise a jour de l icone du bouton IA. Sous-taches cochables : chaque tache se decoupe en etapes (saisie a la creation et a la modification, une par ligne, [x] devant une etape faite), affichees et cochables sur les fiches de la liste et de l archive, progression n/N sur les fiches du Kanban, la synthese et le plan de l assistant IA les prennent en compte, la copie d une duplication repart avec des etapes a faire. Echeance facultative par tache : champ date a la creation et a la modification, badge sur les fiches et le Kanban (rouge quand elle est depassee), filtres rapides de la liste (statut, categorie, priorite, echeance) et du Kanban (priorite, echeance). Rappels d echeance : carte dediee des Reglages, notification locale a l ouverture la veille et le jour meme de l echeance d une tache active, sans repetition (registre des rappels envoyes dans les reglages). Export CSV et Excel elargis aux colonnes Sous-taches et Echeance, reconnues aussi a l import CSV. L icone de tete de robot de la 1.0.67 est conservee. Aucune donnee, aucun identifiant, aucune cle de stockage ne changent (echeance vide et aucune sous-tache pour les taches anciennes).
-   v1.0.67 : icône du bouton IA remplacée par une tête de robot (proposition choisie par l'utilisateur), commune aux trois applications ; aucun identifiant, aucune donnée ni aucun comportement ne changent.
-   v1.0.66 : icône du bouton IA remplacée par l'étoile à cinq branches Feather (polygone canonique, même icône que Planning Famille et Collection Vinyles) ; aucun identifiant, aucune donnée ni aucun comportement ne changent.
-   v1.0.65 : reprise de la numerotation de la version en 1.0.x (suite de 1.0.64) : l index des mises a jour 1.2.x est remplace par un index de la serie 1.0.x dans la carte « A propos » des Reglages et dans le README du depot ; les evolutions 1.1.x et 1.2.x restent dans l historique ; aucune donnee, aucun identifiant, aucune cle de stockage ne changent.
-   v1.2.1 : index des mises a jour de la serie 1.2.x : la carte « A propos » des Reglages affiche desormais la liste numerotee des evolutions de la serie (numero d ordre, version et contenu de chaque mise a jour) et le README du depot ouvre une section dediee ; aucune donnee, aucun identifiant, aucune cle de stockage ne changent.
-   v1.2.0 : synthese IA sur le Kanban : une nouvelle action de l assistant (« Rediger la synthese affichee sur le Kanban ») produit une synthese operationnelle d une ou deux phrases (30 mots maximum) ; le bouton Appliquer l enregistre sur la tache dans un champ dedie (resumeIA), affiche sur sa fiche du Kanban sous le titre, limite a deux lignes, pour lire la tache d un coup d oeil ; la synthese se regenere a la demande, aucune donnee existante ne change (le champ vaut vide pour les taches anciennes, il est normalise par completer a l import comme a la creation).
-   v1.1.1 : controle et optimisation, sans changement de vocabulaire ni de donnees : les dates de creation, de modification et d archivage utilisent la date locale de l appareil (aujourdhui etait calee sur l heure UTC : une tache creee entre minuit et une heure du matin, deux heures en ete, recevait la date de la veille, et une tache creee au petit matin du 1er janvier un numero du millésime precedent) ; statistiques, compteurs de la barre des taches et recapitulatif hebdomadaire de l assistant calcules en un seul passage sur les taches au lieu de relire la liste pour chaque statut, priorite ou categorie ; degrades de couleurs memorises par teinte ; a l import CSV, la priorite et le statut d une ligne sont lus une seule fois ; une variable dupliquée dans les statistiques est renommee. Aucun libelle, aucun identifiant, aucune cle de stockage ne changent.
-   v1.1.0 : l application devient « Gestion des taches » : idees renommees en taches dans tous les libelles visibles (titre, onglet Taches, formulaire, fiches, archive, assistant IA, reglages, README, manifeste PWA) ; le statut Soldee devient Terminee (une tache est terminee puis archivee) ; la vue Archive est reduite en hauteur : le descriptif d une tache archivee est masque derriere un bouton « Decouvrir le descriptif » ; les donnees existantes sont conservees (cles du stockage local inchangees, import JSON acceptant l ancienne cle idees, import CSV reconnaissant l ancien libelle Soldee) ; fichiers d export renommes gestion-taches, cle taches dans le JSON exporte et envoye a GitHub, nom de fichier GitHub par defaut taches.json, cache du service worker renomme gestion-taches-1.1.0 ; correction : une ancienne idee Refusee, migree en Annulee, rejoint l archive des ce chargement (l ancien court-circuit differait l archivage au chargement suivant).
-   v1.0.64 : menu Reglages reorganise de haut en bas : Theme, Assistant IA, Export et import, Synchronisation GitHub, Reinitialiser, A propos ; la carte « Sauvegarde locale » (frequence manuelle, quotidienne ou hebdomadaire, boutons Sauvegarder maintenant et Restaurer la sauvegarde locale) et ses fonctions sont supprimees : l export JSON de la carte Export et import assure desormais la sauvegarde manuelle ; l eventuel ancien cliche local est purge du navigateur au demarrage et les champs de reglages obsoletes (sauvegardeFrequence, derniereSauvegarde) sont retires.
-   v1.0.63 : couleurs distinctes pour les colonnes du Kanban : chaque colonne porte la teinte de son statut (Nouvelle violette, En cours orange, Stand-by bleue, En retard rouge) par un filet superieur, un titre et un compteur colores et un fond legerement teinte ; les teintes reprennent celles des badges de statut et des graphiques, les textes utilisent les jetons du theme (lisibles en clair comme en sombre) ; regles CSS uniquement, aucun identifiant ni comportement changes.
-   v1.0.62 : integration automatique des cases a cocher dans l editeur de description : des qu une ligne commence par une case, le saut de ligne (touche Entree) insere directement une nouvelle case en tete de la ligne suivante ; une case vide glissee en fin de ligne rejoint la tete de la ligne suivante ; un saut de ligne sur une case vide seule referme la liste (la case disparait) ; l assainisseur retire desormais une case vide en fin de description (edition et affichage des fiches) ; identifiants, rendu et comportement du clic sur une case inchanges.
-   v1.0.61 : alignement des controles de la barre d outils : hauteur unique de 40 px pour le champ de recherche, les listes deroulantes et les boutons de filtre (alignes entre eux, le bouton + Ajouter garde son style propre) ; champ de recherche elargi (part double des listes, base 200 px, police 14 px) ; regles CSS uniquement, identifiants et comportements inchanges.
-   v1.0.60 : pied de page enrichi : horodatage de la derniere sauvegarde des idees affiche au-dessus du numero de version, « Sauvegarde effectuée le jj/mm/aa à HHhMM » (heure locale de l appareil), mis a jour a chaque enregistrement reussi dans le stockage local (sauvegarder) et conserve d une session a l autre dans les reglages (champ derniereSauvegardeIdees) ; la ligne reste vide tant qu aucune sauvegarde n a eu lieu, le pied garde son identifiant et la version reste en derniere ligne.
-   v1.0.59 : suppression d'une idee depuis la liste active : bouton « Supprimer définitivement » ajoute aux fiches actives apres Modifier, la fonction purger existante (confirmation puis retrait definitif) est branchee au clic ; le bouton et le comportement de l'archive sont inchanges, le README du depot mentionne la nouvelle possibilite.
-   v1.0.58 : carte « Export et import » (anciennement « Sauvegarde, export et import ») alignee visuellement a 100 % sur Planning Famille : liste encadree .setlist de lignes cliquables .setrow (icone SVG fine violette de 22 px, titre en gras dans .sr-t b, aide grise 12 px dans .sr-t span), filet fin entre les lignes sauf la derniere, emojis remplaces par des icones vectorielles, exports regroupes avant les imports, note concise sous la liste ; identifiants et comportements des cinq fonctions inchanges.
-   v1.0.57 : synchronisation GitHub a la place de Google Drive (carte « Synchronisation GitHub » des Reglages : proprietaire, depot des donnees, fichier, jeton fine-grained limite au depot Contents Read and write, case « Récupérer à l ouverture », boutons Envoyer et Récupérer, API contents de GitHub : GET pour lire le SHA, PUT avec le SHA pour mettre a jour) ; sauvegarde automatique vers GitHub toutes les 5 minutes et recuperation automatique a l ouverture si la case est cochee (SHA distant compare au dernier envoye) ; l import automatique remplace les idees locales sans confirmation, l import manuel demande confirmation comme l import d un fichier ; la carte et les fonctions Google Drive sont supprimees.
-   v1.0.56 : menu Reglages, exports et imports compactes sur une seule carte « Sauvegarde, export et import » a la maniere de Collection Vinyle : chaque fonction devient une grande zone de touche pleine largeur (emoji, titre en gras, aide en gris dessous), filets fins entre les lignes, note commune en bas de carte ; les cinq fonctions (export JSON, import JSON, export CSV, export Excel, import CSV), leurs identifiants et leurs comportements sont inchanges, seules les classes de presentation changent (action-plein remplace btn-primaire btn-plein et btn-fichier-primaire btn-plein).
-   v1.0.55 : fonctions de sauvegarde et d import alignees sur Collection Vinyle : boutons d action pleine largeur sur les cartes d export et d import, cartes Exporter en CSV, Exporter en Excel (classeur xlsx genere sans bibliotheque : archive ZIP ecrite a la main, cellules en texte) et Importer un CSV (separateur ; ou , deduit de la premiere ligne, colonnes Titre, Description, Categorie, Projet, Priorite, Auteur, Statut, Date ; les idees sont ajoutees aux existantes apres confirmation, un statut Soldée ou Annulée les envoie a l archive), note commune sur les fichiers exportes, telechargement commun aux exports.
-   v1.0.54 : menu Reglages uniformise sur Collection Vinyle : une carte par fonction (Theme, Assistant IA, Exporter la sauvegarde, Importer une sauvegarde, Reinitialiser, Google Drive, Sauvegarde locale, A propos), libelle Client IA (facultatif) au-dessus du champ, bouton d action seul sur sa ligne avec emojis d export et d import, aide sous chaque bouton ; identifiants et comportements conserves, message d enregistrement de l IA affiche desormais dans la carte Assistant IA, variante principale du bouton d import assortie au degrade des boutons d action.
-   v1.0.53 : statut En retard ajoute et colonne En retard sur la planche Kanban a la place d Annulee (une idee en retard reste vivante et visible : compteurs, filtres, fiches, edition, statistiques, badge rouge) ; le statut Annulee (badge gris, comme Soldee) devient un statut d archive : une idee basculee en Annulee depuis la fiche rejoint l archive, les donnees anciennes sont mises en conformite au chargement et a l import, et la restauration ramene les idees annulees en cours.
-   v1.0.52 : planche du Kanban adaptee a l orientation de l ecran : en portrait (smartphone, tablette), les colonnes s empilent sur toute la largeur et se lisent d un seul defilement vertical ; en paysage, la planche defilable a l horizontale est conservee. Le glisser-deposer est inchange, la colonne visee reste celle situee sous le doigt.
-   v1.0.51 : legende de la tendance mensuelle reveue en pastilles aux couleurs exactes des barres (degrade violet des creations, gris des soldees), placee entre le titre et le graphe et alignee sur le vocabulaire des lignes (creees / soldees) ; uniformite graphique : hauteur de la piste mensuelle alignee sur la piste commune des statistiques (les 14 px declares etaient ecrases par la regle de la vue), rayons des petits boutons secondaires harmonises a 10 px (barre de mise en forme alignee sur les filtres et le choix de theme).
-   v1.0.50 : colonnes du Kanban reordonnees (Stand-by avant Annulee : une idee suspendue reste vivante, une idee annulee est en fin de course) et correction du top 5 des projets dans les statistiques : le premier projet, d'indice zero, etait traite comme absent et ses idees se repartissaient sur deux lignes au lieu d'etre fusionnees.
-   v1.0.49 : duplication d'une idee (liste et archive, copie active et nouvelle avec un numero frais, champs et pieces conserves), tendance mensuelle des idees creees et soldees dans les statistiques (six derniers mois), recapitulatif hebdomadaire du portefeuille d'idees par l'assistant IA, README du depot mis a jour.
-   v1.0.48 : vue Kanban simplifiee : les idees actives sont reparties en colonnes par statut (Nouvelle, En cours, Annulee, Stand-by), un appui sur une fiche ouvre sa modification, un appui long suivi d un glissement la deplace vers une autre colonne (statut mis a jour et enregistre).
-   v1.0.47 : numerotation lisible des idees (exemple 2026-001) : numero court et stable affiche sur les fiches et dans la fenetre de modification, attribue une seule fois, par annee et dans l ordre chronologique, chercheable, conserve a l import et a la sauvegarde.
-   v1.0.46 : icones PNG haute resolution ajoutees (64, 180, 192, 512, maskable 512), l icone de lancement n est plus pixelisee.
-   v1.0.45 : repartition par categorie des statistiques desormais etablie sur toutes les idees (actives et archivees), comme le top 5 des projets.
-   v1.0.44 : colonne Reglages alignee sur Collection Vinyle et Planning Famille : largeur maximale de 520 px, centree (feuille de reglages).
-   v1.0.43 : menu Reglages elargi a la maniere de Collection Vinyle : libelle au-dessus du champ, champs sur toute la largeur de la carte.
-   v1.0.42 : photos et fichiers joints aux idees : bouton Joindre dans le formulaire et l edition, photos compactees (1200 px, JPEG), jusqu a 5 pieces, apercu sur les fiches, ouverture dans un nouvel onglet, alerte si le stockage local est plein.
-   v1.0.41 : bouton Rafraichir l application retire des Reglages (carte Application supprimee, fonction et ecouteur associes retires).
-   v1.0.40 : ordre des onglets revu : Idees (position inchangee), Archive, Stats, IA.
-   v1.0.39 : ajout d idee integre au menu Idees : onglet Ajouter retire de la navigation, bouton + Ajouter dans la barre d outils, bouton Retour aux idees, touche Echap, onglet Idees actif pendant la saisie.
-   v1.0.38 : filtres dans l'archive (recherche, tri, categorie, priorite), calques sur la liste des idees actives, sans filtre par statut.
-   v1.0.37 : statistiques, espacement uniforme de 16 px entre chaque zone de la page (titre, compteurs, suivi, repartitions, categories, top 5).
-   v1.0.36 : cases a cocher fiabilisees : texte saisi dans une case preserve et replace apres elle, retours a la ligne conserves, cases cliquables directement sur les fiches, rendu identique entre l'editeur et les fiches (dimensions en em).
-   v1.0.35 : cases a cocher dans les descriptions (bouton Case dans la barre de mise en forme, clic pour cocher), bouton Ajouter deplace en bas du formulaire, statut Stand-by ajoute (badge bleu, filtres, edition, statistiques).
-   v1.0.34 : page Statistiques aeree (cartes et barres plus genereuses) et uniformisee : les zones de repartition par statut et par priorite ont desormais la meme hauteur et leurs barres se repartissent regulierement.
-   v1.0.33 : statistiques, zone du nom de projet elargie et de taille fixe (150 px, 116 px sur smartphone), le nom passe sur deux lignes avant troncature.
-   v1.0.32 : icone Idees redessinee sur la grille 24 (trait 1.8, coiffes arrondis, culot a deux traits) pour la meme finesse que les autres onglets.
-   v1.0.31 : restauration d'un fichier JSON anterieur au champ projet (v1.0.27) : le nom de projet d'une idee existante est conserve si la sauvegarde importee n'en contient pas.
-   v1.0.30 : sur smartphone, titre et projet de l'onglet Ajouter sur des lignes entieres, description etendue sur toute la hauteur restante, pied de page rapproche de la barre de navigation.
-   v1.0.29 : sur smartphone, la hauteur de la zone de description
-   s'ajuste dynamiquement : la carte de l'onglet Ajouter remplit
-   l'espace restant, la description absorbe la hauteur disponible et le
-   pied de page (numéro de version) reste calé en bas de l'écran.
-   v1.0.28 : sur smartphone, le formulaire de l'onglet Ajouter occupe
-   toute la page sous l'en-tête, d'un bord à l'autre, et la zone de
-   description gagne en hauteur (200 px).
-   v1.0.27 : fiches cliquables (un appui sur la carte ouvre la modification,
-   hors boutons et sélecteur de statut) et nom de projet sur chaque idée
-   (saisie, édition, badge bleu sur la fiche, autocomplétion) inclus dans
-   les statistiques avec un top 5 des projets.
-   v1.0.26 : numéros de version et de service worker alignés ; le cache
-   porte désormais le numéro de version de l'application (gestion-idees-1.0.26).
-   v1.0.25 : icônes des onglets Stats et IA alignées sur celles de Vinyle
-   Collection (barres sur ligne de base, étoile à quatre branches, trait 1,8).
-   v1.0.24 : intitulé du menu « Statistiques » raccourci en « Stats ».
-   v1.0.23 : icône Réglages déplacée en haut à droite de l'en-tête ;
-   trois actions IA supplémentaires (coûts et gains, risques et parades,
-   étapes de déploiement) applicables à l'idée ; fenêtre de modification
-   élargie (760 px, plein écran et description haute sur smartphone) ;
-   statuts revus : À l'étude devient En cours, Acceptée devient Annulée
-   (couleur rouge), Refusée est supprimée et migrée vers Annulée.
-   v1.0.22 : réglages accessibles par une icône seule (engrenage de Vinyle
-   Collection) posée en haut à gauche de l'en-tête, le bouton « Réglages »
-   quitte la barre de navigation du bas qui regroupe les autres onglets.
-   v1.0.21 : icône de l'onglet « Ajouter » alignée sur celle de l'application
-   Vinyle Collection : un disque (cercle) traversé d'une croix, au lieu du
-   simple signe plus.
-   v1.0.20 : formulaire de saisie dissocié du listing dans un onglet
-   « Ajouter » propre, placé à droite de l'onglet « Idées » dans la
-   navigation ; après un ajout, l'application revient au listing pour
-   montrer l'idée créée.
-   v1.0.19 : la date du fichier de sauvegarde Drive « sav_gestion_idees_AAAA-MM-JJ.json »
-   porte désormais sur l'horloge locale de l'appareil plutôt que l'heure UTC,
-   qui avançait le nom sur le jour suivant en fin de soirée.
-   v1.0.18 : fichiers de sauvegarde Drive renommés « sav_gestion_idees_AAAA-MM-JJ.json »
-   (un fichier par journée, mis à jour en cas de nouvel envoi le même jour au lieu
-   de créer un doublon).
-   v1.0.17 : envoi et chargement de la sauvegarde JSON depuis Google Drive
-   (autorisation OAuth Google, scope drive.file limité aux fichiers créés par
-   l'application, jeton gardé en mémoire) et sauvegarde planifiée au choix
-   manuelle, quotidienne ou hebdomadaire : cliché local systématique, copie
-   Drive lors d'un appui sur « Sauvegarder maintenant » si l'accès est autorisé,
-   contrôle automatique à l'ouverture de l'application.
-   v1.0.16 : bouton « Rafraîchir l'application » dans les Réglages, il vide le
-   cache technique du service worker, le désinstalle, puis recharge la
-   dernière version publiée sans toucher aux idées ni aux réglages.
-   v1.0.15 : manifeste aligné sur le thème de l'application (theme_color et
-   background_color passés du bleu #2563eb du gabarif initial au fond sombre
-   #0b0d14), le bleu teintait la bande système en bas de l'écran sur Android.
-   v1.0.14 : onglet IA enrichi (challenger l'idée, indicateurs de suivi KPI
-   applicables à la description, résumé pour la direction) ; modale de
-   modification élargie (640 px), intitulés visibles, titre et description sur
-   toute la largeur pour un titre aisément éditable.
-   v1.0.13 : zone de description du formulaire d'ajout accrue de 25 % (92 → 115 px).
-   v1.0.12 : correctif de la répartition par catégorie, le remplissage des barres
-   porte le dégradé par défaut de Collection Vinyle (teinte 262) ; sans couleur
-   de fond, les barres de ce graphe restaient transparentes et paraissaient vides.
-   v1.0.11 : éditeur de texte enrichi pour les descriptions (gras, italique,
-   souligné, listes à puces et numérotées, HTML assaini à l'affichage comme à
-   l'enregistrement) et modification des idées archivées (bouton Modifier dans
-   l'archive, statut Soldée éditable, changement de statut = désarchivage).
-   v1.0.10 : uniformisation typographique, les contrôles de formulaire (boutons,
-   champs, listes déroulantes) héritent de la police de l'application au lieu de
-   la police native du navigateur ; le champ de recherche s'aligne sur le
-   standard 12,5 px de la barre d'outils Collection Vinyle.
-   v1.0.9 : correctif des barres de statistiques (piste et remplissage en div,
-   les span ignoraient largeur et hauteur), suivi des actions en cours vs archivées.
-   v1.0.8 : transposition intégrale de la feuille de style Collection Vinyle (jetons
-   renommés à l'identique, valeurs caractère pour caractère, 347 déclarations vérifiées).
-   v1.0.7 : correctif de navigation, le menu passe fille directe de body
-   (le backdrop-filter de l'en-tête figeait le positionnement du menu).
-   v1.0.6 : navigation identique à Collection Vinyle (barre basse en portrait,
-   barre latérale à gauche sur PC et en paysage), suppression du système de
-   vote, correctif du bouton d'import, calage typographique complet.
-   v1.0.5 : menu latéral en paysage, statistiques aérées (barres Collection
-   Vinyle), statut « Soldée » automatique à l'archivage, catégories libres,
-   correcteur orthographique, carte « Toutes » dans les compteurs.
-   v1.0.4 : trame graphique standardisée Collection Vinyle (accent violet,
-   dégradés, en-tête verre dépoli) ; éditeur complet, priorités, tri/filtres,
-   thèmes, statistiques, archive, assistant IA (Mistral AI / Google Gemini),
-   réglages, test de clé.
-*/
+/* Gestion des tâches — application autonome (localStorage) */
 
-var VERSION = "1.0.70";
+var VERSION = "1.0.71";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -136,16 +8,6 @@ var CLE_REGLAGES = "gestion-idees-reglages";
    l'éventuel cliché restant est purgé au démarrage. */
 var CLE_SAUVEGARDE = "gestion-idees-sauvegarde";
 var CLE_GITHUB = "gestion-idees-github";
-/* v1.0.65 : index des mises à jour de la série 1.0.x, affiché dans la
-   carte À propos des Réglages et en section dédiée du README. */
-var MISES_A_JOUR = [
-  { v: "1.0.70", t: "menu Réglages converti en fenêtre modale au standard visuel de Collection Vinyle et Planning Famille : panneau unique en feuille avec sections séparées par un espace de 14 px, bouton de réinitialisation rouge pleine largeur, section À propos conservée en fin de panneau et bouton Fermer pleine largeur en bas ; tous les identifiants, réglages, données et comportements sont conservés, le bouton réglages de l'en-tête ouvre la fenêtre au lieu de changer de vue." },
-  { v: "1.0.69", t: "hauteur du bandeau haut alignée sur Planning Famille et Collection Vinyles : le bouton réglages de l'en-tête passe de 28 à 38 px de haut (marges internes verticales portées à 9 px), le bandeau atteint ainsi la même hauteur que celui des deux autres applications ; règle CSS uniquement, aucun identifiant, aucune donnée ni aucun comportement ne changent." },
-  { v: "1.0.68", t: "remise en place des sous-tâches cochables par tâche (saisie à la création et à la modification, une par ligne avec [x] devant une étape faite, affichées et cochables sur les fiches, progression sur le Kanban, l'assistant IA les prend en compte), de l'échéance facultative par tâche (badge sur les fiches et le Kanban, rouge quand elle est dépassée) avec filtres rapides dans la liste et sur le Kanban, et des rappels d'échéance par notification locale activables depuis les Réglages (fonctions parues puis écrasées par la mise à jour de l'icône du bouton IA) ; l'icône de tête de robot est conservée ; exports CSV et Excel enrichis (colonnes Sous-tâches et Échéance, reconnues aussi à l'import CSV) ; aucune donnée, aucun identifiant, aucune clé de stockage ne changent." },
-  { v: "1.0.67", t: "icône du bouton IA remplacée par une tête de robot (proposition n°2 choisie par l'utilisateur), commune à Planning Famille et Collection Vinyles ; aucun identifiant, aucune donnée ni aucun comportement ne changent." },
-  { v: "1.0.66", t: "icône du bouton IA remplacée par l'étoile à cinq branches Feather (polygone canonique, commune à Planning Famille et Collection Vinyles) ; aucun identifiant, aucune donnée ni aucun comportement ne changent." },
-  { v: "1.0.65", t: "reprise de la numérotation de la version en 1.0.x (suite de 1.0.64) : l'index des mises à jour 1.0.x remplace l'index précédent dans la carte À propos des Réglages et dans le README ; les évolutions des séries 1.1 et 1.2 restent dans l'historique." }
-];
 
 /* v1.1.0 : le statut « Soldée » est renommé « Terminée » : une tâche est
    terminée puis archivée ; l'identifiant soldee et la classe CSS sont
@@ -1867,15 +1729,6 @@ function remplirReglages() {
   $("apropos").textContent = "Gestion des tâches · version " + VERSION + " · application web progressive autonome.";
   /* v1.0.66 : carte Rappels d'échéance, statut des notifications. */
   majStatutRappels();
-  /* v1.0.65 : index numéroté des mises à jour de la série 1.0.x. */
-  var indexMaj = $("apropos-maj");
-  if (indexMaj) {
-    var lignesMaj = [];
-    for (var m = 0; m < MISES_A_JOUR.length; m++) {
-      lignesMaj.push((m + 1) + ". v" + MISES_A_JOUR[m].v + " : " + MISES_A_JOUR[m].t);
-    }
-    indexMaj.textContent = lignesMaj.join("\n");
-  }
 }
 
 function enregistrerReglagesIA() {
