@@ -3,7 +3,7 @@
    Le nom du cache porte le numéro de version de l'application : les deux
    numéros avancent désormais ensemble (voir VERSION dans js/app.js). */
 
-const CACHE = "gestion-taches-1.0.70";
+const CACHE = "gestion-taches-1.0.71";
 
 const RESSOURCES = [
   "./",
