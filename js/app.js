@@ -1,6 +1,7 @@
 /* Gestion des tâches — application autonome (localStorage) */
 
-var VERSION = "1.0.72";
+/* v1.0.73 : bouton Réglages de l'en-tête aligné sur le standard .btn.sec de Collection Vinyle (fond, bordure, padding, engrenage 15 px). */
+var VERSION = "1.0.73";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
