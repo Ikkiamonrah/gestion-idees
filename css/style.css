@@ -350,7 +350,8 @@ button:disabled { opacity: .5; }
 .grille-reglages label:not(:first-child) { margin-top: 12px; }
 /* v1.0.44 : colonne Réglages alignée sur Collection Vinyle et Planning
    Famille (feuille .sheet) : largeur maximale de 520 px, centrée. */
-#vue-reglages { max-width: 520px; margin-left: auto; margin-right: auto; width: 100%; }
+/* v1.0.70 : l'ancienne vue Réglages (520 px centrée) est devenue la
+   fenêtre modale .modale-reglages ; la règle de la vue est retirée. */
 
 /* Éditeur de texte enrichi (descriptions) : barre de mise en forme et zone
    d'édition composées à partir des primitives Collection Vinyle (champ 15 px,
@@ -465,6 +466,13 @@ select.mini { font-size: 12.5px; padding: 8px 22px 8px 9px; margin: 0; width: au
 .modale:not(.cachee) { display: flex; }
 .modale-contenu { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px;
   width: 100%; max-width: 760px; margin-top: 24px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); }
+
+/* v1.0.70 : menu Réglages en fenêtre modale au standard Collection Vinyle
+   (feuille de 520 px de large, bouton de réinitialisation rouge pleine largeur). */
+.modale-reglages { max-width: 520px; }
+.btn-danger-plein { background: #e5484d; color: #fff; border: none; border-radius: 12px;
+  padding: 10px 14px; font-size: 14px; font-weight: 600; cursor: pointer;
+  box-shadow: 0 4px 16px rgba(229, 72, 77, .3); width: 100%; }
 
 /* Grille d'édition de la modale : fenêtre élargie (640 px), champs sur deux
    colonnes avec intitulés visibles, titre et description sur toute la largeur

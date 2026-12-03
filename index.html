@@ -223,91 +223,77 @@
     </section>
 
     <!-- Vue Réglages -->
-    <section id="vue-reglages" class="vue cachee">
-      <h2 class="titre-vue">Réglages</h2>
-      <div class="carte">
-        <h3>Thème</h3>
-        <div class="choix-theme" id="choix-theme">
-          <button data-theme-pref="clair">Clair</button>
-          <button data-theme-pref="sombre">Sombre</button>
-          <button data-theme-pref="systeme">Système</button>
+          <div class="modale cachee" id="modal-reglages">
+        <div class="modale-contenu modale-reglages">
+          <h3>Réglages</h3>
+          <label>Thème de l'interface</label>
+          <div class="choix-theme" id="choix-theme">
+            <button data-theme-pref="clair">Clair</button>
+            <button data-theme-pref="sombre">Sombre</button>
+            <button data-theme-pref="systeme">Système</button>
+          </div>
+          <label style="margin-top:14px">Assistant IA</label>
+          <div class="grille-reglages">
+            <label for="ia-provider">Client IA (facultatif)</label>
+            <select id="ia-provider">
+              <option value="mistral">Mistral AI</option>
+              <option value="gemini">Google Gemini</option>
+            </select>
+            <label for="ia-cle">Clé API</label>
+            <input type="password" id="ia-cle" placeholder="Clé API du fournisseur" />
+          </div>
+          <div class="ligne-boutons">
+            <button id="btn-reglages-ia" class="btn-primaire">Enregistrer</button>
+            <button id="btn-test-ia">Tester</button>
+          </div>
+          <p class="aide">Créez une clé sur console.mistral.ai ou aistudio.google.com. La clé reste stockée uniquement sur votre appareil.</p>
+          <div id="test-ia-statut" class="ia-statut cachee"></div>
+          <label style="margin-top:14px">Rappels d'échéance</label>
+          <p class="aide">Une notification locale paraît à l'ouverture de l'application la veille et le jour même de l'échéance d'une tâche active, une seule fois par échéance.</p>
+          <div class="ligne-boutons">
+            <button id="btn-rappels" class="btn-primaire">Activer les rappels</button>
+          </div>
+          <div id="rappels-statut" class="ia-statut cachee"></div>
+          <label style="margin-top:14px">Export et import</label>
+          <div class="setlist">
+            <button id="btn-export" class="setrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 17v2h16v-2"/></svg><span class="sr-t"><b>Exporter la sauvegarde</b><span>JSON complet des tâches</span></span></button>
+            <button id="btn-export-csv" class="setrow"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span class="sr-t"><b>Exporter en CSV</b><span>Excel, Numbers, LibreOffice</span></span></button>
+            <button id="btn-export-xlsx" class="setrow"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 15h18M12 4v16"/></svg><span class="sr-t"><b>Exporter en Excel</b><span>Classeur xlsx prêt à l'emploi</span></span></button>
+            <label class="btn-fichier setrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9m-4 4 4-4 4 4M4 7V5h16v2"/></svg><span class="sr-t"><b>Importer une sauvegarde</b><span>Restaurer un fichier JSON</span></span><input type="file" id="btn-import" accept=".json,application/json" /></label>
+            <label class="btn-fichier setrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 12v6m-3-3h6"/></svg><span class="sr-t"><b>Importer un CSV</b><span>Ajouter des tâches d'un tableur</span></span><input type="file" id="btn-import-csv" accept=".csv,text/csv" /></label>
+          </div>
+          <p class="aide">Les fichiers exportés sont enregistrés dans les téléchargements de l'appareil. L'import d'une sauvegarde remplace les tâches actuelles après confirmation ; l'import CSV ajoute aux tâches existantes.</p>
+          <label style="margin-top:14px">Synchronisation GitHub</label>
+          <div class="grille-reglages">
+            <label for="gh-proprio">Propriétaire</label>
+            <input type="text" id="gh-proprio" placeholder="Ikkiamonrah" spellcheck="false" autocomplete="off" />
+            <label for="gh-depot">Dépôt des données</label>
+            <input type="text" id="gh-depot" placeholder="donnees-taches" spellcheck="false" autocomplete="off" />
+            <label for="gh-fichier">Fichier</label>
+            <input type="text" id="gh-fichier" placeholder="taches.json" spellcheck="false" autocomplete="off" />
+            <label for="gh-jeton">Jeton d'accès</label>
+            <input type="password" id="gh-jeton" placeholder="Jeton GitHub" spellcheck="false" autocomplete="off" />
+          </div>
+          <div class="ligne-boutons coche-auto">
+            <input type="checkbox" id="gh-auto" />
+            <label for="gh-auto">Récupérer à l'ouverture</label>
+          </div>
+          <div class="ligne-boutons">
+            <button id="btn-gh-envoyer" class="btn-primaire">⬆ Envoyer</button>
+            <button id="btn-gh-recuperer">⬇ Récupérer</button>
+          </div>
+          <div id="gh-statut" class="ia-statut cachee"></div>
+          <p class="aide">Jeton « fine-grained » limité au dépôt (Contents : Read and write), stocké sur cet appareil. Sauvegarde automatique toutes les 5 minutes ; récupération à l'ouverture si la case est cochée.</p>
+          <label style="margin-top:14px">Réinitialiser</label>
+          <button id="btn-raz" class="btn-danger-plein">Effacer toutes les données</button>
+          <p class="aide">Supprime définitivement les tâches, pièces jointes et réglages de cet appareil. Opération irréversible.</p>
+          <label style="margin-top:14px">À propos</label>
+          <p class="aide" id="apropos"></p>
+          <p class="aide">Index des mises à jour 1.0.x :</p>
+          <div class="aide" id="apropos-maj"></div>
+          <div class="ligne-boutons"><button id="btn-fermer-reglages" style="width:100%">Fermer</button></div>
         </div>
-        <p class="aide">Clair, sombre ou selon la préférence du système. Le choix s'applique immédiatement et reste mémorisé sur cet appareil.</p>
       </div>
-      <div class="carte">
-        <h3>Assistant IA</h3>
-        <div class="grille-reglages">
-          <label for="ia-provider">Client IA (facultatif)</label>
-          <select id="ia-provider">
-            <option value="mistral">Mistral AI</option>
-            <option value="gemini">Google Gemini</option>
-          </select>
-          <label for="ia-cle">Clé API</label>
-          <input type="password" id="ia-cle" placeholder="Clé API du fournisseur" />
-        </div>
-        <div class="ligne-boutons">
-          <button id="btn-reglages-ia" class="btn-primaire">Enregistrer l'IA</button>
-          <button id="btn-test-ia">Tester</button>
-        </div>
-        <p class="aide">Créez une clé sur console.mistral.ai ou aistudio.google.com. La clé reste stockée uniquement sur votre appareil.</p>
-        <div id="test-ia-statut" class="ia-statut cachee"></div>
-      </div>
-      <div class="carte">
-        <h3>Rappels d'échéance</h3>
-        <p class="aide">Une notification locale paraît à l'ouverture de l'application la veille et le jour même de l'échéance d'une tâche active, une seule fois par échéance.</p>
-        <div class="ligne-boutons">
-          <button id="btn-rappels" class="btn-primaire">Activer les rappels</button>
-        </div>
-        <div id="rappels-statut" class="ia-statut cachee"></div>
-      </div>
-      <div class="carte">
-        <h3>Export et import</h3>
-        <div class="setlist">
-          <button id="btn-export" class="setrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 17v2h16v-2"/></svg><span class="sr-t"><b>Exporter la sauvegarde</b><span>JSON complet des tâches</span></span></button>
-          <button id="btn-export-csv" class="setrow"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span class="sr-t"><b>Exporter en CSV</b><span>Excel, Numbers, LibreOffice</span></span></button>
-          <button id="btn-export-xlsx" class="setrow"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 15h18M12 4v16"/></svg><span class="sr-t"><b>Exporter en Excel</b><span>Classeur xlsx prêt à l'emploi</span></span></button>
-          <label class="btn-fichier setrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9m-4 4 4-4 4 4M4 7V5h16v2"/></svg><span class="sr-t"><b>Importer une sauvegarde</b><span>Restaurer un fichier JSON</span></span><input type="file" id="btn-import" accept=".json,application/json" /></label>
-          <label class="btn-fichier setrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 12v6m-3-3h6"/></svg><span class="sr-t"><b>Importer un CSV</b><span>Ajouter des tâches d'un tableur</span></span><input type="file" id="btn-import-csv" accept=".csv,text/csv" /></label>
-        </div>
-        <p class="aide">Les fichiers exportés sont enregistrés dans les téléchargements de l'appareil. L'import d'une sauvegarde remplace les tâches actuelles après confirmation ; l'import CSV ajoute aux tâches existantes.</p>
-      </div>
-      <div class="carte">
-        <h3>Synchronisation GitHub</h3>
-        <div class="grille-reglages">
-          <label for="gh-proprio">Propriétaire</label>
-          <input type="text" id="gh-proprio" placeholder="Ikkiamonrah" spellcheck="false" autocomplete="off" />
-          <label for="gh-depot">Dépôt des données</label>
-          <input type="text" id="gh-depot" placeholder="donnees-taches" spellcheck="false" autocomplete="off" />
-          <label for="gh-fichier">Fichier</label>
-          <input type="text" id="gh-fichier" placeholder="taches.json" spellcheck="false" autocomplete="off" />
-          <label for="gh-jeton">Jeton d'accès</label>
-          <input type="password" id="gh-jeton" placeholder="Jeton GitHub" spellcheck="false" autocomplete="off" />
-        </div>
-        <div class="ligne-boutons coche-auto">
-          <input type="checkbox" id="gh-auto" />
-          <label for="gh-auto">Récupérer à l'ouverture</label>
-        </div>
-        <div class="ligne-boutons">
-          <button id="btn-gh-envoyer" class="btn-primaire">⬆ Envoyer</button>
-          <button id="btn-gh-recuperer">⬇ Récupérer</button>
-        </div>
-        <div id="gh-statut" class="ia-statut cachee"></div>
-        <p class="aide">Jeton « fine-grained » limité au dépôt (Contents : Read and write), stocké sur cet appareil. Sauvegarde automatique toutes les 5 minutes ; récupération à l'ouverture si la case est cochée.</p>
-      </div>
-      <div class="carte">
-        <h3>Réinitialiser</h3>
-        <div class="ligne-boutons">
-          <button id="btn-raz" class="btn-danger">Effacer toutes les données</button>
-        </div>
-        <p class="aide">Supprime définitivement les tâches, pièces jointes et réglages de cet appareil. Opération irréversible.</p>
-      </div>
-      <div class="carte">
-        <h3>À propos</h3>
-        <p class="aide" id="apropos"></p>
-        <p class="aide">Index des mises à jour 1.0.x :</p>
-        <div class="aide" id="apropos-maj"></div>
-      </div>
-    </section>
   </main>
 
   <footer class="pied" id="pied">
