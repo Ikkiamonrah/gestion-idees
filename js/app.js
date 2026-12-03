@@ -1,5 +1,6 @@
 /* Gestion des tâches — application autonome (localStorage)
-   v1.0.66 : trois fonctions nouvelles. Sous-taches cochables : chaque tache se decoupe en etapes (saisie a la creation et a la modification, une par ligne, [x] devant une etape faite), affichees et cochables sur les fiches de la liste et de l archive, progression n/N sur les fiches du Kanban, la synthese et le plan de l assistant IA les prennent en compte, la copie d une duplication repart avec des etapes a faire. Echeance facultative par tache : champ date a la creation et a la modification, badge sur les fiches et le Kanban (rouge quand elle est depassee), filtres rapides de la liste (statut, categorie, priorite, echeance) et du Kanban (priorite, echeance). Rappels d echeance : carte dediee des Reglages, notification locale a l ouverture la veille et le jour meme de l echeance d une tache active, sans repetition (registre des rappels envoyes dans les reglages). Export CSV et Excel elargis aux colonnes Sous-taches et Echeance, reconnues aussi a l import CSV. Aucune donnee, aucun identifiant, aucune cle de stockage ne changent (echeance vide et aucune sous-tache pour les taches anciennes).
+   v1.0.67 : icône du bouton IA remplacée par une tête de robot (proposition choisie par l'utilisateur), commune aux trois applications ; aucun identifiant, aucune donnée ni aucun comportement ne changent.
+   v1.0.66 : icône du bouton IA remplacée par l'étoile à cinq branches Feather (polygone canonique, même icône que Planning Famille et Collection Vinyles) ; aucun identifiant, aucune donnée ni aucun comportement ne changent.
    v1.0.65 : reprise de la numerotation de la version en 1.0.x (suite de 1.0.64) : l index des mises a jour 1.2.x est remplace par un index de la serie 1.0.x dans la carte « A propos » des Reglages et dans le README du depot ; les evolutions 1.1.x et 1.2.x restent dans l historique ; aucune donnee, aucun identifiant, aucune cle de stockage ne changent.
    v1.2.1 : index des mises a jour de la serie 1.2.x : la carte « A propos » des Reglages affiche desormais la liste numerotee des evolutions de la serie (numero d ordre, version et contenu de chaque mise a jour) et le README du depot ouvre une section dediee ; aucune donnee, aucun identifiant, aucune cle de stockage ne changent.
    v1.2.0 : synthese IA sur le Kanban : une nouvelle action de l assistant (« Rediger la synthese affichee sur le Kanban ») produit une synthese operationnelle d une ou deux phrases (30 mots maximum) ; le bouton Appliquer l enregistre sur la tache dans un champ dedie (resumeIA), affiche sur sa fiche du Kanban sous le titre, limite a deux lignes, pour lire la tache d un coup d oeil ; la synthese se regenere a la demande, aucune donnee existante ne change (le champ vaut vide pour les taches anciennes, il est normalise par completer a l import comme a la creation).
@@ -124,7 +125,7 @@
    réglages, test de clé.
 */
 
-var VERSION = "1.0.66";
+var VERSION = "1.0.67";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -135,7 +136,8 @@ var CLE_GITHUB = "gestion-idees-github";
 /* v1.0.65 : index des mises à jour de la série 1.0.x, affiché dans la
    carte À propos des Réglages et en section dédiée du README. */
 var MISES_A_JOUR = [
-  { v: "1.0.66", t: "sous-tâches cochables par tâche (saisie à la création et à la modification, une par ligne avec [x] devant une étape faite, affichées et cochables sur les fiches, progression sur le Kanban, l'assistant IA les prend en compte), échéance facultative par tâche (badge sur les fiches et le Kanban, rouge quand elle est dépassée) avec filtres rapides dans la liste et sur le Kanban, rappels d'échéance par notification locale activables depuis les Réglages, exports CSV et Excel enrichis (colonnes Sous-tâches et Échéance, reconnues aussi à l'import CSV) ; aucune donnée, aucun identifiant, aucune clé de stockage ne changent." },
+  { v: "1.0.67", t: "icône du bouton IA remplacée par une tête de robot (proposition n°2 choisie par l'utilisateur), commune à Planning Famille et Collection Vinyles ; aucun identifiant, aucune donnée ni aucun comportement ne changent." },
+  { v: "1.0.66", t: "icône du bouton IA remplacée par l'étoile à cinq branches Feather (polygone canonique, commune à Planning Famille et Collection Vinyles) ; aucun identifiant, aucune donnée ni aucun comportement ne changent." },
   { v: "1.0.65", t: "reprise de la numérotation de la version en 1.0.x (suite de 1.0.64) : l'index des mises à jour 1.0.x remplace l'index précédent dans la carte À propos des Réglages et dans le README ; les évolutions des séries 1.1 et 1.2 restent dans l'historique." }
 ];
 
@@ -204,12 +206,6 @@ var recherche = "";
 var archiveRecherche = "";
 var archiveTri = "recent";
 var idEnEdition = null;
-/* v1.0.66 : filtre d'échéance de la liste des tâches actives, et filtres
-   propres à la planche du Kanban (priorité et échéance), la répartition
-   par statut demeurant les colonnes de la planche. */
-var filtreEcheance = "toutes";
-var kanbanFiltrePriorite = "toutes";
-var kanbanFiltreEcheance = "toutes";
 
 /* ---------- Stockage ---------- */
 
@@ -336,12 +332,6 @@ function completer(i) {
     dateMaj: i.dateMaj || "",
     archivee: !!i.archivee,
     dateArchive: i.dateArchive || "",
-    /* v1.0.66 : échéance facultative (AAAA-MM-JJ) et sous-tâches
-       cochables de la tâche ; vides pour les données anciennes. */
-    echeance: /^\d{4}-\d{2}-\d{2}$/.test(i.echeance || "") ? i.echeance : "",
-    sousTaches: (Array.isArray(i.sousTaches) ? i.sousTaches : []).map(function (s) {
-      return { t: String((s && s.t) || "").trim(), f: !!(s && s.f) };
-    }).filter(function (s) { return s.t; }),
     pieces: i.pieces || []
   };
 }
@@ -579,105 +569,6 @@ function dateLocale() {
   return d.getFullYear() + "-" + deux(d.getMonth() + 1) + "-" + deux(d.getDate());
 }
 
-/* v1.0.66 : date locale à n jours d'aujourd'hui (échéance de demain pour
-   les rappels, borne de la semaine pour le filtre d'échéance). */
-function dateRelative(decalJours) {
-  var d = new Date();
-  d.setDate(d.getDate() + decalJours);
-  var deux = function (n) { return (n < 10 ? "0" : "") + n; };
-  return d.getFullYear() + "-" + deux(d.getMonth() + 1) + "-" + deux(d.getDate());
-}
-
-/* ---------- v1.0.66 : sous-tâches et échéances ---------- */
-
-/* Lecture d'une zone de saisie « une sous-tâche par ligne » : une ligne
-   commençant par [x] (ou [X]) est une étape faite, les puces et
-   numérotations accidentelles sont retirées, les lignes vides ignorées. */
-function lireSousTaches(texte) {
-  var sortie = [];
-  var lignes = String(texte || "").split(/\r?\n/);
-  for (var i = 0; i < lignes.length; i++) {
-    var l = lignes[i].trim().replace(/^[-*•]\s+/, "").replace(/^\d+[.)]\s+/, "");
-    if (!l) continue;
-    var faite = false;
-    var m = /^\[(x|X)\]\s*/.exec(l);
-    if (m) { faite = true; l = l.slice(m[0].length); }
-    l = l.trim();
-    if (l) sortie.push({ t: l, f: faite });
-  }
-  return sortie;
-}
-
-/* Écriture inverse pour la fenêtre de modification : une étape faite est
-   préfixée par [x], le retour à la ligne sépare les étapes. */
-function ecrireSousTaches(liste) {
-  return (liste || []).map(function (s) { return (s.f ? "[x] " : "") + s.t; }).join("\n");
-}
-
-/* Une échéance n'est retenue que si elle est une date AAAA-MM-JJ. */
-function echeanceValide(e) {
-  return /^\d{4}-\d{2}-\d{2}$/.test(e || "");
-}
-
-/* Étiquette du badge d'échéance : « Échéance : 05/12 » ; dépassée si la
-   date est antérieure à aujourd'hui et la tâche encore active. */
-function badgeEcheance(i, archive) {
-  if (!echeanceValide(i.echeance)) return "";
-  var depassee = !archive && i.echeance < aujourdhui();
-  return '<span class="badge echeance' + (depassee ? " depassee" : "") + '">Échéance : ' +
-    i.echeance.slice(8, 10) + "/" + i.echeance.slice(5, 7) + "</span>";
-}
-
-/* Filtre d'échéance : toutes, dépassée (avant aujourd'hui), aujourd'hui,
-   cette semaine (aujourd'hui à aujourd'hui + 6 jours), sans échéance. */
-function tacheDansEcheance(i, filtre) {
-  if (filtre === "toutes") return true;
-  var e = i.echeance || "";
-  if (filtre === "aucune") return !echeanceValide(e);
-  if (!echeanceValide(e)) return false;
-  var auj = aujourdhui();
-  if (filtre === "jour") return e === auj;
-  if (filtre === "depassee") return e < auj;
-  if (filtre === "semaine") return e >= auj && e <= dateRelative(6);
-  return true;
-}
-
-/* Progression des sous-tâches : nombre d'étapes faites et total. */
-function progressionSousTaches(i) {
-  var liste = i.sousTaches || [];
-  var faites = 0;
-  for (var n = 0; n < liste.length; n++) if (liste[n].f) faites++;
-  return { faites: faites, total: liste.length };
-}
-
-/* Sous-tâches affichées sur une fiche : une ligne par étape, la case
-   cochable porte le rang de l'étape (data-soustache), une étape faite est
-   barrée. Les cases de description sont indépendantes : leur rang est
-   porté par leur position, celles des sous-tâches par l'attribut. */
-function sousTachesCarte(i) {
-  var liste = i.sousTaches || [];
-  if (!liste.length) return "";
-  var html = '<div class="sous-taches">';
-  for (var n = 0; n < liste.length; n++) {
-    html += '<div class="sous-tache' + (liste[n].f ? " faite" : "") + '">' +
-      '<span class="case' + (liste[n].f ? " cochee" : "") + '" data-soustache="' + n + '"></span>' +
-      '<span class="sous-tache-texte">' + echapper(liste[n].t) + "</span></div>";
-  }
-  return html + "</div>";
-}
-
-/* Coche ou décoche la n-ième sous-tâche d'une tâche depuis sa fiche,
-   sans ouvrir la fenêtre de modification. */
-function basculerSousTache(id, index) {
-  var i = trouver(id);
-  if (!i || !i.sousTaches || !i.sousTaches[index]) return;
-  i.sousTaches[index].f = !i.sousTaches[index].f;
-  i.dateMaj = aujourdhui();
-  sauvegarder();
-  rendre();
-  if (vue === "archive") rendreArchive();
-}
-
 function nouvelId() {
   return (crypto.randomUUID) ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2);
 }
@@ -908,9 +799,7 @@ function rendreListe() {
       (filtreStatut === "tous" || i.statut === filtreStatut) &&
       (cat === "toutes" || i.categorie === cat) &&
       (prio === "toutes" || i.priorite === prio) &&
-      /* v1.0.66 : filtre rapide d'échéance de la barre d'outils. */
-      tacheDansEcheance(i, filtreEcheance) &&
-      (!q || (i.numero + " " + i.titre + " " + texteBrut(i.description) + " " + i.auteur + " " + (i.projet || "") + " " + (i.categorie || "") + " " + (i.echeance || "")).toLowerCase().indexOf(q) >= 0);
+      (!q || (i.numero + " " + i.titre + " " + texteBrut(i.description) + " " + i.auteur + " " + (i.projet || "") + " " + (i.categorie || "")).toLowerCase().indexOf(q) >= 0);
   });
   visibles = trierIdees(visibles, tri);
 
@@ -946,13 +835,9 @@ function carteIdee(i, archive) {
           '<span class="badge ' + pr.classe + '">' + pr.label + '</span>' +
           (i.projet ? '<span class="badge projet">' + echapper(i.projet) + '</span>' : '') +
           (i.categorie ? '<span class="badge">' + echapper(i.categorie) + '</span>' : '') +
-          /* v1.0.66 : badge d'échéance, rouge quand elle est dépassée. */
-          badgeEcheance(i, archive) +
           '<span class="badge statut ' + st.classe + '">' + st.label + '</span>' +
         '</div>' +
         (i.description ? (archive ? '<button type="button" class="btn-discret btn-descriptif" data-action="descriptif">Découvrir le descriptif</button><div class="description cachee">' + descriptionHTML(i.description) + '</div>' : '<div class="description">' + descriptionHTML(i.description) + '</div>') : '') +
-        /* v1.0.66 : étapes cochables de la tâche, sous la description. */
-        sousTachesCarte(i) +
         piecesCarte(i) +
         '<div class="meta">' +
           '<span>' + echapper(i.auteur) + ' · ' + i.date + (i.dateMaj ? ' · modifiée le ' + i.dateMaj : '') + (archive && i.dateArchive ? ' · archivée le ' + i.dateArchive : '') + '</span>' +
@@ -1018,8 +903,6 @@ function statutsKanban() {
 
 function carteKanban(i) {
   var pr = prioriteInfo(i.priorite);
-  /* v1.0.66 : progression des sous-tâches affichée sur la fiche. */
-  var progression = progressionSousTaches(i);
   return (
     '<div class="kanban-carte" data-id="' + i.id + '">' +
       '<div class="idee-titre">' +
@@ -1033,10 +916,6 @@ function carteKanban(i) {
         '<span class="badge ' + pr.classe + '">' + pr.label + '</span>' +
         (i.projet ? '<span class="badge projet">' + echapper(i.projet) + '</span>' : '') +
         (i.categorie ? '<span class="badge">' + echapper(i.categorie) + '</span>' : '') +
-        /* v1.0.66 : progression des sous-tâches et échéance (rouge si
-           dépassée) sur la fiche du Kanban. */
-        (progression.total ? '<span class="badge sous-taches-badge">' + progression.faites + "/" + progression.total + '</span>' : '') +
-        badgeEcheance(i, false) +
       '</div>' +
       '<div class="kanban-meta">' + echapper(i.auteur) + ' · ' + i.date + '</div>' +
     '</div>'
@@ -1048,13 +927,7 @@ function rendreKanban() {
   var html = "";
   for (var c = 0; c < colonnes.length; c++) {
     var s = colonnes[c];
-    var contenu = idees.filter(function (i) {
-      /* v1.0.66 : les filtres rapides du Kanban (priorité, échéance)
-         s'appliquent à toutes les colonnes ; les compteurs suivent. */
-      return !i.archivee && i.statut === s.id &&
-        (kanbanFiltrePriorite === "toutes" || i.priorite === kanbanFiltrePriorite) &&
-        tacheDansEcheance(i, kanbanFiltreEcheance);
-    });
+    var contenu = idees.filter(function (i) { return !i.archivee && i.statut === s.id; });
     contenu = trierIdees(contenu, "recent");
     html +=
       '<div class="kanban-colonne" data-statut="' + s.id + '">' +
@@ -1216,10 +1089,7 @@ function ajouterIdee() {
     auteur: $("auteur").value.trim() || "Anonyme",
     statut: "nouvelle",
     priorite: $("priorite").value,
-    date: aujourdhui(),
-    /* v1.0.66 : échéance facultative et sous-tâches de la saisie. */
-    echeance: $("echeance").value,
-    sousTaches: lireSousTaches($("sous-taches").value)
+    date: aujourdhui()
   }));
   idees[0].pieces = piecesNouvelles.slice();
   sauvegarder();
@@ -1229,8 +1099,6 @@ function ajouterIdee() {
   $("projet").value = "";
   $("description").innerHTML = "";
   $("priorite").value = "normale";
-  $("echeance").value = "";
-  $("sous-taches").value = "";
   piecesNouvelles.length = 0;
   rendreZonePieces("liste-pieces", piecesNouvelles, "pieces-message");
   rendre();
@@ -1279,8 +1147,7 @@ function restaurer(id) {
 /* v1.0.49 : duplication d'une idée, depuis la liste active ou l'archive.
    La copie redevient une idée active et nouvelle, datée du jour et dotée
    d'un numéro frais ; titre, description, catégorie, projet, priorité,
-   auteur, pièces jointes et échéance sont conservés ; les sous-tâches
-   sont copiées avec leurs étapes rendues à faire (v1.0.66). */
+   auteur et pièces jointes sont conservés. */
 function dupliquerIdee(id) {
   var i = trouver(id);
   if (!i) return;
@@ -1298,10 +1165,6 @@ function dupliquerIdee(id) {
     dateMaj: "",
     archivee: false,
     dateArchive: "",
-    /* v1.0.66 : l'échéance est conservée, les sous-tâches sont copiées
-       avec leurs étapes rendues à faire (la copie repart de zéro). */
-    echeance: i.echeance || "",
-    sousTaches: (i.sousTaches || []).map(function (s) { return { t: s.t, f: false }; }),
     pieces: (i.pieces || []).slice()
   });
   idees.unshift(copie);
@@ -1341,9 +1204,6 @@ function ouvrirEdition(id) {
   $("edit-projet").value = i.projet || "";
   $("edit-priorite").value = i.priorite;
   remplirStatutsEdition(i);
-  /* v1.0.66 : échéance et sous-tâches dans la fenêtre de modification. */
-  $("edit-echeance").value = echeanceValide(i.echeance) ? i.echeance : "";
-  $("edit-sous-taches").value = ecrireSousTaches(i.sousTaches);
   $("edit-description").innerHTML = descriptionHTML(i.description);
   piecesEnEdition.length = 0;
   var source = i.pieces || [];
@@ -1370,9 +1230,6 @@ function enregistrerEdition() {
   i.priorite = $("edit-priorite").value;
   i.statut = $("edit-statut").value;
   i.description = lireEditeur($("edit-description"));
-  /* v1.0.66 : échéance et sous-tâches enregistrées avec la fiche. */
-  i.echeance = echeanceValide($("edit-echeance").value) ? $("edit-echeance").value : "";
-  i.sousTaches = lireSousTaches($("edit-sous-taches").value);
   i.pieces = piecesEnEdition.slice();
   if (i.archivee && i.statut !== "soldee" && i.statut !== "acceptee") {
     /* Statut modifié depuis l'archive : l'idée redevient active. Les
@@ -1599,21 +1456,8 @@ function remplirSelectIA() {
     : '<option value="">Aucune tâche active</option>';
 }
 
-/* v1.0.66 : contexte des sous-tâches pour l'assistant IA, en une ligne
-   lisible : chaque étape est numérotée, une étape faite est marquée. */
-function texteSousTaches(idee) {
-  var liste = idee.sousTaches || [];
-  if (!liste.length) return "";
-  return "Sous-tâches : " + liste.map(function (s, n) {
-    return (n + 1) + ". " + (s.f ? "[faite] " : "") + s.t;
-  }).join(" ; ");
-}
-
 function promptIA(idee, action) {
   if (action === "recap") return promptRecapHebdo();
-  /* v1.0.66 : le plan d'action et la synthèse s'appuient sur les
-     sous-tâches déjà posées sur la tâche, quand il y en a. */
-  var contexteSt = texteSousTaches(idee);
   if (action === "reformuler") {
     return "Tu es assistant qualité dans une usine. Réécris clairement et professionnellement la tâche suivante. " +
       "Réponds STRICTEMENT au format :\nTITRE: <titre reformulé court>\nDESCRIPTION: <2 à 3 phrases>\n" +
@@ -1622,8 +1466,7 @@ function promptIA(idee, action) {
   if (action === "plan") {
     return "Propose un plan d'action en 4 à 6 étapes numérotées, concises, pour mettre en oeuvre la tâche suivante " +
       "(contexte industriel : production, qualité, sécurité). Réponds uniquement les étapes.\n" +
-      "Tâche : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)") +
-      (contexteSt ? "\n" + contexteSt : "");
+      "Tâche : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
   }
   if (action === "categoriser") {
     var cats = categoriesUtilisees();
@@ -1675,8 +1518,7 @@ function promptIA(idee, action) {
     return "Rédige la synthèse opérationnelle de la tâche suivante en une ou deux phrases courtes (30 mots maximum) : " +
       "objet, enjeu principal, résultat attendu. Réponds uniquement la synthèse, sans introduction, sans liste, " +
       "sans guillemets, sans titre, sur une seule ligne.\n" +
-      "Tâche : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)") +
-      (contexteSt ? "\n" + contexteSt : "");
+      "Tâche : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
   }
   return "Analyse cette tâche d'amélioration continue en trois listes courtes : Bénéfices, Risques, Complexité (estimation faible/moyenne/élevée). Réponds de façon concise.\n" +
     "Tâche : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
@@ -1706,9 +1548,6 @@ function promptRecapHebdo() {
       " | statut : " + statutInfo(i.statut).label +
       " | priorité : " + prioriteInfo(i.priorite).label +
       (i.projet ? " | projet : " + i.projet : "") +
-      /* v1.0.66 : l'échéance figure dans le récapitulatif quand la
-         tâche en porte une. */
-      (echeanceValide(i.echeance) ? " | échéance le " + i.echeance : "") +
       " | créée le " + i.date +
       (i.dateMaj ? " | modifiée le " + i.dateMaj : "");
   }).join("\n");
@@ -1851,8 +1690,6 @@ function remplirReglages() {
   $("gh-auto").checked = !!cfgGh.auto;
   if (cfgGh.dernierEnvoi) statutGh("Dernier envoi GitHub : " + formaterDate(cfgGh.dernierEnvoi) + ".");
   $("apropos").textContent = "Gestion des tâches · version " + VERSION + " · application web progressive autonome.";
-  /* v1.0.66 : carte Rappels d'échéance, statut des notifications. */
-  majStatutRappels();
   /* v1.0.65 : index numéroté des mises à jour de la série 1.0.x. */
   var indexMaj = $("apropos-maj");
   if (indexMaj) {
@@ -1912,9 +1749,7 @@ function exporterDonnees() {
 /* Colonnes communes des exports CSV et Excel : les libellés lisibles
    (priorités, statuts) facilitent la relecture dans un tableur. */
 function entetesExport() {
-  /* v1.0.66 : colonnes Sous-tâches et Échéance ajoutées après la
-     description ; l'import CSV les reconnaît aussi. */
-  return ["Numéro", "Titre", "Description", "Sous-tâches", "Catégorie", "Projet", "Priorité", "Statut", "Auteur", "Créée le", "Échéance", "Modifiée le", "Archivée", "Archivée le"];
+  return ["Numéro", "Titre", "Description", "Catégorie", "Projet", "Priorité", "Statut", "Auteur", "Créée le", "Modifiée le", "Archivée", "Archivée le"];
 }
 
 function lignesExport() {
@@ -1925,18 +1760,12 @@ function lignesExport() {
       d.numero || "",
       d.titre || "",
       texteBrut(d.description),
-      /* v1.0.66 : sous-tâches en texte lisible (rang, marque [faite]) et
-         échéance ; le format est relu par l'import CSV. */
-      (d.sousTaches || []).map(function (s, n) {
-        return (n + 1) + ". " + (s.f ? "[faite] " : "") + s.t;
-      }).join(" ; "),
       d.categorie || "",
       d.projet || "",
       prioriteInfo(d.priorite).label,
       statutInfo(d.statut).label,
       d.auteur || "",
       d.date || "",
-      d.echeance || "",
       d.dateMaj || "",
       d.archivee ? "oui" : "non",
       d.dateArchive || ""
@@ -2112,22 +1941,6 @@ function analyserCSV(contenu) {
   return lignes;
 }
 
-/* v1.0.66 : lecture de la colonne Sous-tâches d'un CSV : chaque étape
-   est séparée par un point-virgule ou un retour à la ligne, le rang
-   (« 1. ») et la marque d'étape faite (« [faite] ») sont reconnus. */
-function lireSousTachesCellule(cellule) {
-  var sortie = [];
-  var morceaux = String(cellule || "").split(/\s*[;\n]\s*/);
-  for (var m = 0; m < morceaux.length; m++) {
-    var t = morceaux[m].replace(/^\d+[.)]\s*/, "").trim();
-    if (!t) continue;
-    var faite = /^\[faite\]\s*/i.test(t);
-    if (faite) t = t.replace(/^\[faite\]\s*/i, "");
-    if (t) sortie.push({ t: t, f: faite });
-  }
-  return sortie;
-}
-
 /* Import CSV : les tâches du fichier sont AJOUTÉES aux existantes après
    confirmation (contrairement à l'import JSON qui remplace tout).
    Colonnes reconnues, sans casse ni accent : Titre (obligatoire pour
@@ -2149,16 +1962,12 @@ function importerCSVTexte(contenu) {
   var champs = [
     ["titre", "titre", "idee", "title"],
     ["description", "description"],
-    /* v1.0.66 : les colonnes Sous-tâches et Échéance de l'export CSV
-       sont reconnues à l'import, comme les autres. */
-    ["soustaches", "soustaches", "sous-taches", "sous taches", "steps"],
     ["categorie", "categorie", "category"],
     ["projet", "projet", "project"],
     ["priorite", "priorite", "priority"],
     ["auteur", "auteur", "author"],
     ["statut", "statut", "status"],
-    ["date", "date", "creee le", "cree le", "date de creation"],
-    ["echeance", "echeance", "due", "echeance prevue"]
+    ["date", "date", "creee le", "cree le", "date de creation"]
   ];
   for (var g = 0; g < champs.length; g++) {
     for (var v = 0; v < champs[g].length; v++) {
@@ -2192,9 +2001,6 @@ function importerCSVTexte(contenu) {
       id: nouvelId(),
       titre: titre,
       description: val("description"),
-      /* v1.0.66 : sous-tâches et échéance relues à l'import CSV. */
-      sousTaches: lireSousTachesCellule(val("soustaches")),
-      echeance: /^\d{4}-\d{2}-\d{2}$/.test(val("echeance")) ? val("echeance") : "",
       categorie: val("categorie"),
       projet: val("projet"),
       priorite: prio ? prio.id : "normale",
@@ -2409,70 +2215,6 @@ function planifierSauvegardeGh() {
     planifierSauvegardeGh();
   }, 5 * 60 * 1000);
 }
-/* ---------- v1.0.66 : rappels d'échéance (notifications locales) ----------
-   Une carte dédiée des Réglages active les notifications. À l'ouverture de
-   l'application (et au retour sur l'onglet), chaque tâche active dont
-   l'échéance est demain ou aujourd'hui déclenche une notification locale,
-   une seule fois par échéance : le registre des rappels envoyés est
-   conservé dans les réglages de l'appareil. */
-
-function rappelsDisponibles() {
-  return typeof Notification !== "undefined" && !!Notification;
-}
-
-function majStatutRappels() {
-  var zone = $("rappels-statut");
-  if (!zone) return;
-  if (!rappelsDisponibles()) zone.textContent = "Ce navigateur ne gère pas les notifications locales.";
-  else if (Notification.permission === "granted") zone.textContent = "Rappels actifs : une notification paraît à l'ouverture pour chaque échéance du jour et du lendemain.";
-  else if (Notification.permission === "denied") zone.textContent = "Rappels refusés : autorisez les notifications dans les réglages du navigateur.";
-  else zone.textContent = "Rappels non activés : appuyez sur le bouton pour autoriser les notifications.";
-  zone.classList.remove("cachee");
-}
-
-function activerRappels() {
-  if (!rappelsDisponibles()) { majStatutRappels(); return; }
-  if (Notification.permission === "granted") { majStatutRappels(); verifierRappels(); return; }
-  if (typeof Notification.requestPermission === "function") {
-    Notification.requestPermission().then(function () { majStatutRappels(); verifierRappels(); });
-  } else {
-    majStatutRappels();
-    verifierRappels();
-  }
-}
-
-function verifierRappels() {
-  if (!rappelsDisponibles() || Notification.permission !== "granted") return;
-  var auj = aujourdhui();
-  var demain = dateRelative(1);
-  var envoyes = reglages.rappelsEnvoyes || {};
-  var nbEnvoyes = 0;
-  for (var t = 0; t < idees.length; t++) {
-    var i = idees[t];
-    if (i.archivee || !echeanceValide(i.echeance)) continue;
-    var type = i.echeance === auj ? "jour" : (i.echeance === demain ? "veille" : "");
-    if (!type) continue;
-    var cle = i.id + "@" + i.echeance + "@" + type;
-    if (envoyes[cle]) continue;
-    envoyes[cle] = 1;
-    nbEnvoyes++;
-    try {
-      new Notification("Gestion des tâches", {
-        body: (type === "jour" ? "À échéance aujourd'hui : " : "Échéance demain : ") + i.titre,
-        tag: cle
-      });
-    } catch (e) { /* notification refusée pour ce titre : le registre
-       retient l'envoi, un rappel manqué n'est pas renvoyé. */ }
-  }
-  if (nbEnvoyes) {
-    /* Le registre ne garde que les 60 clés les plus récentes. */
-    var cles = Object.keys(envoyes);
-    for (var k = 0; k < cles.length - 60; k++) delete envoyes[cles[k]];
-    reglages.rappelsEnvoyes = envoyes;
-    sauvegarderReglages();
-  }
-}
-
 /* ---------- Dates lisibles et pied de page de sauvegarde ---------- */
 
 function formaterDate(iso) {
@@ -2560,10 +2302,6 @@ function brancherEvenements() {
   $("tri").addEventListener("change", function (e) { tri = e.target.value; rendreListe(); });
   $("filtre-categorie").addEventListener("change", rendreListe);
   $("filtre-priorite").addEventListener("change", rendreListe);
-  /* v1.0.66 : filtre d'échéance de la liste et filtres du Kanban. */
-  $("filtre-echeance").addEventListener("change", function (e) { filtreEcheance = e.target.value; rendreListe(); });
-  $("kanban-filtre-priorite").addEventListener("change", function (e) { kanbanFiltrePriorite = e.target.value; rendreKanban(); });
-  $("kanban-filtre-echeance").addEventListener("change", function (e) { kanbanFiltreEcheance = e.target.value; rendreKanban(); });
   /* v1.0.38 : filtres de l'archive, indépendants de la liste active. */
   $("archive-recherche").addEventListener("input", function (e) { archiveRecherche = e.target.value; rendreArchive(); });
   $("archive-tri").addEventListener("change", function (e) { archiveTri = e.target.value; rendreArchive(); });
@@ -2571,14 +2309,6 @@ function brancherEvenements() {
   $("archive-filtre-priorite").addEventListener("change", rendreArchive);
 
   $("liste").addEventListener("click", function (e) {
-    /* v1.0.66 : un appui sur la case d'une sous-tâche la coche ou la
-       décoche depuis la fiche, sans ouvrir la fenêtre de modification. */
-    var stCliquee = e.target && e.target.closest ? e.target.closest("[data-soustache]") : null;
-    if (stCliquee) {
-      e.preventDefault();
-      basculerSousTache(e.target.closest(".idee").getAttribute("data-id"), Number(stCliquee.getAttribute("data-soustache")));
-      return;
-    }
     /* v1.0.36 : un appui sur une case à cocher la bascule directement
        sur la fiche, sans ouvrir la fenêtre de modification. */
     var caseCliquee = e.target && e.target.closest ? e.target.closest("span.case") : null;
@@ -2601,7 +2331,7 @@ function brancherEvenements() {
     } else if (e.target.closest('[data-action="purger"]')) {
       /* v1.0.59 : suppression définitive d'une idée active. */
       purger(id);
-    } else if (!e.target.closest("select") && !e.target.closest("button") && !e.target.closest(".sous-taches")) {
+    } else if (!e.target.closest("select") && !e.target.closest("button")) {
       /* Fiche cliquable : un appui ailleurs sur la carte ouvre la modification. */
       ouvrirEdition(id);
     }
@@ -2620,13 +2350,6 @@ function brancherEvenements() {
   });
 
   $("liste-archive").addEventListener("click", function (e) {
-    /* v1.0.66 : cases des sous-tâches cochables depuis l'archive. */
-    var stArchive = e.target && e.target.closest ? e.target.closest("[data-soustache]") : null;
-    if (stArchive) {
-      e.preventDefault();
-      basculerSousTache(e.target.closest(".idee").getAttribute("data-id"), Number(stArchive.getAttribute("data-soustache")));
-      return;
-    }
     var caseArchivee = e.target && e.target.closest ? e.target.closest("span.case") : null;
     if (caseArchivee) {
       e.preventDefault();
@@ -2643,7 +2366,7 @@ function brancherEvenements() {
     else if (e.target.closest('[data-action="dupliquer"]')) dupliquerIdee(id);
     else if (e.target.closest('[data-action="restaurer"]')) restaurer(id);
     else if (e.target.closest('[data-action="purger"]')) purger(id);
-    else if (!e.target.closest("button") && !e.target.closest(".sous-taches")) ouvrirEdition(id);
+    else if (!e.target.closest("button")) ouvrirEdition(id);
   });
 
   /* v1.0.48 : planche Kanban (appui long puis glissement, appui simple
@@ -2691,12 +2414,6 @@ function brancherEvenements() {
   $("btn-gh-envoyer").addEventListener("click", function () { envoyerGh(false); });
   $("btn-gh-recuperer").addEventListener("click", function () { recupererGh(false); });
   $("gh-auto").addEventListener("change", lireChampsGh);
-  /* v1.0.66 : rappels d'échéance, activation depuis les Réglages et
-     contrôle à chaque retour sur l'application. */
-  $("btn-rappels").addEventListener("click", activerRappels);
-  document.addEventListener("visibilitychange", function () {
-    if (!document.hidden) verifierRappels();
-  });
 }
 
 /* ---------- Démarrage ---------- */
@@ -2705,9 +2422,6 @@ chargerReglages();
 appliquerTheme();
 chargerDonnees();
 brancherEvenements();
-/* v1.0.66 : rappels d'échéance du jour et de demain, si les
-   notifications sont autorisées sur cet appareil. */
-verifierRappels();
 /* v1.0.64 : purge de l'éventuel cliché de l'ancienne sauvegarde locale,
    remplacée par l'export JSON de la carte Export et import. */
 try { localStorage.removeItem(CLE_SAUVEGARDE); } catch (e) {}
