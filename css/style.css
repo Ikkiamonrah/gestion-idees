@@ -221,6 +221,7 @@ h3 { font-size: 10.5px; color: var(--muted2); text-transform: uppercase; letter-
 input, select, textarea { width: 100%; background: var(--input); border: 1px solid var(--line);
   color: var(--fg); border-radius: 11px; padding: 11px 12px; font-size: 15px; margin-bottom: 10px; outline: none; }
 input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 textarea { resize: vertical; }
 label { font-size: 12.5px; color: var(--muted); display: block; margin-bottom: 4px; letter-spacing: .2px; }
 select { appearance: none; background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="12" height="8"><path d="M1 1l5 5 5-5" stroke="%238b93a7" stroke-width="1.6" fill="none"/></svg>'); background-repeat: no-repeat; background-position: right 12px center; }
@@ -513,8 +514,8 @@ select.mini { font-size: 12.5px; padding: 8px 22px 8px 9px; margin: 0; width: au
 }
 
 /* Téléphone en paysage : barre latérale compacte
-   = Collection Vinyle @media (orientation: landscape) and (max-height: 500px) and (max-width: 1099px) = */
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 1099px) {
+   = Collection Vinyle @media (orientation: landscape) and (max-height: 550px) and (max-width: 1099px) = */
+@media (orientation: landscape) and (max-height: 550px) and (max-width: 1099px) {
   .conteneur { max-width: 760px; padding: 10px 14px; }
   .nav { left: 0; right: auto; top: 0; bottom: 0; width: 64px; flex-direction: column;
     border-top: none; border-right: 1px solid var(--line);
