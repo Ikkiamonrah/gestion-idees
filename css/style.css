@@ -66,9 +66,10 @@ body { margin: 0; padding: 0 0 84px 0; min-height: 100vh;
   background: var(--headbg); padding: 14px 14px; display: flex; align-items: center; gap: 10px;
   border-bottom: 1px solid var(--line); }
 .entete-interieur { display: contents; }
-.btn-reglages-haut { background: none; border: none; color: var(--muted2); cursor: pointer;
-  display: flex; align-items: center; padding: 9px 2px 9px 6px; margin-left: auto; border-radius: 8px; flex: 0 0 auto; }
-.btn-reglages-haut svg { width: 20px; height: 20px; }
+.btn-reglages-haut { background: var(--btnsec); color: var(--btnsectx); border: 1px solid var(--line); box-shadow: none;
+  border-radius: 12px; padding: 10px 14px; font-size: 14px; font-weight: 600; cursor: pointer;
+  display: flex; align-items: center; margin-left: auto; flex: 0 0 auto; }
+.btn-reglages-haut svg { width: 15px; height: 15px; }
 .btn-reglages-haut.actif { color: var(--mod); }
 .marque { display: flex; align-items: center; gap: 10px; }
 .marque img { width: 22px; height: 22px; border-radius: 8px; flex: 0 0 auto; }
