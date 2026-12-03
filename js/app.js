@@ -1,6 +1,6 @@
 /* Gestion des tâches — application autonome (localStorage) */
 
-var VERSION = "1.0.71";
+var VERSION = "1.0.72";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
