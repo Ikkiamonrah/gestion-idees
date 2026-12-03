@@ -1,4 +1,5 @@
 /* Gestion des tâches — application autonome (localStorage)
+   v1.2.0 : synthese IA sur le Kanban : une nouvelle action de l assistant (« Rediger la synthese affichee sur le Kanban ») produit une synthese operationnelle d une ou deux phrases (30 mots maximum) ; le bouton Appliquer l enregistre sur la tache dans un champ dedie (resumeIA), affiche sur sa fiche du Kanban sous le titre, limite a deux lignes, pour lire la tache d un coup d oeil ; la synthese se regenere a la demande, aucune donnee existante ne change (le champ vaut vide pour les taches anciennes, il est normalise par completer a l import comme a la creation).
    v1.1.1 : controle et optimisation, sans changement de vocabulaire ni de donnees : les dates de creation, de modification et d archivage utilisent la date locale de l appareil (aujourdhui etait calee sur l heure UTC : une tache creee entre minuit et une heure du matin, deux heures en ete, recevait la date de la veille, et une tache creee au petit matin du 1er janvier un numero du millésime precedent) ; statistiques, compteurs de la barre des taches et recapitulatif hebdomadaire de l assistant calcules en un seul passage sur les taches au lieu de relire la liste pour chaque statut, priorite ou categorie ; degrades de couleurs memorises par teinte ; a l import CSV, la priorite et le statut d une ligne sont lus une seule fois ; une variable dupliquée dans les statistiques est renommee. Aucun libelle, aucun identifiant, aucune cle de stockage ne changent.
    v1.1.0 : l application devient « Gestion des taches » : idees renommees en taches dans tous les libelles visibles (titre, onglet Taches, formulaire, fiches, archive, assistant IA, reglages, README, manifeste PWA) ; le statut Soldee devient Terminee (une tache est terminee puis archivee) ; la vue Archive est reduite en hauteur : le descriptif d une tache archivee est masque derriere un bouton « Decouvrir le descriptif » ; les donnees existantes sont conservees (cles du stockage local inchangees, import JSON acceptant l ancienne cle idees, import CSV reconnaissant l ancien libelle Soldee) ; fichiers d export renommes gestion-taches, cle taches dans le JSON exporte et envoye a GitHub, nom de fichier GitHub par defaut taches.json, cache du service worker renomme gestion-taches-1.1.0 ; correction : une ancienne idee Refusee, migree en Annulee, rejoint l archive des ce chargement (l ancien court-circuit differait l archivage au chargement suivant).
    v1.0.64 : menu Reglages reorganise de haut en bas : Theme, Assistant IA, Export et import, Synchronisation GitHub, Reinitialiser, A propos ; la carte « Sauvegarde locale » (frequence manuelle, quotidienne ou hebdomadaire, boutons Sauvegarder maintenant et Restaurer la sauvegarde locale) et ses fonctions sont supprimees : l export JSON de la carte Export et import assure desormais la sauvegarde manuelle ; l eventuel ancien cliche local est purge du navigateur au demarrage et les champs de reglages obsoletes (sauvegardeFrequence, derniereSauvegarde) sont retires.
@@ -120,7 +121,7 @@
    réglages, test de clé.
 */
 
-var VERSION = "1.1.1";
+var VERSION = "1.2.0";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -308,6 +309,8 @@ function completer(i) {
     id: i.id,
     titre: i.titre,
     description: i.description || "",
+    /* v1.2.0 : synthèse IA affichée sur la fiche du Kanban. */
+    resumeIA: i.resumeIA || "",
     categorie: i.categorie || "",
     statut: i.statut === "refusee" ? "acceptee" : (i.statut || "nouvelle"),
     priorite: i.priorite || "normale",
@@ -895,6 +898,9 @@ function carteKanban(i) {
         '<h3>' + echapper(i.titre) + '</h3>' +
         (i.numero ? '<span class="badge numero">' + echapper(i.numero) + '</span>' : '') +
       '</div>' +
+      /* v1.2.0 : synthèse rédigée par l'assistant IA et enregistrée sur la
+         tâche, affichée sous le titre pour lire la tâche d'un coup d'œil. */
+      (i.resumeIA ? '<div class="kanban-resume">' + echapper(texteBrut(i.resumeIA)) + '</div>' : '') +
       '<div class="kanban-badges">' +
         '<span class="badge ' + pr.classe + '">' + pr.label + '</span>' +
         (i.projet ? '<span class="badge projet">' + echapper(i.projet) + '</span>' : '') +
@@ -1495,6 +1501,14 @@ function promptIA(idee, action) {
       "Ton factuel et professionnel, sans listes à puces et sans introduction.\n" +
       "Tâche : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
   }
+  /* v1.2.0 : synthèse très courte enregistrée sur la tâche et affichée
+     sur sa fiche du Kanban, sous le titre. */
+  if (action === "synthese") {
+    return "Rédige la synthèse opérationnelle de la tâche suivante en une ou deux phrases courtes (30 mots maximum) : " +
+      "objet, enjeu principal, résultat attendu. Réponds uniquement la synthèse, sans introduction, sans liste, " +
+      "sans guillemets, sans titre, sur une seule ligne.\n" +
+      "Tâche : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
+  }
   return "Analyse cette tâche d'amélioration continue en trois listes courtes : Bénéfices, Risques, Complexité (estimation faible/moyenne/élevée). Réponds de façon concise.\n" +
     "Tâche : " + idee.titre + "\nDescription : " + (texteBrut(idee.description) || "(vide)");
 }
@@ -1590,7 +1604,7 @@ function lancerIA() {
     $("ia-statut").classList.add("cachee");
     $("ia-resultat").textContent = texte.trim();
     $("ia-resultat").classList.remove("cachee");
-    if (action === "reformuler" || action === "plan" || action === "categoriser" || action === "kpis") $("ia-appliquer").classList.remove("cachee");
+    if (action === "reformuler" || action === "plan" || action === "categoriser" || action === "kpis" || action === "synthese") $("ia-appliquer").classList.remove("cachee");
   }).catch(function (e) {
     $("ia-lancer").disabled = false;
     $("ia-statut").textContent = "Échec : " + e.message + ". Vérifiez la clé API dans Réglages et la connexion réseau.";
@@ -1632,6 +1646,11 @@ function appliquerIA() {
       }
     }
     if (trouve) idee.categorie = trouve;
+  } else if (action === "synthese") {
+    /* v1.2.0 : la synthèse est enregistrée dans un champ dédié de la
+       tâche, affiché sur sa fiche du Kanban sous le titre ; les guillemets
+       d'encadrement éventuels de la réponse sont retirés. */
+    idee.resumeIA = texte.replace(/^["']+|["']+$/g, "").trim();
   }
   idee.dateMaj = aujourdhui();
   sauvegarder();
