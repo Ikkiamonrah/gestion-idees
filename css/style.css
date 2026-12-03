@@ -125,6 +125,14 @@ h3 { font-size: 10.5px; color: var(--muted2); text-transform: uppercase; letter-
   text-transform: none; letter-spacing: normal; }
 .description { color: var(--muted); font-size: 13px; margin-top: 3px; line-height: 1.5;
   white-space: pre-wrap; overflow-wrap: break-word; }
+/* v1.0.66 : sous-tâches cochables de la tâche, sous la description de la
+   fiche : une ligne par étape, case héritée des descriptions (span.case),
+   étape faite barrée et estompée. */
+.sous-taches { margin-top: 6px; display: flex; flex-direction: column; gap: 3px; }
+.sous-tache { display: flex; align-items: baseline; gap: 7px; font-size: 13px; color: var(--muted); }
+.sous-tache .case { flex: 0 0 auto; transform: translateY(2px); }
+.sous-tache-texte { overflow-wrap: break-word; }
+.sous-tache.faite .sous-tache-texte { text-decoration: line-through; color: var(--muted2); }
 /* v1.1.0 : vue Archive réduite en hauteur : le descriptif d'une tâche
    archivée est masqué derrière le bouton « Découvrir le descriptif ». */
 .btn-descriptif { margin: 6px 0 0; }
@@ -141,6 +149,12 @@ h3 { font-size: 10.5px; color: var(--muted2); text-transform: uppercase; letter-
 .badge.projet { background: rgba(59, 130, 246, 0.15); color: #7ca6f8; }
 /* v1.0.47 : numero lisible de l idee (AAAA-NNN), discret sur les fiches. */
 .badge.numero { background: rgba(148, 163, 184, 0.18); color: #94a3b8; letter-spacing: 0.02em; }
+/* v1.0.66 : badge d'échéance des fiches et du Kanban, discret en gris
+   bleuté ; rouge quand l'échéance est dépassée (tâche encore active). */
+.badge.echeance { background: rgba(148, 163, 184, 0.18); color: #94a3b8; }
+.badge.echeance.depassee { background: rgba(239, 68, 68, 0.15); color: var(--del); }
+/* v1.0.66 : progression des sous-tâches sur la fiche du Kanban. */
+.badge.sous-taches-badge { background: rgba(139, 92, 246, 0.15); color: var(--accenttx); }
 
 /* v1.0.48 : vue Kanban simplifiee : planche defilable de colonnes par statut,
    fiches compactes, glisser-deposer par appui long (fantome suivant le doigt). */
@@ -317,6 +331,14 @@ button:disabled { opacity: .5; }
 .grille-formulaire { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 10px; align-items: start; }
 .grille-formulaire .editeur { grid-column: 1 / -1; }
 .grille-formulaire > * { margin-bottom: 0; }
+/* v1.0.66 : zone de saisie des sous-tâches (une par ligne) dans le
+   formulaire d'ajout, sur toute la largeur, au standard des champs ;
+   le champ d'échéance (date) occupe une colonne de la grille. */
+.grille-formulaire textarea { grid-column: 1 / -1; width: 100%; min-height: 66px;
+  background: var(--input); border: 1px solid var(--line); color: var(--fg);
+  border-radius: 11px; padding: 10px 12px; font-size: 14px; font-family: inherit;
+  outline: none; resize: vertical; }
+.grille-formulaire textarea:focus { border-color: var(--accent); }
 /* v1.0.35 : bouton d'ajout en bas du formulaire, sur toute la largeur. */
 #btn-ajouter { grid-column: 1 / -1; margin-top: 4px; padding: 12px; }
 .grille-ia { display: grid; grid-template-columns: 2fr 2fr auto; gap: 10px; align-items: start; }
@@ -451,6 +473,11 @@ select.mini { font-size: 12.5px; padding: 8px 22px 8px 9px; margin: 0; width: au
 .grille-edition > * { margin-bottom: 0; }
 .grille-edition input, .grille-edition select { margin-bottom: 0; }
 .grille-edition .plein { grid-column: 1 / -1; }
+/* v1.0.66 : zone des sous-tâches de la fenêtre de modification. */
+.grille-edition textarea { width: 100%; min-height: 66px; background: var(--input);
+  border: 1px solid var(--line); color: var(--fg); border-radius: 11px;
+  padding: 10px 12px; font-size: 14px; font-family: inherit; outline: none; resize: vertical; }
+.grille-edition textarea:focus { border-color: var(--accent); }
 #edit-description { min-height: 115px; }
 
 /* = Collection Vinyle : pied de page (style en ligne de la référence) = */

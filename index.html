@@ -46,7 +46,7 @@
       <span>Stats</span>
     </button>
     <button data-vue="ia">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
       <span>IA</span>
     </button>
   </nav>
@@ -72,6 +72,13 @@
           <option value="normale">Normale</option>
           <option value="basse">Basse</option>
         </select>
+        <select id="filtre-echeance">
+          <option value="toutes">Toutes échéances</option>
+          <option value="depassee">Échéance dépassée</option>
+          <option value="jour">Échéance aujourd'hui</option>
+          <option value="semaine">Échéance sous 7 jours</option>
+          <option value="aucune">Sans échéance</option>
+        </select>
         <div class="filtres" id="filtres"></div>
       </section>
 
@@ -83,6 +90,22 @@
     <section id="vue-kanban" class="vue cachee">
       <h2 class="titre-vue">Kanban</h2>
       <p class="aide" id="kanban-aide">Tâches actives réparties par statut. Un appui sur une fiche ouvre sa modification ; maintenir une fiche puis la glisser la déplace vers une autre colonne.</p>
+      <section class="barre-outils">
+        <select id="kanban-filtre-priorite">
+          <option value="toutes">Toutes priorités</option>
+          <option value="urgente">Urgente</option>
+          <option value="haute">Haute</option>
+          <option value="normale">Normale</option>
+          <option value="basse">Basse</option>
+        </select>
+        <select id="kanban-filtre-echeance">
+          <option value="toutes">Toutes échéances</option>
+          <option value="depassee">Échéance dépassée</option>
+          <option value="jour">Échéance aujourd'hui</option>
+          <option value="semaine">Échéance sous 7 jours</option>
+          <option value="aucune">Sans échéance</option>
+        </select>
+      </section>
       <section class="kanban" id="kanban"></section>
     </section>
 
@@ -104,6 +127,7 @@
             <option value="haute">Priorité haute</option>
             <option value="urgente">Priorité urgente</option>
           </select>
+          <input type="date" id="echeance" aria-label="Échéance de la tâche" title="Échéance" />
           <div class="barre-format" id="barre-format" role="toolbar" aria-label="Mise en forme de la description">
             <button type="button" data-format="bold" title="Gras" aria-label="Gras"><b>G</b></button>
             <button type="button" data-format="italic" title="Italique" aria-label="Italique"><i>I</i></button>
@@ -115,6 +139,7 @@
           <div id="description" class="editeur" contenteditable="true" role="textbox" aria-multiline="true"
                aria-label="Description" spellcheck="true" lang="fr"
                data-placeholder="Description (contexte, bénéfice attendu)"></div>
+          <textarea id="sous-taches" rows="3" class="champ-sous-taches" placeholder="Sous-tâches (une par ligne ; [x] devant une étape faite)" spellcheck="true" lang="fr"></textarea>
           <div class="zone-pieces" id="zone-pieces">
             <label class="btn-fichier" for="champ-pieces">Joindre une photo ou un fichier<input type="file" id="champ-pieces" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv" /></label>
             <p class="aide" id="pieces-message"></p>
@@ -228,6 +253,14 @@
         <div id="test-ia-statut" class="ia-statut cachee"></div>
       </div>
       <div class="carte">
+        <h3>Rappels d'échéance</h3>
+        <p class="aide">Une notification locale paraît à l'ouverture de l'application la veille et le jour même de l'échéance d'une tâche active, une seule fois par échéance.</p>
+        <div class="ligne-boutons">
+          <button id="btn-rappels" class="btn-primaire">Activer les rappels</button>
+        </div>
+        <div id="rappels-statut" class="ia-statut cachee"></div>
+      </div>
+      <div class="carte">
         <h3>Export et import</h3>
         <div class="setlist">
           <button id="btn-export" class="setrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 17v2h16v-2"/></svg><span class="sr-t"><b>Exporter la sauvegarde</b><span>JSON complet des tâches</span></span></button>
@@ -313,6 +346,10 @@
           </select>
         </div>
         <div>
+          <label for="edit-echeance">Échéance</label>
+          <input type="date" id="edit-echeance" title="Échéance" />
+        </div>
+        <div>
           <label for="edit-statut">Statut</label>
           <select id="edit-statut">
             <option value="nouvelle">Nouvelle</option>
@@ -333,6 +370,10 @@
           <div id="edit-description" class="editeur" contenteditable="true" role="textbox" aria-multiline="true"
                aria-label="Description" spellcheck="true" lang="fr"
                data-placeholder="Description (contexte, bénéfice attendu)"></div>
+        </div>
+        <div class="plein">
+          <label for="edit-sous-taches">Sous-tâches</label>
+          <textarea id="edit-sous-taches" rows="3" placeholder="Sous-tâches (une par ligne ; [x] devant une étape faite)" spellcheck="true" lang="fr"></textarea>
         </div>
         <div class="plein zone-pieces">
           <label class="btn-fichier" for="edit-champ-pieces">Joindre une photo ou un fichier<input type="file" id="edit-champ-pieces" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv" /></label>
