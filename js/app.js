@@ -1,4 +1,5 @@
 /* Gestion des tâches — application autonome (localStorage)
+   v1.0.69 : hauteur du bandeau haut calée sur Planning Famille et Collection Vinyles : le bouton reglages de l en-tete passe de 28 a 38 px de haut (marges internes verticales 9 px), le bandeau atteint la hauteur des deux autres applications ; regle CSS uniquement, aucun identifiant, aucune donnee ni aucun comportement ne changent.
    v1.0.68 : remise en place des trois fonctions de la 1.0.66 fonctionnelle, ecrasees dans le depot par la mise a jour de l icone du bouton IA. Sous-taches cochables : chaque tache se decoupe en etapes (saisie a la creation et a la modification, une par ligne, [x] devant une etape faite), affichees et cochables sur les fiches de la liste et de l archive, progression n/N sur les fiches du Kanban, la synthese et le plan de l assistant IA les prennent en compte, la copie d une duplication repart avec des etapes a faire. Echeance facultative par tache : champ date a la creation et a la modification, badge sur les fiches et le Kanban (rouge quand elle est depassee), filtres rapides de la liste (statut, categorie, priorite, echeance) et du Kanban (priorite, echeance). Rappels d echeance : carte dediee des Reglages, notification locale a l ouverture la veille et le jour meme de l echeance d une tache active, sans repetition (registre des rappels envoyes dans les reglages). Export CSV et Excel elargis aux colonnes Sous-taches et Echeance, reconnues aussi a l import CSV. L icone de tete de robot de la 1.0.67 est conservee. Aucune donnee, aucun identifiant, aucune cle de stockage ne changent (echeance vide et aucune sous-tache pour les taches anciennes).
    v1.0.67 : icône du bouton IA remplacée par une tête de robot (proposition choisie par l'utilisateur), commune aux trois applications ; aucun identifiant, aucune donnée ni aucun comportement ne changent.
    v1.0.66 : icône du bouton IA remplacée par l'étoile à cinq branches Feather (polygone canonique, même icône que Planning Famille et Collection Vinyles) ; aucun identifiant, aucune donnée ni aucun comportement ne changent.
@@ -126,7 +127,7 @@
    réglages, test de clé.
 */
 
-var VERSION = "1.0.68";
+var VERSION = "1.0.69";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -137,6 +138,7 @@ var CLE_GITHUB = "gestion-idees-github";
 /* v1.0.65 : index des mises à jour de la série 1.0.x, affiché dans la
    carte À propos des Réglages et en section dédiée du README. */
 var MISES_A_JOUR = [
+  { v: "1.0.69", t: "hauteur du bandeau haut alignée sur Planning Famille et Collection Vinyles : le bouton réglages de l'en-tête passe de 28 à 38 px de haut (marges internes verticales portées à 9 px), le bandeau atteint ainsi la même hauteur que celui des deux autres applications ; règle CSS uniquement, aucun identifiant, aucune donnée ni aucun comportement ne changent." },
   { v: "1.0.68", t: "remise en place des sous-tâches cochables par tâche (saisie à la création et à la modification, une par ligne avec [x] devant une étape faite, affichées et cochables sur les fiches, progression sur le Kanban, l'assistant IA les prend en compte), de l'échéance facultative par tâche (badge sur les fiches et le Kanban, rouge quand elle est dépassée) avec filtres rapides dans la liste et sur le Kanban, et des rappels d'échéance par notification locale activables depuis les Réglages (fonctions parues puis écrasées par la mise à jour de l'icône du bouton IA) ; l'icône de tête de robot est conservée ; exports CSV et Excel enrichis (colonnes Sous-tâches et Échéance, reconnues aussi à l'import CSV) ; aucune donnée, aucun identifiant, aucune clé de stockage ne changent." },
   { v: "1.0.67", t: "icône du bouton IA remplacée par une tête de robot (proposition n°2 choisie par l'utilisateur), commune à Planning Famille et Collection Vinyles ; aucun identifiant, aucune donnée ni aucun comportement ne changent." },
   { v: "1.0.66", t: "icône du bouton IA remplacée par l'étoile à cinq branches Feather (polygone canonique, commune à Planning Famille et Collection Vinyles) ; aucun identifiant, aucune donnée ni aucun comportement ne changent." },
