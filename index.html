@@ -29,7 +29,7 @@
   </header>
 
   <nav class="nav" id="nav">
-    <button data-vue="idees" class="actif">
+    <button data-vue="idees" class="act">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.4 8.8a5.4 5.4 0 0 0-10.8 0c0 2.1 1.1 3.2 2 4.2.6.8 1 1.5 1 2.4h4.8c0-.9.4-1.6 1-2.4.9-1 2-2.1 2-4.2z"/><path d="M9.3 17.9h5.4"/><path d="M10.3 20.7h3.4"/></svg>
       <span>Tâches</span>
     </button>
@@ -83,7 +83,7 @@
       </section>
 
       <section id="liste" class="liste"></section>
-      <p id="vide" class="vide cachee">Aucune tâche ne correspond à ces critères.</p>
+      <p id="vide" class="empty cachee">Aucune tâche ne correspond à ces critères.</p>
     </section>
 
     <!-- Vue Kanban -->
@@ -188,7 +188,7 @@
         </select>
       </section>
       <section id="liste-archive" class="liste"></section>
-      <p id="archive-vide" class="vide cachee">Aucune tâche archivée.</p>
+      <p id="archive-vide" class="empty cachee">Aucune tâche archivée.</p>
     </section>
 
     <!-- Vue IA -->
@@ -228,9 +228,9 @@
           <h3>Réglages</h3>
           <label>Thème de l'interface</label>
           <div class="choix-theme" id="choix-theme">
-            <button data-theme-pref="clair">Clair</button>
-            <button data-theme-pref="sombre">Sombre</button>
-            <button data-theme-pref="systeme">Système</button>
+            <button data-theme-pref="light">Clair</button>
+            <button data-theme-pref="dark">Sombre</button>
+            <button data-theme-pref="system">Système</button>
           </div>
           <label style="margin-top:14px">Assistant IA</label>
           <div class="grille-reglages">
@@ -244,7 +244,7 @@
           </div>
           <div class="ligne-boutons">
             <button id="btn-reglages-ia" class="btn-primaire">Enregistrer</button>
-            <button id="btn-test-ia">Tester</button>
+            <button id="btn-test-ia" class="sm">Tester</button>
           </div>
           <p class="aide">Créez une clé sur console.mistral.ai ou aistudio.google.com. La clé reste stockée uniquement sur votre appareil.</p>
           <div id="test-ia-statut" class="ia-statut cachee"></div>
@@ -368,6 +368,19 @@
       <div class="ligne-boutons">
         <button id="edit-annuler">Annuler</button>
         <button id="edit-enregistrer" class="btn-primaire">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- v1.0.76 : fenêtre de confirmation interne (remplace les confirm natifs) -->
+  <div class="modale cachee" id="modal-confirmation">
+    <div class="modale-contenu">
+      <p id="confirmation-message" style="margin: 0 0 14px; line-height: 1.6;"></p>
+      <div class="ligne-boutons">
+        <button id="confirmation-annuler">Annuler</button>
+        <button id="confirmation-ok" class="btn-primaire">Confirmer</button>
       </div>
     </div>
   </div>

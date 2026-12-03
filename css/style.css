@@ -4,7 +4,7 @@
    seuls les sélecteurs sont traduits (header→.entete, nav→.nav, .wrap→.conteneur,
    .card→.carte/.idee, .tag→.badge, .btn→.btn-primaire/.btn-succes, .btn.sec→
    .ligne-boutons button, .statline→.stats-mini, .viewbar→.filtres, .hint→.aide,
-   .empty→.vide, .ins-h→h3, .ibar→.ligne-graph, .modal/.sheet→.modale/.modale-contenu,
+   .empty→.empty (convention .act/.empty alignée v1.0.76), .ins-h→h3, .ibar→.ligne-graph, .modal/.sheet→.modale/.modale-contenu,
    .mod→.btn-discret, .del→.btn-danger, .fbar→.barre-outils, .row→.ligne-boutons).
    Jetons renommés à l'identique de Collection Vinyle : --accent, --accent2, --card,
    --line, --bg, --fg, --muted, --muted2, --accenttx, --btnsec, --btnsectx, --panel,
@@ -26,11 +26,11 @@
   --headbg: rgba(242, 243, 248, 0.8); --navbg: rgba(242, 243, 248, 0.92);
   --overlay: rgba(28, 30, 40, 0.35); --glow1: rgba(139, 92, 246, 0.10); --glow2: rgba(99, 102, 241, 0.07);
   --grad1: #7c3aed; --grad2: #4f46e5; --mod: #7c3aed; --del: #dc2626; --def1: #c2410c;
-  --phbg: #e4e6ee; --phic: #aab1c2;
+  --phbg: #e4e6ee; --phic: #aab1c2; --toast: #ffffff;
   --ok: #15803d; /* statut Acceptée : hors référentiel Collection Vinyle */
 }
 
-html[data-theme="sombre"] {
+html[data-theme="dark"] {
   color-scheme: dark;
   --card: rgba(255, 255, 255, 0.045); --line: rgba(255, 255, 255, 0.09);
   --bg: #0b0d14; --fg: #eceef4;
@@ -40,7 +40,7 @@ html[data-theme="sombre"] {
   --headbg: rgba(11, 13, 20, 0.75); --navbg: rgba(11, 13, 20, 0.9);
   --overlay: rgba(5, 6, 10, 0.7); --glow1: rgba(139, 92, 246, 0.18); --glow2: rgba(99, 102, 241, 0.12);
   --grad1: #c4b5fd; --grad2: #a5b4fc; --mod: #a78bfa; --del: #f87171; --def1: #fdba74;
-  --phbg: #141826; --phic: #3a3f55;
+  --phbg: #141826; --phic: #3a3f55; --toast: #1d2232;
   --ok: #4ade80;
 }
 
@@ -70,7 +70,7 @@ body { margin: 0; padding: 0 0 84px 0; min-height: 100vh;
   border-radius: 12px; padding: 10px 14px; font-size: 14px; font-weight: 600; cursor: pointer;
   display: flex; align-items: center; margin-left: auto; flex: 0 0 auto; }
 .btn-reglages-haut svg { width: 15px; height: 15px; }
-.btn-reglages-haut.actif { color: var(--mod); }
+.btn-reglages-haut.act { color: var(--mod); }
 .marque { display: flex; align-items: center; gap: 10px; }
 .marque img { width: 22px; height: 22px; border-radius: 8px; flex: 0 0 auto; }
 .marque h1 { font-size: 17px; margin: 0; font-weight: 650; letter-spacing: .3px; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
@@ -81,7 +81,7 @@ body { margin: 0; padding: 0 0 84px 0; min-height: 100vh;
 .nav button { flex: 1; background: none; border: none; color: var(--muted2); padding: 9px 0 12px; font-size: 11px;
   cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
 .nav button svg { width: 21px; height: 21px; }
-.nav button.actif { color: var(--mod); }
+.nav button.act { color: var(--mod); }
 
 /* = Collection Vinyle : .wrap (flex:1 et width:100% ajoutés : pied en bas) = */
 .conteneur { padding: 16px; max-width: 640px; margin: 0 auto; width: 100%; flex: 1; }
@@ -96,7 +96,7 @@ body { margin: 0; padding: 0 0 84px 0; min-height: 100vh;
   background: linear-gradient(135deg, var(--grad1), var(--grad2));
   -webkit-background-clip: text; background-clip: text; color: transparent; margin-right: 3px; }
 .stat .libelle { display: inline; }
-.stat.actif { color: var(--accenttx); }
+.stat.act { color: var(--accenttx); }
 
 /* = Collection Vinyle : .card (la mise en flex des cartes d'idées est portée par .idee) = */
 .carte { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 10px;
@@ -111,7 +111,7 @@ h3 { font-size: 10.5px; color: var(--muted2); text-transform: uppercase; letter-
 .aide { font-size: 12.5px; color: var(--muted); line-height: 1.6; margin: 6px 0 14px; }
 
 /* = Collection Vinyle : .empty = */
-.vide { text-align: center; color: var(--muted2); padding: 48px 20px; line-height: 1.7; }
+.empty { text-align: center; color: var(--muted2); padding: 48px 20px; line-height: 1.7; }
 
 /* = Collection Vinyle : .card display:flex / .card .body / .card .t / .card .s = */
 .idee { display: flex; gap: 12px; cursor: pointer; }
@@ -222,6 +222,17 @@ input, select, textarea { width: 100%; background: var(--input); border: 1px sol
   color: var(--fg); border-radius: 11px; padding: 11px 12px; font-size: 15px; margin-bottom: 10px; outline: none; }
 input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* v1.0.76 : toast au standard Collection Vinyle (fond --toast, bas 96 px, z-index 30). */
+.toast { position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%); background: var(--toast);
+  border: 1px solid var(--line); padding: 10px 18px; border-radius: 12px; font-size: 13.5px; z-index: 30;
+  display: none; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4); max-width: 90%; text-align: center; }
+/* v1.0.76 : bouton compact .sm (équivalent du .btn.sm du Planning et de Collection Vinyle). */
+.ligne-boutons button.sm { flex: 0 0 auto; padding: 8px 11px; font-size: 13px; }
+/* v1.0.76 : fenêtre de confirmation interne (remplace les confirm natifs) ; la règle de
+   spécificité est requise car .ligne-boutons button surpasse .btn-danger-plein. */
+.ligne-boutons button.btn-danger-plein { background: #e5484d; color: #fff; border: none; box-shadow: none; }
+#modal-confirmation .modale-contenu { max-width: 420px; }
 textarea { resize: vertical; }
 label { font-size: 12.5px; color: var(--muted); display: block; margin-bottom: 4px; letter-spacing: .2px; }
 select { appearance: none; background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="12" height="8"><path d="M1 1l5 5 5-5" stroke="%238b93a7" stroke-width="1.6" fill="none"/></svg>'); background-repeat: no-repeat; background-position: right 12px center; }
@@ -318,11 +329,11 @@ button:disabled { opacity: .5; }
 .filtres { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; width: 100%; }
 .filtres button { flex: 1; background: var(--input); color: var(--muted); border: 1px solid var(--line);
   border-radius: 12px; padding: 7px 4px; font-size: 12px; cursor: pointer; }
-.filtres button.actif { background: rgba(139, 92, 246, 0.18); color: var(--accenttx); border-color: rgba(139, 92, 246, 0.5); }
+.filtres button.act { background: rgba(139, 92, 246, 0.18); color: var(--accenttx); border-color: rgba(139, 92, 246, 0.5); }
 .choix-theme { display: flex; gap: 6px; flex-wrap: wrap; }
 .choix-theme button { flex: 1; background: var(--input); color: var(--muted); border: 1px solid var(--line);
   border-radius: 10px; padding: 7px 4px; font-size: 12px; cursor: pointer; }
-.choix-theme button.actif { background: rgba(139, 92, 246, 0.18); color: var(--accenttx); border-color: rgba(139, 92, 246, 0.5); }
+.choix-theme button.act { background: rgba(139, 92, 246, 0.18); color: var(--accenttx); border-color: rgba(139, 92, 246, 0.5); }
 
 /* Grilles de saisie : mise en page propre à l'application, champs au standard
    (les marges du standard sont portées par l'espacement de la grille) */
@@ -507,10 +518,11 @@ select.mini { font-size: 12.5px; padding: 8px 22px 8px 9px; margin: 0; width: au
     border-top: none; border-right: 1px solid var(--line); }
   .nav button { flex: 0 0 auto; flex-direction: row; justify-content: flex-start; gap: 10px;
     font-size: 12.5px; padding: 11px 12px; border-radius: 10px; }
-  .nav button.actif { background: rgba(139, 92, 246, 0.16); }
+  .nav button.act { background: rgba(139, 92, 246, 0.16); }
   .nav button svg { width: 20px; height: 20px; }
   body { padding: 0 0 16px 168px; }
   .entete { padding: 10px 18px; }
+  .toast { bottom: 24px; }
 }
 
 /* Téléphone en paysage : barre latérale compacte
@@ -524,7 +536,8 @@ select.mini { font-size: 12.5px; padding: 8px 22px 8px 9px; margin: 0; width: au
   .nav button svg { width: 18px; height: 18px; }
   body { padding: 0 0 8px calc(64px + env(safe-area-inset-left)); }
   .entete { padding: 8px 12px; }
-  .vide { padding: 18px 14px; }
+  .empty { padding: 18px 14px; }
+  .toast { bottom: 14px; }
 }
 
 /* Smartphone : grilles de saisie propres à l'application */
