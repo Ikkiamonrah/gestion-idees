@@ -2,7 +2,8 @@
 
 /* v1.0.73 : bouton Réglages de l'en-tête aligné sur le standard .btn.sec de Collection Vinyle (fond, bordure, padding, engrenage 15 px). */
 /* v1.0.74 : seuil paysage smartphone aligné sur Collection Vinyle (550 px) + règle :focus-visible clavier commune. */
-var VERSION = "1.0.74";
+/* v1.0.75 : boutons de filtres alignés sur .viewbar de Collection Vinyle + transition .15 s des contrôles (souris). */
+var VERSION = "1.0.75";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
