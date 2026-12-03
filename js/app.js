@@ -3,7 +3,9 @@
 /* v1.0.73 : bouton Réglages de l'en-tête aligné sur le standard .btn.sec de Collection Vinyle (fond, bordure, padding, engrenage 15 px). */
 /* v1.0.74 : seuil paysage smartphone aligné sur Collection Vinyle (550 px) + règle :focus-visible clavier commune. */
 /* v1.0.75 : boutons de filtres alignés sur .viewbar de Collection Vinyle + transition .15 s des contrôles (souris). */
-var VERSION = "1.0.75";
+/* v1.0.76 : toast intégré, fenêtre de confirmation interne, conventions .act/.empty,
+   préférences de thème dark/light/system (avec migration), bouton compact .sm. */
+var VERSION = "1.0.76";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -67,7 +69,7 @@ var IDEES_DEMO = [
 ];
 
 var idees = [];
-var reglages = { theme: "systeme", iaProvider: "mistral", iaCle: "", derniereSauvegardeIdees: "" };
+var reglages = { theme: "system", iaProvider: "mistral", iaCle: "", derniereSauvegardeIdees: "" };
 var vue = "idees";
 var filtreStatut = "tous";
 var tri = "recent";
@@ -231,7 +233,7 @@ function sauvegarder() {
   } catch (e) {
     /* Stockage local plein (souvent des pièces jointes trop lourdes) :
     les dernières modifications ne sont pas enregistrées. */
-    alert("Le stockage local est plein : les dernières modifications ne peuvent pas être enregistrées. Retirez des pièces jointes ou exportez une sauvegarde, puis réessayez.");
+    montrerToast("Le stockage local est plein : les dernières modifications ne peuvent pas être enregistrées. Retirez des pièces jointes ou exportez une sauvegarde, puis réessayez.");
   }
 }
 
@@ -240,6 +242,10 @@ function chargerReglages() {
     var brut = localStorage.getItem(CLE_REGLAGES);
     if (brut) {
       reglages = Object.assign(reglages, JSON.parse(brut));
+      /* v1.0.76 : migration des préférences de thème sombre/clair/systeme vers dark/light/system. */
+      if (reglages.theme === "sombre") reglages.theme = "dark";
+      else if (reglages.theme === "clair") reglages.theme = "light";
+      else if (reglages.theme === "systeme") reglages.theme = "system";
       /* v1.0.64 : champs de l'ancienne sauvegarde locale retirés des
          réglages persistés. */
       delete reglages.sauvegardeFrequence;
@@ -255,6 +261,33 @@ function sauvegarderReglages() {
 /* ---------- Utilitaires ---------- */
 
 function $(id) { return document.getElementById(id); }
+
+/* v1.0.76 : toast au standard Collection Vinyle (remplace les alert natifs). */
+var minuteurToast = null;
+function montrerToast(message) {
+  var t = $("toast");
+  t.textContent = message;
+  t.style.display = "block";
+  if (minuteurToast) clearTimeout(minuteurToast);
+  minuteurToast = setTimeout(function () { t.style.display = "none"; minuteurToast = null; }, 2600);
+}
+
+/* v1.0.76 : fenêtre de confirmation interne (remplace les confirm natifs). */
+var resolveConfirmation = null;
+function confirmer(message, danger) {
+  return new Promise(function (retour) {
+    resolveConfirmation = retour;
+    $("confirmation-message").textContent = message;
+    $("confirmation-ok").className = danger ? "btn-danger-plein" : "btn-primaire";
+    $("modal-confirmation").classList.remove("cachee");
+  });
+}
+function fermerConfirmation(valeur) {
+  $("modal-confirmation").classList.add("cachee");
+  if (resolveConfirmation) { var retour = resolveConfirmation; resolveConfirmation = null; retour(valeur); }
+}
+$("confirmation-annuler").onclick = function () { fermerConfirmation(false); };
+$("confirmation-ok").onclick = function () { fermerConfirmation(true); };
 
 function echapper(t) {
   var d = document.createElement("div");
@@ -673,17 +706,17 @@ var ecouteurSysteme = null;
 
 function appliquerTheme() {
   var sombre = false;
-  if (reglages.theme === "sombre") sombre = true;
-  else if (reglages.theme === "systeme") {
+  if (reglages.theme === "dark") sombre = true;
+  else if (reglages.theme === "system") {
     sombre = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
   }
-  if (sombre) document.documentElement.setAttribute("data-theme", "sombre");
-  else document.documentElement.removeAttribute("data-theme");
+  if (sombre) document.documentElement.setAttribute("data-theme", "dark");
+  else document.documentElement.setAttribute("data-theme", "light");
   var mt = document.querySelector ? document.querySelector('meta[name="theme-color"]') : null;
   if (mt) mt.setAttribute("content", sombre ? "#0b0d14" : "#f2f3f8");
   if (ecouteurSysteme) ecouteurSysteme.removeEventListener("change", surChangementSysteme);
   ecouteurSysteme = null;
-  if (reglages.theme === "systeme" && window.matchMedia) {
+  if (reglages.theme === "system") {
     ecouteurSysteme = window.matchMedia("(prefers-color-scheme: dark)");
     ecouteurSysteme.addEventListener("change", surChangementSysteme);
   }
@@ -703,7 +736,7 @@ function changerVue(nouvelle) {
      Idées reste donc actif pendant la saisie. */
   var cible = nouvelle === "ajouter" ? "idees" : nouvelle;
   for (var j = 0; j < boutons.length; j++) {
-    boutons[j].classList.toggle("actif", boutons[j].getAttribute("data-vue") === cible);
+    boutons[j].classList.toggle("act", boutons[j].getAttribute("data-vue") === cible);
   }
   if (nouvelle === "statistiques") rendreStatistiques();
   if (nouvelle === "kanban") rendreKanban();
@@ -725,13 +758,13 @@ function rendreStatsMini() {
       compteMini[idees[t].statut] = (compteMini[idees[t].statut] || 0) + 1;
     }
   }
-  html += '<div class="stat' + (filtreStatut === "tous" ? " actif" : "") + '" data-statut="tous"><div class="nombre">' + compteMini.tous + '</div><div class="libelle">Toutes</div></div>';
+  html += '<div class="stat' + (filtreStatut === "tous" ? " act" : "") + '" data-statut="tous"><div class="nombre">' + compteMini.tous + '</div><div class="libelle">Toutes</div></div>';
   for (var i = 0; i < STATUTS.length; i++) {
     var s = STATUTS[i];
     /* v1.0.53 : Annulée vit dans l'archive, comme Soldée : les deux
        statuts n'ont plus de compteur d'idées actives. */
     if (s.id === "soldee" || s.id === "acceptee") continue;
-    html += '<div class="stat' + (filtreStatut === s.id ? " actif" : "") + '" data-statut="' + s.id + '"><div class="nombre">' + (compteMini[s.id] || 0) + '</div><div class="libelle">' + s.label + '</div></div>';
+    html += '<div class="stat' + (filtreStatut === s.id ? " act" : "") + '" data-statut="' + s.id + '"><div class="nombre">' + (compteMini[s.id] || 0) + '</div><div class="libelle">' + s.label + '</div></div>';
   }
   $("stats-mini").innerHTML = html;
   var cartes = $("stats-mini").querySelectorAll(".stat");
@@ -748,7 +781,7 @@ function rendreFiltres() {
   var visibles = STATUTS.filter(function (s) { return s.id !== "soldee" && s.id !== "acceptee"; });
   var boutons = [{ id: "tous", label: "Toutes (" + actives.length + ")" }].concat(visibles.map(function (s) { return { id: s.id, label: s.label }; }));
   $("filtres").innerHTML = boutons.map(function (b) {
-    return '<button data-filtre="' + b.id + '" class="' + (filtreStatut === b.id ? "actif" : "") + '">' + b.label + '</button>';
+    return '<button data-filtre="' + b.id + '" class="' + (filtreStatut === b.id ? "act" : "") + '">' + b.label + '</button>';
   }).join("");
   var el = $("filtres").querySelectorAll("button");
   for (var i = 0; i < el.length; i++) {
@@ -1180,8 +1213,8 @@ function dupliquerIdee(id) {
   remplirSelectIA();
 }
 
-function purger(id) {
-  if (!window.confirm("Supprimer définitivement cette tâche ?")) return;
+async function purger(id) {
+  if (!(await confirmer("Supprimer définitivement cette tâche ?", true))) return;
   idees = idees.filter(function (x) { return x.id !== id; });
   sauvegarder();
   rendre();
@@ -1340,7 +1373,7 @@ function rendreStatistiques() {
   }
   listeCats.sort(function (a, b) { return a.localeCompare(b, "fr"); });
   if (!listeCats.length) {
-    $("graph-categorie").innerHTML = '<p class="vide">Aucune catégorie renseignée.</p>';
+    $("graph-categorie").innerHTML = '<p class="empty">Aucune catégorie renseignée.</p>';
   } else {
     var parCat = listeCats.map(function (c) {
       return { n: c, v: compteCat[c.toLowerCase()] || 0 };
@@ -1368,7 +1401,7 @@ function rendreStatistiques() {
   }
   compteProjet.sort(function (a, b) { return b.v - a.v || a.n.localeCompare(b.n, "fr"); });
   if (!compteProjet.length) {
-    $("graph-projets").innerHTML = '<p class="vide">Aucun projet renseigné.</p>';
+    $("graph-projets").innerHTML = '<p class="empty">Aucun projet renseigné.</p>';
   } else {
     /* v1.1.1 : la variable est renommée (maxTopProjet) : maxP était
        déclaré deux fois dans la même fonction. */
@@ -1407,7 +1440,7 @@ function rendreStatistiques() {
     if (mois[v].soldes > maxMensuel) maxMensuel = mois[v].soldes;
   }
   $("graph-mensuelle").innerHTML = maxMensuel === 0
-    ? '<p class="vide">Aucune tâche enregistrée.</p>'
+    ? '<p class="empty">Aucune tâche enregistrée.</p>'
     : mois.map(function (m) { return ligneMensuelle(MOIS_COURTS[m.m] + " " + m.annee, m.creees, m.soldes, maxMensuel); }).join("");
 }
 
@@ -1716,7 +1749,7 @@ function fermerReglages() {
 function remplirReglages() {
   var boutons = $("choix-theme").querySelectorAll("button");
   for (var i = 0; i < boutons.length; i++) {
-    boutons[i].classList.toggle("actif", boutons[i].getAttribute("data-theme-pref") === reglages.theme);
+    boutons[i].classList.toggle("act", boutons[i].getAttribute("data-theme-pref") === reglages.theme);
   }
   $("ia-provider").value = reglages.iaProvider;
   $("ia-cle").value = reglages.iaCle;
@@ -2005,7 +2038,7 @@ function lireSousTachesCellule(cellule) {
    Auteur, Statut, Date. Priorités et statuts sont acceptés par
    identifiant ou libellé ; un statut Terminée ou Annulée envoie la tâche
    à l'archive, conformément à la règle des statuts d'archive. */
-function importerCSVTexte(contenu) {
+async function importerCSVTexte(contenu) {
   var lignes = analyserCSV(contenu);
   if (lignes.length < 2) return 0;
   var sansAccent = function (t) {
@@ -2076,7 +2109,7 @@ function importerCSVTexte(contenu) {
     }));
   }
   if (!nouvelles.length) return 0;
-  if (!window.confirm("Ajouter " + nouvelles.length + " tâche" + (nouvelles.length > 1 ? "s" : "") + " importée" + (nouvelles.length > 1 ? "s" : "") + " aux tâches existantes ?")) return 0;
+  if (!(await confirmer("Ajouter " + nouvelles.length + " tâche" + (nouvelles.length > 1 ? "s" : "") + " importée" + (nouvelles.length > 1 ? "s" : "") + " aux tâches existantes ?"))) return 0;
   for (var n = 0; n < nouvelles.length; n++) idees.unshift(nouvelles[n]);
   /* Règle commune aux imports : un statut d'archive place la tâche dans
      l'archive ; le numéro est attribué ensuite, une fois pour toutes. */
@@ -2090,13 +2123,13 @@ function importerCSVTexte(contenu) {
 
 function importerCSVFichier(fichier) {
   var lecteur = new FileReader();
-  lecteur.onload = function () {
+  lecteur.onload = async function () {
     try {
-      var n = importerCSVTexte(lecteur.result);
-      if (n > 0) alert("Import CSV réussi : " + n + " tâche" + (n > 1 ? "s" : "") + " ajoutée" + (n > 1 ? "s" : "") + ".");
-      else alert("Aucune tâche importée : le fichier doit comporter une colonne Titre.");
+      var n = await importerCSVTexte(lecteur.result);
+      if (n > 0) montrerToast("Import CSV réussi : " + n + " tâche" + (n > 1 ? "s" : "") + " ajoutée" + (n > 1 ? "s" : "") + ".");
+      else montrerToast("Aucune tâche importée : le fichier doit comporter une colonne Titre.");
     } catch (e) {
-      alert("Fichier CSV illisible.");
+      montrerToast("Fichier CSV illisible.");
     }
   };
   lecteur.readAsText(fichier);
@@ -2107,13 +2140,13 @@ function importerCSVFichier(fichier) {
    automatique depuis GitHub, qui remplace les idées locales sans demande
    de confirmation ; l'import manuel (fichier ou bouton Récupérer) demande
    toujours confirmation. */
-function importerContenuTexte(texte, sansConfirmer) {
+async function importerContenuTexte(texte, sansConfirmer) {
   var data = JSON.parse(texte);
   /* v1.1.0 : la clé des exports est désormais taches ; les sauvegardes
      anciennes (clé idees) restent acceptées à l'import. */
   var liste = data.taches || data.idees || data;
   if (!Array.isArray(liste)) throw new Error("format");
-  if (!sansConfirmer && !window.confirm("Remplacer les " + idees.length + " tâches actuelles par " + liste.length + " tâches importées ?")) return false;
+  if (!sansConfirmer && !(await confirmer("Remplacer les " + idees.length + " tâches actuelles par " + liste.length + " tâches importées ?", true))) return false;
   /* v1.0.31 : un fichier créé avant le champ projet (v1.0.27) ne doit pas
      effacer le nom de projet d'une idée existante portant le même
      identifiant ; le projet connu est conservé si l'importé n'en a pas. */
@@ -2137,11 +2170,11 @@ function importerContenuTexte(texte, sansConfirmer) {
 
 function importerDonnees(fichier) {
   var lecteur = new FileReader();
-  lecteur.onload = function () {
+  lecteur.onload = async function () {
     try {
-      if (importerContenuTexte(lecteur.result)) alert("Import réussi : " + idees.length + " tâches.");
+      if (await importerContenuTexte(lecteur.result)) montrerToast("Import réussi : " + idees.length + " tâches.");
     } catch (e) {
-      alert("Fichier invalide.");
+      montrerToast("Fichier invalide.");
     }
   };
   lecteur.readAsText(fichier);
@@ -2251,11 +2284,11 @@ function recupererGh(auto) {
     return;
   }
   if (!auto) statutGh("Récupération en cours…");
-  return lireDistantGh(c).then(function (fichier) {
+  return lireDistantGh(c).then(async function (fichier) {
     if (!fichier) throw new Error("fichier introuvable dans le dépôt");
     if (auto && fichier.sha === c.dernierSha) return;
     var data = JSON.parse(b64DecoderGh(fichier.content));
-    if (!importerContenuTexte(JSON.stringify(data), auto)) {
+    if (!(await importerContenuTexte(JSON.stringify(data), auto))) {
       if (!auto) statutGh("Récupération annulée.");
       return;
     }
@@ -2367,8 +2400,8 @@ function majPiedSauvegarde() {
   if (el) el.textContent = reglages.derniereSauvegardeIdees ? "Sauvegarde effectuée le " + formaterDatePied(reglages.derniereSauvegardeIdees) : "";
 }
 
-function reinitialiser() {
-  if (!window.confirm("Effacer toutes les données de ce navigateur ?")) return;
+async function reinitialiser() {
+  if (!(await confirmer("Effacer toutes les données de ce navigateur ?", true))) return;
   idees = IDEES_DEMO.slice();
   numeroterIdees();
   sauvegarder();
