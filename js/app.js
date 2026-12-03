@@ -1,4 +1,5 @@
 /* Gestion des tâches — application autonome (localStorage)
+   v1.0.66 : icône du bouton IA remplacée par l'étoile à cinq branches Feather (polygone canonique, même icône que Planning Famille et Collection Vinyles) ; aucun identifiant, aucune donnée ni aucun comportement ne changent.
    v1.0.65 : reprise de la numerotation de la version en 1.0.x (suite de 1.0.64) : l index des mises a jour 1.2.x est remplace par un index de la serie 1.0.x dans la carte « A propos » des Reglages et dans le README du depot ; les evolutions 1.1.x et 1.2.x restent dans l historique ; aucune donnee, aucun identifiant, aucune cle de stockage ne changent.
    v1.2.1 : index des mises a jour de la serie 1.2.x : la carte « A propos » des Reglages affiche desormais la liste numerotee des evolutions de la serie (numero d ordre, version et contenu de chaque mise a jour) et le README du depot ouvre une section dediee ; aucune donnee, aucun identifiant, aucune cle de stockage ne changent.
    v1.2.0 : synthese IA sur le Kanban : une nouvelle action de l assistant (« Rediger la synthese affichee sur le Kanban ») produit une synthese operationnelle d une ou deux phrases (30 mots maximum) ; le bouton Appliquer l enregistre sur la tache dans un champ dedie (resumeIA), affiche sur sa fiche du Kanban sous le titre, limite a deux lignes, pour lire la tache d un coup d oeil ; la synthese se regenere a la demande, aucune donnee existante ne change (le champ vaut vide pour les taches anciennes, il est normalise par completer a l import comme a la creation).
@@ -123,7 +124,7 @@
    réglages, test de clé.
 */
 
-var VERSION = "1.0.65";
+var VERSION = "1.0.66";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -134,6 +135,7 @@ var CLE_GITHUB = "gestion-idees-github";
 /* v1.0.65 : index des mises à jour de la série 1.0.x, affiché dans la
    carte À propos des Réglages et en section dédiée du README. */
 var MISES_A_JOUR = [
+  { v: "1.0.66", t: "icône du bouton IA remplacée par l'étoile à cinq branches Feather (polygone canonique, commune à Planning Famille et Collection Vinyles) ; aucun identifiant, aucune donnée ni aucun comportement ne changent." },
   { v: "1.0.65", t: "reprise de la numérotation de la version en 1.0.x (suite de 1.0.64) : l'index des mises à jour 1.0.x remplace l'index précédent dans la carte À propos des Réglages et dans le README ; les évolutions des séries 1.1 et 1.2 restent dans l'historique." }
 ];
 

@@ -10,9 +10,12 @@ La version 1.2.0 ajoute la synthèse IA sur le Kanban : l'action « Rédiger la 
 
 La version 1.0.65 reprend la numérotation de la version en 1.0.x (suite de 1.0.64) : la carte À propos des Réglages affiche la liste numérotée des évolutions de la série 1.0.x (numéro d'ordre, version et contenu), et ce README ouvre une section dédiée ci-dessous, en remplacement de l'index 1.2.x. Aucune donnée, aucun identifiant et aucune clé de stockage ne changent.
 
+La version 1.0.66 remplace l'icône du bouton IA (étincelle à quatre branches) par l'étoile à cinq branches Feather, polygone canonique déjà utilisé par Planning Famille et Collection Vinyles : les trois applications partagent désormais la même icône IA. Aucun identifiant, aucune donnée ni aucun comportement ne changent.
+
 ## Index des mises à jour 1.0.x
 
-1. 1.0.65 : reprise de la numérotation de la version en 1.0.x (suite de 1.0.64) : index des mises à jour 1.0.x dans la carte À propos des Réglages (liste numérotée) et section dédiée de ce README, en remplacement de l'index 1.2.x ; les évolutions 1.1.x et 1.2.x restent dans l'historique ; aucune donnée, aucun identifiant, aucune clé de stockage ne changent.
+1. 1.0.66 : icône du bouton IA remplacée par l'étoile à cinq branches Feather (polygone canonique, commune à Planning Famille et Collection Vinyles) ; aucun identifiant, aucune donnée ni aucun comportement ne changent.
+2. 1.0.65 : reprise de la numérotation de la version en 1.0.x (suite de 1.0.64) : index des mises à jour 1.0.x dans la carte À propos des Réglages (liste numérotée) et section dédiée de ce README, en remplacement de l'index 1.2.x ; les évolutions 1.1.x et 1.2.x restent dans l'historique ; aucune donnée, aucun identifiant, aucune clé de stockage ne changent.
 
 ## Utilisation
 
