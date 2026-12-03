@@ -591,3 +591,11 @@ select.mini { font-size: 12.5px; padding: 8px 22px 8px 9px; margin: 0; width: au
   .carte:hover { border-color: var(--accent); }
   .btn-primaire, .btn-succes, .nav button { transition: all .15s ease; }
 }
+
+/* v1.0.77 : bandeau de mise à jour disponible (standard commun) et
+   respect du réglage système « réduire les animations ». */
+.barre-maj { position: fixed; top: 74px; left: 50%; transform: translateX(-50%); background: var(--toast);
+  border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; z-index: 35; display: none;
+  align-items: center; gap: 10px; font-size: 13.5px; color: var(--fg); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4); }
+.barre-maj .btn-primaire { padding: 8px 12px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
