@@ -5,7 +5,9 @@
 /* v1.0.75 : boutons de filtres alignés sur .viewbar de Collection Vinyle + transition .15 s des contrôles (souris). */
 /* v1.0.76 : toast intégré, fenêtre de confirmation interne, conventions .act/.empty,
    préférences de thème dark/light/system (avec migration), bouton compact .sm. */
-var VERSION = "1.0.76";
+/* v1.0.77 : accessibilité des fenêtres (aria, focus), fermeture par Échap,
+   bandeau de mise à jour, réduction des animations. */
+var VERSION = "1.0.77";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -274,16 +276,20 @@ function montrerToast(message) {
 
 /* v1.0.76 : fenêtre de confirmation interne (remplace les confirm natifs). */
 var resolveConfirmation = null;
+var focusAvantConfirmation = null;
 function confirmer(message, danger) {
   return new Promise(function (retour) {
     resolveConfirmation = retour;
     $("confirmation-message").textContent = message;
     $("confirmation-ok").className = danger ? "btn-danger-plein" : "btn-primaire";
     $("modal-confirmation").classList.remove("cachee");
+    focusAvantConfirmation = document.activeElement;
+    $("confirmation-ok").focus();
   });
 }
 function fermerConfirmation(valeur) {
   $("modal-confirmation").classList.add("cachee");
+  if (focusAvantConfirmation) { focusAvantConfirmation.focus(); focusAvantConfirmation = null; }
   if (resolveConfirmation) { var retour = resolveConfirmation; resolveConfirmation = null; retour(valeur); }
 }
 $("confirmation-annuler").onclick = function () { fermerConfirmation(false); };
@@ -2564,7 +2570,10 @@ function brancherEvenements() {
   $("modale-edit").addEventListener("click", function (e) { if (e.target === this) fermerEdition(); });
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
-    /* Échap referme la fenêtre d'édition ou quitte le formulaire d'ajout. */
+    /* v1.0.77 : priorité à la confirmation ouverte, puis aux réglages,
+       puis au comportement d'origine (édition, formulaire d'ajout). */
+    if (!$("modal-confirmation").classList.contains("cachee")) { fermerConfirmation(false); return; }
+    if (!$("modal-reglages").classList.contains("cachee")) { fermerReglages(); return; }
     if (vue === "ajouter") { changerVue("idees"); return; }
     fermerEdition();
   });
