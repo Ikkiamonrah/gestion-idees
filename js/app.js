@@ -1,4 +1,5 @@
 /* Gestion des tâches — application autonome (localStorage)
+   v1.0.65 : reprise de la numerotation de la version en 1.0.x (suite de 1.0.64) : l index des mises a jour 1.2.x est remplace par un index de la serie 1.0.x dans la carte « A propos » des Reglages et dans le README du depot ; les evolutions 1.1.x et 1.2.x restent dans l historique ; aucune donnee, aucun identifiant, aucune cle de stockage ne changent.
    v1.2.1 : index des mises a jour de la serie 1.2.x : la carte « A propos » des Reglages affiche desormais la liste numerotee des evolutions de la serie (numero d ordre, version et contenu de chaque mise a jour) et le README du depot ouvre une section dediee ; aucune donnee, aucun identifiant, aucune cle de stockage ne changent.
    v1.2.0 : synthese IA sur le Kanban : une nouvelle action de l assistant (« Rediger la synthese affichee sur le Kanban ») produit une synthese operationnelle d une ou deux phrases (30 mots maximum) ; le bouton Appliquer l enregistre sur la tache dans un champ dedie (resumeIA), affiche sur sa fiche du Kanban sous le titre, limite a deux lignes, pour lire la tache d un coup d oeil ; la synthese se regenere a la demande, aucune donnee existante ne change (le champ vaut vide pour les taches anciennes, il est normalise par completer a l import comme a la creation).
    v1.1.1 : controle et optimisation, sans changement de vocabulaire ni de donnees : les dates de creation, de modification et d archivage utilisent la date locale de l appareil (aujourdhui etait calee sur l heure UTC : une tache creee entre minuit et une heure du matin, deux heures en ete, recevait la date de la veille, et une tache creee au petit matin du 1er janvier un numero du millésime precedent) ; statistiques, compteurs de la barre des taches et recapitulatif hebdomadaire de l assistant calcules en un seul passage sur les taches au lieu de relire la liste pour chaque statut, priorite ou categorie ; degrades de couleurs memorises par teinte ; a l import CSV, la priorite et le statut d une ligne sont lus une seule fois ; une variable dupliquée dans les statistiques est renommee. Aucun libelle, aucun identifiant, aucune cle de stockage ne changent.
@@ -122,7 +123,7 @@
    réglages, test de clé.
 */
 
-var VERSION = "1.2.1";
+var VERSION = "1.0.65";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -130,11 +131,10 @@ var CLE_REGLAGES = "gestion-idees-reglages";
    l'éventuel cliché restant est purgé au démarrage. */
 var CLE_SAUVEGARDE = "gestion-idees-sauvegarde";
 var CLE_GITHUB = "gestion-idees-github";
-/* v1.2.1 : index des mises à jour de la série 1.2.x, affiché dans la
+/* v1.0.65 : index des mises à jour de la série 1.0.x, affiché dans la
    carte À propos des Réglages et en section dédiée du README. */
 var MISES_A_JOUR = [
-  { v: "1.2.0", t: "synthèse IA sur le Kanban : l'action « Rédiger la synthèse affichée sur le Kanban » de l'assistant produit une synthèse d'une ou deux phrases, enregistrée sur la tâche et affichée sous le titre de sa fiche Kanban (deux lignes maximum)." },
-  { v: "1.2.1", t: "index des mises à jour de la série 1.2.x : liste numérotée dans la carte À propos des Réglages et section dédiée du README." }
+  { v: "1.0.65", t: "reprise de la numérotation de la version en 1.0.x (suite de 1.0.64) : l'index des mises à jour 1.0.x remplace l'index précédent dans la carte À propos des Réglages et dans le README ; les évolutions des séries 1.1 et 1.2 restent dans l'historique." }
 ];
 
 /* v1.1.0 : le statut « Soldée » est renommé « Terminée » : une tâche est
@@ -1686,7 +1686,7 @@ function remplirReglages() {
   $("gh-auto").checked = !!cfgGh.auto;
   if (cfgGh.dernierEnvoi) statutGh("Dernier envoi GitHub : " + formaterDate(cfgGh.dernierEnvoi) + ".");
   $("apropos").textContent = "Gestion des tâches · version " + VERSION + " · application web progressive autonome.";
-  /* v1.2.1 : index numéroté des mises à jour de la série 1.2.x. */
+  /* v1.0.65 : index numéroté des mises à jour de la série 1.0.x. */
   var indexMaj = $("apropos-maj");
   if (indexMaj) {
     var lignesMaj = [];
