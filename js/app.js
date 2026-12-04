@@ -18,7 +18,8 @@
 /* v1.0.85 : carte de mise à jour : boutons « Plus tard » et « Recharger » au standard visuel des deux autres applications (compacts, alignés à droite). */
 /* v1.0.86 : section GitHub des réglages au standard commun : placeholder du jeton, icônes des boutons Envoyer/Récupérer et texte d'aide harmonisés. */
 /* v1.0.87 : boutons Envoyer et Récupérer de la section GitHub en pleine largeur, identiques aux deux autres applications. */
-var VERSION = "1.0.87";
+/* v1.0.88 : service worker unifié et manifeste au standard commun des trois applications (icônes PNG maskables). */
+var VERSION = "1.0.88";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
