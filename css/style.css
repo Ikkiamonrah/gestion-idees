@@ -592,10 +592,15 @@ select.mini { font-size: 12.5px; padding: 8px 22px 8px 9px; margin: 0; width: au
   .btn-primaire, .btn-succes, .nav button { transition: all .15s ease; }
 }
 
-/* v1.0.77 : bandeau de mise à jour disponible (standard commun) et
+/* v1.0.79 : carte de mise à jour enrichie (standard commun aux trois applications) et
    respect du réglage système « réduire les animations ». */
-.barre-maj { position: fixed; top: 74px; left: 50%; transform: translateX(-50%); background: var(--toast);
-  border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; z-index: 35; display: none;
-  align-items: center; gap: 10px; font-size: 13.5px; color: var(--fg); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4); }
-.barre-maj .btn-primaire { padding: 8px 12px; }
+.carte-maj { position: fixed; top: 74px; left: 50%; transform: translateX(-50%); width: min(420px, calc(100% - 24px));
+  background: var(--toast); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; z-index: 35;
+  display: none; flex-direction: column; gap: 10px; font-size: 13.5px; color: var(--fg);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4); }
+.carte-maj .maj-titre { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14.5px; }
+.carte-maj .maj-versions { opacity: 0.8; }
+.carte-maj .maj-notes { margin: 0; line-height: 1.6; }
+.carte-maj .maj-boutons { display: flex; gap: 10px; justify-content: flex-end; }
+.carte-maj button { padding: 8px 14px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
