@@ -278,12 +278,16 @@
             <input type="checkbox" id="gh-auto" />
             <label for="gh-auto">Récupérer à l'ouverture</label>
           </div>
+          <div class="ligne-boutons coche-auto">
+            <input type="checkbox" id="gh-sauvegarde-auto" />
+            <label for="gh-sauvegarde-auto">Sauvegarde auto (5 min)</label>
+          </div>
           <div class="ligne-boutons">
             <button id="btn-gh-envoyer" class="btn-primaire">⬆ Envoyer</button>
             <button id="btn-gh-recuperer">⬇ Récupérer</button>
           </div>
           <div id="gh-statut" class="ia-statut cachee"></div>
-          <p class="aide">Jeton « fine-grained » limité au dépôt (Contents : Read and write), stocké sur cet appareil. Sauvegarde automatique toutes les 5 minutes ; récupération à l'ouverture si la case est cochée.</p>
+          <p class="aide">Jeton « fine-grained » limité au dépôt (Contents : Read and write), stocké sur cet appareil. Sauvegarde automatique toutes les 5 minutes si la case est cochée, uniquement lorsque les tâches ont changé ; récupération à l'ouverture si la case est cochée.</p>
           <label style="margin-top:14px">Réinitialiser</label>
           <button id="btn-raz" class="btn-danger-plein">Effacer toutes les données</button>
           <p class="aide">Supprime définitivement toutes les données et réglages de cet appareil. Opération irréversible.</p>
