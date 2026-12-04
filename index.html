@@ -228,8 +228,8 @@
           <h3>Réglages</h3>
           <label>Thème de l'interface</label>
           <div class="choix-theme" id="choix-theme">
-            <button data-theme-pref="light">Clair</button>
             <button data-theme-pref="dark">Sombre</button>
+            <button data-theme-pref="light">Clair</button>
             <button data-theme-pref="system">Système</button>
           </div>
           <label style="margin-top:14px">Assistant IA</label>
@@ -243,17 +243,17 @@
             <input type="password" id="ia-cle" placeholder="Clé API du fournisseur" />
           </div>
           <div class="ligne-boutons">
-            <button id="btn-reglages-ia" class="btn-primaire">Enregistrer</button>
+            <button id="btn-reglages-ia" class="btn-primaire sm">Enregistrer</button>
             <button id="btn-test-ia" class="sm">Tester</button>
           </div>
           <p class="aide">Créez une clé sur console.mistral.ai ou aistudio.google.com. La clé reste stockée uniquement sur votre appareil.</p>
-          <div id="test-ia-statut" class="ia-statut cachee"></div>
+          <div id="test-ia-statut" class="aide cachee"></div>
           <label style="margin-top:14px">Rappels d'échéance</label>
           <p class="aide">Une notification locale paraît à l'ouverture de l'application la veille et le jour même de l'échéance d'une tâche active, une seule fois par échéance.</p>
           <div class="ligne-boutons">
             <button id="btn-rappels" class="btn-primaire">Activer les rappels</button>
           </div>
-          <div id="rappels-statut" class="ia-statut cachee"></div>
+          <div id="rappels-statut" class="aide cachee"></div>
           <label style="margin-top:14px">Export et import</label>
           <div class="setlist">
             <button id="btn-export" class="setrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 17v2h16v-2"/></svg><span class="sr-t"><b>Exporter la sauvegarde</b><span>JSON complet des tâches</span></span></button>
@@ -286,7 +286,7 @@
             <button id="btn-gh-envoyer" class="btn-primaire">⬆ Envoyer</button>
             <button id="btn-gh-recuperer">⬇ Récupérer</button>
           </div>
-          <div id="gh-statut" class="ia-statut cachee"></div>
+          <div id="gh-statut" class="aide cachee"></div>
           <p class="aide">Jeton « fine-grained » limité au dépôt (Contents : Read and write), stocké sur cet appareil. Sauvegarde automatique toutes les 5 minutes si la case est cochée, uniquement lorsque les tâches ont changé ; récupération à l'ouverture si la case est cochée.</p>
           <label style="margin-top:14px">Réinitialiser</label>
           <button id="btn-raz" class="btn-danger-plein">Effacer toutes les données</button>
