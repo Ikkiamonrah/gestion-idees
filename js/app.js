@@ -7,7 +7,9 @@
    préférences de thème dark/light/system (avec migration), bouton compact .sm. */
 /* v1.0.77 : accessibilité des fenêtres (aria, focus), fermeture par Échap,
    bandeau de mise à jour, réduction des animations. */
-var VERSION = "1.0.77";
+/* v1.0.78 : migration de l'ancien stockage, la numérotation ne court-circuite
+   plus l'archivage des annulées (alignement sur la correction v1.1.0). */
+var VERSION = "1.0.78";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -111,7 +113,11 @@ function chargerDonnees() {
       idees = liste.map(function (i) {
         return completer(i);
       });
-      if (numeroterIdees() || archiverAnnulees()) sauvegarder();
+      /* v1.0.78 : la numérotation ne court-circuite plus l'archivage
+         des annulées lors de la migration de l'ancien stockage. */
+      var migreNums = numeroterIdees();
+      var migreArchs = archiverAnnulees();
+      if (migreNums || migreArchs) sauvegarder();
       return;
     }
   } catch (e) { /* stockage indisponible */ }
