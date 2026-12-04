@@ -255,6 +255,9 @@ button:disabled { opacity: .5; }
 .ligne-boutons button.btn-danger { color: var(--del); background: none; border: none; box-shadow: none;
   font-size: 13px; font-weight: 400; padding: 4px 12px 4px 0; cursor: pointer; }
 .ligne-boutons { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+/* v1.0.87 : boutons GitHub pleine largeur, alignés sur les deux autres applications
+   (la règle flex: 1 de la barre de navigation ne s'applique pas aux rangées de boutons). */
+#btn-gh-envoyer, #btn-gh-recuperer { flex: 1; }
 
 /* v1.0.57 : ligne à cocher « Récupérer à l'ouverture » de la carte
    Synchronisation GitHub. v1.0.84 : case 18 px et libellé 14 px au

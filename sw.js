@@ -3,8 +3,8 @@
    Le nom du cache porte le numéro de version de l'application : les deux
    numéros avancent désormais ensemble (voir VERSION dans js/app.js). */
 
-const CACHE = "gestion-taches-1.0.86";
-const NOTES = "Réglages GitHub : jeton, boutons Envoyer/Récupérer et aide au standard commun.";
+const CACHE = "gestion-taches-1.0.87";
+const NOTES = "Réglages GitHub : boutons Envoyer et Récupérer en pleine largeur, identiques dans les trois applications.";
 
 const ASSETS = [
   "./",
