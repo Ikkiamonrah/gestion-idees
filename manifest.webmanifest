@@ -8,6 +8,18 @@
   "display": "standalone",
   "background_color": "#0b0d14",
   "theme_color": "#0b0d14",
+  "shortcuts": [
+    {
+      "name": "Nouvelle tâche",
+      "url": "./?vue=ajouter",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Vue Kanban",
+      "url": "./?vue=kanban",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ],
   "icons": [
     {
       "src": "icons/icon.svg",
