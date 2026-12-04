@@ -9,7 +9,8 @@
    bandeau de mise à jour, réduction des animations. */
 /* v1.0.78 : migration de l'ancien stockage, la numérotation ne court-circuite
    plus l'archivage des annulées (alignement sur la correction v1.1.0). */
-var VERSION = "1.0.78";
+/* v1.0.79 : carte de mise à jour enrichie (versions d’origine et cible, notes de version, choix Plus tard). */
+var VERSION = "1.0.79";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
