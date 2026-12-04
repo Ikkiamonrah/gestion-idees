@@ -13,7 +13,8 @@
 /* v1.0.80 : carte de mise à jour : terminologie « Mise à jour effectuée », saut de version et nouveautés mis en avant. */
 /* v1.0.81 : harmonisation interne, la liste de préchargement du service worker s'appelle ASSETS comme dans les deux autres applications. */
 /* v1.0.82 : raccourcis d'application (manifeste, ?vue= ouvre la vue demandée) et indicateur « hors ligne » dans le pied de page. */
-var VERSION = "1.0.82";
+/* v1.0.83 : sauvegarde GitHub automatique harmonisée avec les deux autres applications : option « Sauvegarde auto (5 min) » dans les Réglages (active par défaut), envoi uniquement si les tâches ont changé. */
+var VERSION = "1.0.83";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -1777,6 +1778,7 @@ function remplirReglages() {
   $("gh-fichier").value = cfgGh.fichier || "taches.json";
   $("gh-jeton").value = cfgGh.jeton || "";
   $("gh-auto").checked = !!cfgGh.auto;
+  $("gh-sauvegarde-auto").checked = cfgGh.sauvegardeAuto !== false;
   if (cfgGh.dernierEnvoi) statutGh("Dernier envoi GitHub : " + formaterDate(cfgGh.dernierEnvoi) + ".");
   $("apropos").textContent = "Gestion des tâches · version " + VERSION + " · application web progressive autonome.";
   /* v1.0.66 : carte Rappels d'échéance, statut des notifications. */
@@ -2232,11 +2234,13 @@ function lireChampsGh() {
     depot: $("gh-depot").value.trim(),
     fichier: $("gh-fichier").value.trim() || "taches.json",
     jeton: $("gh-jeton").value.trim(),
-    auto: $("gh-auto").checked
+    auto: $("gh-auto").checked,
+    sauvegardeAuto: $("gh-sauvegarde-auto").checked
   };
   var preced = lireConfigGh();
   if (preced.dernierSha) c.dernierSha = preced.dernierSha;
   if (preced.dernierEnvoi) c.dernierEnvoi = preced.dernierEnvoi;
+  if (preced.dernierContenu) c.dernierContenu = preced.dernierContenu;
   ecrireConfigGh(c);
   return c;
 }
@@ -2264,12 +2268,19 @@ function envoyerGh(auto) {
     if (!auto) statutGh("Renseignez propriétaire, dépôt et jeton.");
     return;
   }
+  /* v1.0.83 : la sauvegarde automatique respecte la case des Réglages
+     (active par défaut pour conserver le comportement existant) et n'envoie
+     que si les tâches ont changé depuis le dernier envoi (pas de commit
+     toutes les 5 minutes sans modification). */
+  if (auto && c.sauvegardeAuto === false) return;
+  var contenu = b64EncoderGh(JSON.stringify({ version: VERSION, taches: idees }, null, 2));
+  if (auto && c.dernierContenu === contenu) return;
   if (!auto) statutGh("Envoi en cours…");
   return lireDistantGh(c).then(function (fichier) {
     var corps = {
       message: "Gestion des tâches · " + new Date().toISOString() + " · version " + VERSION,
       branch: "main",
-      content: b64EncoderGh(JSON.stringify({ version: VERSION, taches: idees }, null, 2))
+      content: contenu
     };
     if (fichier && fichier.sha) corps.sha = fichier.sha;
     return fetch(urlGh(c), {
@@ -2282,6 +2293,7 @@ function envoyerGh(auto) {
     }).then(function (rep) {
       c.dernierSha = rep.content.sha;
       c.dernierEnvoi = new Date().toISOString();
+      c.dernierContenu = contenu;
       ecrireConfigGh(c);
       statutGh(auto
         ? "Sauvegarde GitHub automatique effectuée (" + formaterDate(c.dernierEnvoi) + ")."
@@ -2321,7 +2333,8 @@ function recupererGh(auto) {
 
 /* v1.0.57 : sauvegarde GitHub automatique toutes les 5 minutes ; la boucle
    se réarme sans fin et reste silencieuse tant que la carte n'est pas
-   configurée. */
+   configurée. v1.0.83 : envoi seulement si la case « Sauvegarde auto » n'est
+   pas décochée et si les tâches ont changé depuis le dernier envoi. */
 function planifierSauvegardeGh() {
   setTimeout(function () {
     envoyerGh(true);
@@ -2623,6 +2636,7 @@ function brancherEvenements() {
   $("btn-gh-envoyer").addEventListener("click", function () { envoyerGh(false); });
   $("btn-gh-recuperer").addEventListener("click", function () { recupererGh(false); });
   $("gh-auto").addEventListener("change", lireChampsGh);
+  $("gh-sauvegarde-auto").addEventListener("change", lireChampsGh);
   /* v1.0.66 : rappels d'échéance, activation depuis les Réglages et
      contrôle à chaque retour sur l'application. */
   $("btn-rappels").addEventListener("click", activerRappels);
