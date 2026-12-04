@@ -10,7 +10,8 @@
 /* v1.0.78 : migration de l'ancien stockage, la numérotation ne court-circuite
    plus l'archivage des annulées (alignement sur la correction v1.1.0). */
 /* v1.0.79 : carte de mise à jour enrichie (versions d’origine et cible, notes de version, choix Plus tard). */
-var VERSION = "1.0.79";
+/* v1.0.80 : carte de mise à jour : terminologie « Mise à jour effectuée », saut de version et nouveautés mis en avant. */
+var VERSION = "1.0.80";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
