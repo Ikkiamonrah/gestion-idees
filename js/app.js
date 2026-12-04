@@ -17,7 +17,8 @@
 /* v1.0.84 : harmonisation visuelle des Réglages avec les deux autres applications : titre, libellés, sélecteur de thème, cases à cocher, statuts et listes au standard commun. */
 /* v1.0.85 : carte de mise à jour : boutons « Plus tard » et « Recharger » au standard visuel des deux autres applications (compacts, alignés à droite). */
 /* v1.0.86 : section GitHub des réglages au standard commun : placeholder du jeton, icônes des boutons Envoyer/Récupérer et texte d'aide harmonisés. */
-var VERSION = "1.0.86";
+/* v1.0.87 : boutons Envoyer et Récupérer de la section GitHub en pleine largeur, identiques aux deux autres applications. */
+var VERSION = "1.0.87";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
