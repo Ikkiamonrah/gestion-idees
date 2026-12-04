@@ -14,7 +14,8 @@
 /* v1.0.81 : harmonisation interne, la liste de préchargement du service worker s'appelle ASSETS comme dans les deux autres applications. */
 /* v1.0.82 : raccourcis d'application (manifeste, ?vue= ouvre la vue demandée) et indicateur « hors ligne » dans le pied de page. */
 /* v1.0.83 : sauvegarde GitHub automatique harmonisée avec les deux autres applications : option « Sauvegarde auto (5 min) » dans les Réglages (active par défaut), envoi uniquement si les tâches ont changé. */
-var VERSION = "1.0.83";
+/* v1.0.84 : harmonisation visuelle des Réglages avec les deux autres applications : titre, libellés, sélecteur de thème, cases à cocher, statuts et listes au standard commun. */
+var VERSION = "1.0.84";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
