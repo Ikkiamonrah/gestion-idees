@@ -3,8 +3,8 @@
    Le nom du cache porte le numéro de version de l'application : les deux
    numéros avancent désormais ensemble (voir VERSION dans js/app.js). */
 
-const CACHE = "gestion-taches-1.0.84";
-const NOTES = "Harmonisation visuelle des réglages : titre, libellés, sélecteur de thème, cases à cocher et listes au standard commun.";
+const CACHE = "gestion-taches-1.0.85";
+const NOTES = "Carte de mise à jour : boutons Plus tard et Recharger au standard visuel des deux autres applications.";
 
 const ASSETS = [
   "./",

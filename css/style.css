@@ -611,4 +611,11 @@ select.mini { font-size: 12.5px; padding: 8px 22px 8px 9px; margin: 0; width: au
 .carte-maj .maj-notes { margin: 0; line-height: 1.6; font-size: 14px; }
 .carte-maj .maj-boutons { display: flex; gap: 10px; justify-content: flex-end; }
 .carte-maj button { padding: 8px 14px; }
+/* v1.0.85 : boutons de la carte de mise à jour alignés sur le standard des deux
+   autres applications : « Plus tard » en bouton secondaire compact, « Recharger »
+   compact, tous deux à droite (neutralise la règle button globale de la navigation,
+   qui étirait les deux boutons sur toute la largeur). */
+.carte-maj .maj-boutons button { flex: 0 0 auto; flex-direction: row; }
+.carte-maj #btn-plus-tard { background: var(--btnsec); color: var(--btnsectx); border: 1px solid var(--line);
+  box-shadow: none; border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
