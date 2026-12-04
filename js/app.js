@@ -11,7 +11,8 @@
    plus l'archivage des annulées (alignement sur la correction v1.1.0). */
 /* v1.0.79 : carte de mise à jour enrichie (versions d’origine et cible, notes de version, choix Plus tard). */
 /* v1.0.80 : carte de mise à jour : terminologie « Mise à jour effectuée », saut de version et nouveautés mis en avant. */
-var VERSION = "1.0.80";
+/* v1.0.81 : harmonisation interne, la liste de préchargement du service worker s'appelle ASSETS comme dans les deux autres applications. */
+var VERSION = "1.0.81";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
