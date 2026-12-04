@@ -12,7 +12,8 @@
 /* v1.0.79 : carte de mise à jour enrichie (versions d’origine et cible, notes de version, choix Plus tard). */
 /* v1.0.80 : carte de mise à jour : terminologie « Mise à jour effectuée », saut de version et nouveautés mis en avant. */
 /* v1.0.81 : harmonisation interne, la liste de préchargement du service worker s'appelle ASSETS comme dans les deux autres applications. */
-var VERSION = "1.0.81";
+/* v1.0.82 : raccourcis d'application (manifeste, ?vue= ouvre la vue demandée) et indicateur « hors ligne » dans le pied de page. */
+var VERSION = "1.0.82";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -2448,6 +2449,13 @@ function basculerCaseDescription(id, index) {
   rendre();
 }
 
+/* v1.0.82 : indicateur « hors ligne » du pied de page, mis à jour sur les
+   événements online/offline du navigateur. */
+function majEtatConnexion() {
+  var el = $("pied-connexion");
+  if (el) el.style.display = navigator.onLine ? "none" : "inline";
+}
+
 function brancherEvenements() {
   $("nav").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-vue]");
@@ -2621,6 +2629,18 @@ function brancherEvenements() {
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden) verifierRappels();
   });
+  /* v1.0.82 : indicateur hors ligne du pied de page, toasts de transition
+     et reprise de la synchronisation GitHub au retour du réseau. */
+  majEtatConnexion();
+  window.addEventListener("online", function () {
+    majEtatConnexion();
+    montrerToast("Connexion rétablie.");
+    recupererGh(true);
+  });
+  window.addEventListener("offline", function () {
+    majEtatConnexion();
+    montrerToast("Connexion perdue. Les saisies restent enregistrées sur cet appareil.");
+  });
 }
 
 /* ---------- Démarrage ---------- */
@@ -2640,3 +2660,8 @@ planifierSauvegardeGh();
 $("pied-version").textContent = "Gestion des tâches · version " + VERSION;
 majPiedSauvegarde();
 rendre();
+/* v1.0.82 : raccourcis d'application (manifeste) : ?vue= ouvre directement la vue demandée. */
+(function () {
+  var vueDemandee = new URLSearchParams(location.search).get("vue");
+  if (["idees", "ajouter", "kanban", "archive", "statistiques", "ia"].indexOf(vueDemandee) !== -1) changerVue(vueDemandee);
+})();
