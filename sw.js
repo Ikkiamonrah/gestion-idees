@@ -3,10 +3,10 @@
    Le nom du cache porte le numéro de version de l'application : les deux
    numéros avancent désormais ensemble (voir VERSION dans js/app.js). */
 
-const CACHE = "gestion-taches-1.0.80";
-const NOTES = "Carte de mise à jour : terminologie « Mise à jour effectuée », saut de version et nouveautés mis en avant.";
+const CACHE = "gestion-taches-1.0.81";
+const NOTES = "Harmonisation interne : liste de préchargement du service worker renommée ASSETS.";
 
-const RESSOURCES = [
+const ASSETS = [
   "./",
   "./index.html",
   "./css/style.css",
@@ -24,7 +24,7 @@ const RESSOURCES = [
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE)
-      .then((cache) => Promise.allSettled(RESSOURCES.map((r) => cache.add(r))))
+      .then((cache) => Promise.allSettled(ASSETS.map((r) => cache.add(r))))
       .then(() => self.skipWaiting())
   );
 });
