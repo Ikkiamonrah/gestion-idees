@@ -23,8 +23,8 @@ Application web progressive (PWA) de gestion des tâches : saisie, numérotation
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.91 : retour en arrière, les sous-tâches des fiches archivées sont de nouveau affichées d'emblée, sans réduction du visuel
 - 1.0.90 : dans l'archive, les sous-tâches s'affichent avec le descriptif d'une tâche archivée
-- 1.0.89 : les sous-tâches sont masquées sur les fiches des tâches archivées
 
 ## Installation
 

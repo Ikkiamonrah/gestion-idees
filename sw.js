@@ -1,5 +1,5 @@
-const CACHE = "gestion-taches-1.0.90";
-const NOTES = "Archive : les sous-tâches s'affichent avec le descriptif d'une tâche archivée.";
+const CACHE = "gestion-taches-1.0.91";
+const NOTES = "Archive : les sous-tâches des fiches archivées sont de nouveau affichées d'emblée, sans réduction du visuel.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icons/icon.svg", "./icons/favicon.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
