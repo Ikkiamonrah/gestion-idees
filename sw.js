@@ -1,5 +1,5 @@
-const CACHE = "gestion-taches-1.0.93";
-const NOTES = "Statistiques : écart vertical uniformisé, la tuile des compteurs respecte l'espacement de 16 px commun à toutes les zones.";
+const CACHE = "gestion-taches-1.0.94";
+const NOTES = "Archive : le descriptif et les sous-tâches d'une fiche sont masqués d'emblée, le bouton « Découvrir le descriptif » révèle l'un et l'autre.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icons/icon.svg", "./icons/favicon.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

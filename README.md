@@ -13,7 +13,7 @@ Application web progressive (PWA) de gestion des tâches : saisie, numérotation
 - Liste des tâches : changement de statut direct, sous-tâches cochables sur les fiches, tri et filtres (statut, catégorie, priorité, échéance, recherche plein texte)
 - Duplication d'une tâche depuis la liste ou l'archive : copie active et nouvelle, datée du jour, sous-tâches rendues à faire
 - Rappels d'échéance par notification locale : à l'ouverture, la veille et le jour même de l'échéance, une seule fois par échéance (Réglages)
-- Archive des tâches terminées ou annulées : sous-tâches affichées d'emblée, descriptif masqué derrière le bouton « Découvrir le descriptif », restauration, suppression définitive, filtres propres
+- Archive des tâches terminées ou annulées : descriptif et sous-tâches masqués d'emblée, révélés ensemble par le bouton « Découvrir le descriptif », restauration, suppression définitive, filtres propres
 - Statistiques : total des tâches, actives et archivées réunis en une seule ligne explicite, suivi des actions, répartitions par statut, priorité et catégorie, top 5 des projets, tendance mensuelle sur six mois
 - Assistant IA (Mistral AI ou Google Gemini) : reformulation, plan d'action, catégorisation, analyse, indicateurs, risques, synthèse enregistrée sur la tâche et affichée sur le Kanban, récapitulatif hebdomadaire
 - Réglages : thème, fournisseur et clé IA, rappels, export et import JSON, export CSV et Excel, import CSV, synchronisation GitHub, réinitialisation
@@ -23,8 +23,8 @@ Application web progressive (PWA) de gestion des tâches : saisie, numérotation
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.94 : archive, les sous-tâches sont masquées d'emblée, le bouton « Découvrir le descriptif » révèle le descriptif et les sous-tâches ensemble
 - 1.0.93 : statistiques, l'écart vertical entre les tuiles est uniformisé, 16 px entre chaque zone
-- 1.0.92 : statistiques, les compteurs du total, des tâches actives et des tâches archivées sont réunis en une seule tuile d'une ligne, aux libellés explicites
 
 ## Installation
 
