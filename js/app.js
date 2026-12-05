@@ -33,7 +33,11 @@
    compteurs et la zone « Suivi des actions » est ramené aux 16 px
    communs aux autres tuiles (sa marge propre doublait celle du
    conteneur). */
-var VERSION = "1.0.93";
+/* v1.0.94 : dans l'archive, les sous-tâches d'une fiche sont de nouveau
+   masquées d'emblée ; le bouton « Découvrir le descriptif » révèle
+   ensemble le descriptif et les sous-tâches, et apparaît dès que l'une
+   des deux zones existe. */
+var VERSION = "1.0.94";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -595,11 +599,13 @@ function progressionSousTaches(i) {
 /* Sous-tâches affichées sur une fiche : une ligne par étape, la case
    cochable porte le rang de l'étape (data-soustache), une étape faite est
    barrée. Les cases de description sont indépendantes : leur rang est
-   porté par leur position, celles des sous-tâches par l'attribut. */
-function sousTachesCarte(i) {
+   porté par leur position, celles des sous-tâches par l'attribut.
+   v1.0.94 : sur les fiches de l'archive, la zone est masquée d'emblée
+   derrière le bouton « Découvrir le descriptif ». */
+function sousTachesCarte(i, masquee) {
   var liste = i.sousTaches || [];
   if (!liste.length) return "";
-  var html = '<div class="sous-taches">';
+  var html = '<div class="sous-taches' + (masquee ? " cachee" : "") + '">';
   for (var n = 0; n < liste.length; n++) {
     html += '<div class="sous-tache' + (liste[n].f ? " faite" : "") + '">' +
       '<span class="case' + (liste[n].f ? " cochee" : "") + '" data-soustache="' + n + '"></span>' +
@@ -889,12 +895,14 @@ function carteIdee(i, archive) {
           badgeEcheance(i, archive) +
           '<span class="badge statut ' + st.classe + '">' + st.label + '</span>' +
         '</div>' +
-        (i.description ? (archive ? '<button type="button" class="btn-discret btn-descriptif" data-action="descriptif">Découvrir le descriptif</button><div class="description cachee">' + descriptionHTML(i.description) + '</div>' : '<div class="description">' + descriptionHTML(i.description) + '</div>') : '') +
         /* v1.0.66 : étapes cochables de la tâche, sous la description.
-           v1.0.91 : retour en arrière sur v1.0.89/v1.0.90 : les
-           sous-tâches sont affichées d'emblée sur les fiches de
-           l'archive, comme sur les fiches actives. */
-        sousTachesCarte(i) +
+           v1.0.94 : sur une fiche archivée, le bouton « Découvrir le
+           descriptif » apparaît dès que la fiche porte un descriptif ou
+           des sous-tâches, et il révèle l'un et l'autre ; les deux zones
+           sont masquées d'emblée. */
+        (archive && (i.description || (i.sousTaches && i.sousTaches.length)) ? '<button type="button" class="btn-discret btn-descriptif" data-action="descriptif">Découvrir le descriptif</button>' : '') +
+        (i.description ? (archive ? '<div class="description cachee">' + descriptionHTML(i.description) + '</div>' : '<div class="description">' + descriptionHTML(i.description) + '</div>') : '') +
+        sousTachesCarte(i, archive) +
         piecesCarte(i) +
         '<div class="meta">' +
           '<span>' + echapper(i.auteur) + ' · ' + i.date + (i.dateMaj ? ' · modifiée le ' + i.dateMaj : '') + (archive && i.dateArchive ? ' · archivée le ' + i.dateArchive : '') + '</span>' +
@@ -1508,12 +1516,15 @@ function ligneMensuelle(etiquette, creees, soldes, max) {
 
 /* v1.1.0 : vue Archive réduite en hauteur : le descriptif d'une tâche
    archivée est masqué derrière le bouton « Découvrir le descriptif » ;
-   un appui ouvre ou referme le descriptif sans quitter la liste. */
+   un appui ouvre ou referme le descriptif sans quitter la liste.
+   v1.0.94 : le même bouton révèle aussi les sous-tâches de la fiche
+   (les deux zones basculent ensemble). */
 function basculerDescriptifArchive(carte) {
-  var zone = carte.querySelector(".description");
+  var zones = carte.querySelectorAll(".description, .sous-taches");
   var bouton = carte.querySelector('[data-action="descriptif"]');
-  if (!zone || !bouton) return;
-  var masquee = zone.classList.toggle("cachee");
+  if (!zones.length || !bouton) return;
+  var masquee = false;
+  for (var z = 0; z < zones.length; z++) masquee = zones[z].classList.toggle("cachee");
   bouton.textContent = masquee ? "Découvrir le descriptif" : "Masquer le descriptif";
 }
 
