@@ -14,7 +14,7 @@ Application web progressive (PWA) de gestion des tâches : saisie, numérotation
 - Duplication d'une tâche depuis la liste ou l'archive : copie active et nouvelle, datée du jour, sous-tâches rendues à faire
 - Rappels d'échéance par notification locale : à l'ouverture, la veille et le jour même de l'échéance, une seule fois par échéance (Réglages)
 - Archive des tâches terminées ou annulées : sous-tâches affichées d'emblée, descriptif masqué derrière le bouton « Découvrir le descriptif », restauration, suppression définitive, filtres propres
-- Statistiques : compteurs, suivi des actions, répartitions par statut, priorité et catégorie, top 5 des projets, tendance mensuelle sur six mois
+- Statistiques : total des tâches, actives et archivées réunis en une seule ligne explicite, suivi des actions, répartitions par statut, priorité et catégorie, top 5 des projets, tendance mensuelle sur six mois
 - Assistant IA (Mistral AI ou Google Gemini) : reformulation, plan d'action, catégorisation, analyse, indicateurs, risques, synthèse enregistrée sur la tâche et affichée sur le Kanban, récapitulatif hebdomadaire
 - Réglages : thème, fournisseur et clé IA, rappels, export et import JSON, export CSV et Excel, import CSV, synchronisation GitHub, réinitialisation
 - Application installable, fonctionne hors connexion, interface adaptative smartphone, tablette et ordinateur, notifications et confirmations internes, fermeture des fenêtres par la touche Échap
@@ -23,8 +23,8 @@ Application web progressive (PWA) de gestion des tâches : saisie, numérotation
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.92 : statistiques, les compteurs du total, des tâches actives et des tâches archivées sont réunis en une seule tuile d'une ligne, aux libellés explicites
 - 1.0.91 : retour en arrière, les sous-tâches des fiches archivées sont de nouveau affichées d'emblée, sans réduction du visuel
-- 1.0.90 : dans l'archive, les sous-tâches s'affichent avec le descriptif d'une tâche archivée
 
 ## Installation
 
