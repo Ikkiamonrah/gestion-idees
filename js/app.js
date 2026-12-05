@@ -19,7 +19,8 @@
 /* v1.0.86 : section GitHub des réglages au standard commun : placeholder du jeton, icônes des boutons Envoyer/Récupérer et texte d'aide harmonisés. */
 /* v1.0.87 : boutons Envoyer et Récupérer de la section GitHub en pleine largeur, identiques aux deux autres applications. */
 /* v1.0.88 : service worker unifié et manifeste au standard commun des trois applications (icônes PNG maskables). */
-var VERSION = "1.0.88";
+/* v1.0.89 : les sous-tâches sont masquées sur les fiches de l'archive. */
+var VERSION = "1.0.89";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -876,8 +877,11 @@ function carteIdee(i, archive) {
           '<span class="badge statut ' + st.classe + '">' + st.label + '</span>' +
         '</div>' +
         (i.description ? (archive ? '<button type="button" class="btn-discret btn-descriptif" data-action="descriptif">Découvrir le descriptif</button><div class="description cachee">' + descriptionHTML(i.description) + '</div>' : '<div class="description">' + descriptionHTML(i.description) + '</div>') : '') +
-        /* v1.0.66 : étapes cochables de la tâche, sous la description. */
-        sousTachesCarte(i) +
+        /* v1.0.66 : étapes cochables de la tâche, sous la description.
+           v1.0.89 : les sous-tâches sont masquées sur les fiches de
+           l'archive : une tâche archivée est soldée, ses étapes ne
+           servent plus au suivi. */
+        (archive ? "" : sousTachesCarte(i)) +
         piecesCarte(i) +
         '<div class="meta">' +
           '<span>' + echapper(i.auteur) + ' · ' + i.date + (i.dateMaj ? ' · modifiée le ' + i.dateMaj : '') + (archive && i.dateArchive ? ' · archivée le ' + i.dateArchive : '') + '</span>' +
