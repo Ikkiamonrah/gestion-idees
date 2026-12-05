@@ -23,8 +23,8 @@ Application web progressive (PWA) de gestion des tâches : saisie, numérotation
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.95 : archive, correction du masquage, les sous-tâches s'ouvrent et se referment réellement avec le descriptif
 - 1.0.94 : archive, les sous-tâches sont masquées d'emblée, le bouton « Découvrir le descriptif » révèle le descriptif et les sous-tâches ensemble
-- 1.0.93 : statistiques, l'écart vertical entre les tuiles est uniformisé, 16 px entre chaque zone
 
 ## Installation
 

@@ -126,6 +126,13 @@ h3 { font-size: 10.5px; color: var(--muted2); text-transform: uppercase; letter-
    fiche : une ligne par étape, case héritée des descriptions (span.case),
    étape faite barrée et estompée. */
 .sous-taches { margin-top: 6px; display: flex; flex-direction: column; gap: 3px; }
+/* v1.0.95 : la cascade laissait .sous-taches (display:flex) gagner sur
+   .cachee (display:none), déclarée plus tôt à spécificité égale : la
+   classe cachee de la zone restait sans effet et les sous-tâches des
+   fiches archivées restaient visibles. Cette règle plus spécifique
+   rétablit le masquage : la zone s'ouvre et se referme avec le
+   descriptif par le bouton « Découvrir le descriptif ». */
+.sous-taches.cachee { display: none; }
 .sous-tache { display: flex; align-items: baseline; gap: 7px; font-size: 13px; color: var(--muted); }
 .sous-tache .case { flex: 0 0 auto; transform: translateY(2px); }
 .sous-tache-texte { overflow-wrap: break-word; }

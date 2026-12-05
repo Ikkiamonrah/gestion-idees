@@ -1,5 +1,5 @@
-const CACHE = "gestion-taches-1.0.94";
-const NOTES = "Archive : le descriptif et les sous-tâches d'une fiche sont masqués d'emblée, le bouton « Découvrir le descriptif » révèle l'un et l'autre.";
+const CACHE = "gestion-taches-1.0.95";
+const NOTES = "Archive : correction du masquage des sous-tâches, la zone s'ouvre et se referme avec le descriptif par le bouton.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icons/icon.svg", "./icons/favicon.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
