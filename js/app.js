@@ -37,7 +37,11 @@
    masquées d'emblée ; le bouton « Découvrir le descriptif » révèle
    ensemble le descriptif et les sous-tâches, et apparaît dès que l'une
    des deux zones existe. */
-var VERSION = "1.0.94";
+/* v1.0.95 : correction du masquage des sous-tâches archivées : la
+   cascade donnait .sous-taches (display:flex) gagnante sur .cachee à
+   spécificité égale, la règle .sous-taches.cachee du CSS rétablit
+   l'effet du bouton « Découvrir le descriptif ». */
+var VERSION = "1.0.95";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
