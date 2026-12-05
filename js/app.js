@@ -20,7 +20,8 @@
 /* v1.0.87 : boutons Envoyer et Récupérer de la section GitHub en pleine largeur, identiques aux deux autres applications. */
 /* v1.0.88 : service worker unifié et manifeste au standard commun des trois applications (icônes PNG maskables). */
 /* v1.0.89 : les sous-tâches sont masquées sur les fiches de l'archive. */
-var VERSION = "1.0.89";
+/* v1.0.90 : dans l'archive, les sous-tâches s'affichent avec le descriptif. */
+var VERSION = "1.0.90";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -583,10 +584,10 @@ function progressionSousTaches(i) {
    cochable porte le rang de l'étape (data-soustache), une étape faite est
    barrée. Les cases de description sont indépendantes : leur rang est
    porté par leur position, celles des sous-tâches par l'attribut. */
-function sousTachesCarte(i) {
+function sousTachesCarte(i, masquee) {
   var liste = i.sousTaches || [];
   if (!liste.length) return "";
-  var html = '<div class="sous-taches">';
+  var html = '<div class="sous-taches' + (masquee ? " cachee" : "") + '">';
   for (var n = 0; n < liste.length; n++) {
     html += '<div class="sous-tache' + (liste[n].f ? " faite" : "") + '">' +
       '<span class="case' + (liste[n].f ? " cochee" : "") + '" data-soustache="' + n + '"></span>' +
@@ -876,12 +877,15 @@ function carteIdee(i, archive) {
           badgeEcheance(i, archive) +
           '<span class="badge statut ' + st.classe + '">' + st.label + '</span>' +
         '</div>' +
-        (i.description ? (archive ? '<button type="button" class="btn-discret btn-descriptif" data-action="descriptif">Découvrir le descriptif</button><div class="description cachee">' + descriptionHTML(i.description) + '</div>' : '<div class="description">' + descriptionHTML(i.description) + '</div>') : '') +
+        (i.description || (archive && (i.sousTaches || []).length) ? (archive ? '<button type="button" class="btn-discret btn-descriptif" data-action="descriptif">Découvrir le descriptif</button><div class="description cachee">' + descriptionHTML(i.description) + '</div>' : '<div class="description">' + descriptionHTML(i.description) + '</div>') : '') +
         /* v1.0.66 : étapes cochables de la tâche, sous la description.
            v1.0.89 : les sous-tâches sont masquées sur les fiches de
            l'archive : une tâche archivée est soldée, ses étapes ne
-           servent plus au suivi. */
-        (archive ? "" : sousTachesCarte(i)) +
+           servent plus au suivi.
+           v1.0.90 : dans l'archive, les sous-tâches sont rendues
+           derrière le bouton « Découvrir le descriptif » : elles
+           s'affichent et se masquent avec le descriptif. */
+        (archive ? sousTachesCarte(i, true) : sousTachesCarte(i)) +
         piecesCarte(i) +
         '<div class="meta">' +
           '<span>' + echapper(i.auteur) + ' · ' + i.date + (i.dateMaj ? ' · modifiée le ' + i.dateMaj : '') + (archive && i.dateArchive ? ' · archivée le ' + i.dateArchive : '') + '</span>' +
@@ -1496,6 +1500,10 @@ function basculerDescriptifArchive(carte) {
   var bouton = carte.querySelector('[data-action="descriptif"]');
   if (!zone || !bouton) return;
   var masquee = zone.classList.toggle("cachee");
+  /* v1.0.90 : les sous-tâches d'une fiche archivée suivent le
+     descriptif : elles s'affichent et se masquent avec lui. */
+  var taches = carte.querySelector(".sous-taches");
+  if (taches) taches.classList.toggle("cachee", masquee);
   bouton.textContent = masquee ? "Découvrir le descriptif" : "Masquer le descriptif";
 }
 
