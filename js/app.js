@@ -29,7 +29,11 @@
    et des tâches archivées sont compactés en une seule tuile d'une ligne,
    aux libellés explicites et accordés (« 12 tâches au total : 8 actives,
    4 archivées »). */
-var VERSION = "1.0.92";
+/* v1.0.93 : vue Statistiques, l'écart vertical entre la tuile des
+   compteurs et la zone « Suivi des actions » est ramené aux 16 px
+   communs aux autres tuiles (sa marge propre doublait celle du
+   conteneur). */
+var VERSION = "1.0.93";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
