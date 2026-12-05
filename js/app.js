@@ -25,7 +25,11 @@
    des fiches archivées sont de nouveau affichées d'emblée, comme sur les
    fiches actives ; le bouton « Découvrir le descriptif » redevient lié au
    seul descriptif et n'agit plus sur les sous-tâches. */
-var VERSION = "1.0.91";
+/* v1.0.92 : vue Statistiques, les compteurs du total, des tâches actives
+   et des tâches archivées sont compactés en une seule tuile d'une ligne,
+   aux libellés explicites et accordés (« 12 tâches au total : 8 actives,
+   4 archivées »). */
+var VERSION = "1.0.92";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -1349,11 +1353,16 @@ function rendreStatistiques() {
   var total = idees.length;
   var actives = idees.filter(function (i) { return !i.archivee; });
   var archivees = total - actives.length;
-  var carte = function (n, l) { return '<div class="carte stat" style="cursor:default"><div class="nombre">' + n + '</div><div class="libelle">' + l + '</div></div>'; };
+  /* v1.0.92 : les trois compteurs (total, actives, archivées) sont
+     compactés en une seule tuile sur une ligne, aux libellés explicites ;
+     l'accord suit le nombre (singulier uniquement pour 1). */
+  var accord = function (n, mot) { return mot + (n === 1 ? "" : "s"); };
   $("stat-cartes").innerHTML =
-    carte(total, "Total") +
-    carte(actives.length, "Actives") +
-    carte(archivees, "Archivées");
+    '<div class="carte stat" style="cursor:default"><div>' +
+    '<span class="nombre">' + total + '</span> <span class="libelle">' + accord(total, "tâche") + ' au total :</span>' +
+    ' <span class="nombre">' + actives.length + '</span> <span class="libelle">' + accord(actives.length, "active") + ',</span>' +
+    ' <span class="nombre">' + archivees + '</span> <span class="libelle">' + accord(archivees, "archivée") + '</span>' +
+    '</div></div>';
 
   /* Suivi des actions : en cours vs archivées, avec parts en pourcentage. */
   var pctEnCours = total > 0 ? Math.round(actives.length / total * 100) : 0;
