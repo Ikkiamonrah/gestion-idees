@@ -443,6 +443,10 @@ select.mini { font-size: 12.5px; padding: 8px 22px 8px 9px; margin: 0; width: au
 #vue-statistiques .ligne-graph { margin-bottom: 0; gap: 10px; padding: 5px 0; }
 #vue-statistiques .barre-piste { height: 10px; border-radius: 5px; }
 #vue-statistiques .cartes-ligne { margin-bottom: 16px; }
+/* v1.0.93 : la tuile des compteurs ne porte plus de marge propre, sinon
+   son écart avec la zone « Suivi des actions » doublait celui des autres
+   tuiles ; 16 px uniformes entre chaque zone (intention v1.0.37). */
+#vue-statistiques .cartes-ligne .carte { margin-bottom: 0; }
 #vue-statistiques .grille-2 { margin-bottom: 16px; }
 #vue-statistiques .grille-2 .carte { margin-bottom: 0; }
 

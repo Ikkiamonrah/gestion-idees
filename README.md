@@ -23,8 +23,8 @@ Application web progressive (PWA) de gestion des tâches : saisie, numérotation
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.93 : statistiques, l'écart vertical entre les tuiles est uniformisé, 16 px entre chaque zone
 - 1.0.92 : statistiques, les compteurs du total, des tâches actives et des tâches archivées sont réunis en une seule tuile d'une ligne, aux libellés explicites
-- 1.0.91 : retour en arrière, les sous-tâches des fiches archivées sont de nouveau affichées d'emblée, sans réduction du visuel
 
 ## Installation
 

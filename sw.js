@@ -1,5 +1,5 @@
-const CACHE = "gestion-taches-1.0.92";
-const NOTES = "Statistiques : le total des tâches, le nombre d'actives et d'archivées sont réunis en une seule tuile d'une ligne, aux libellés explicites.";
+const CACHE = "gestion-taches-1.0.93";
+const NOTES = "Statistiques : écart vertical uniformisé, la tuile des compteurs respecte l'espacement de 16 px commun à toutes les zones.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icons/icon.svg", "./icons/favicon.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
