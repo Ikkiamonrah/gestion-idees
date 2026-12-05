@@ -13,7 +13,7 @@ Application web progressive (PWA) de gestion des tâches : saisie, numérotation
 - Liste des tâches : changement de statut direct, sous-tâches cochables sur les fiches, tri et filtres (statut, catégorie, priorité, échéance, recherche plein texte)
 - Duplication d'une tâche depuis la liste ou l'archive : copie active et nouvelle, datée du jour, sous-tâches rendues à faire
 - Rappels d'échéance par notification locale : à l'ouverture, la veille et le jour même de l'échéance, une seule fois par échéance (Réglages)
-- Archive des tâches terminées ou annulées : descriptif et sous-tâches masqués derrière un bouton, restauration, suppression définitive, filtres propres
+- Archive des tâches terminées ou annulées : sous-tâches affichées d'emblée, descriptif masqué derrière le bouton « Découvrir le descriptif », restauration, suppression définitive, filtres propres
 - Statistiques : compteurs, suivi des actions, répartitions par statut, priorité et catégorie, top 5 des projets, tendance mensuelle sur six mois
 - Assistant IA (Mistral AI ou Google Gemini) : reformulation, plan d'action, catégorisation, analyse, indicateurs, risques, synthèse enregistrée sur la tâche et affichée sur le Kanban, récapitulatif hebdomadaire
 - Réglages : thème, fournisseur et clé IA, rappels, export et import JSON, export CSV et Excel, import CSV, synchronisation GitHub, réinitialisation
