@@ -1,5 +1,5 @@
-const CACHE = "gestion-taches-1.0.95";
-const NOTES = "Archive : correction du masquage des sous-tâches, la zone s'ouvre et se referme avec le descriptif par le bouton.";
+const CACHE = "gestion-taches-1.0.96";
+const NOTES = "Tâches récurrentes : chaque semaine, deux semaines ou chaque mois, l'occurrence suivante est créée automatiquement à la mise en Terminée.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icons/icon.svg", "./icons/favicon.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

@@ -6,7 +6,7 @@ Application web progressive (PWA) de gestion des tâches : saisie, numérotation
 
 ## Fonctionnalités
 
-- Saisie d'une tâche : titre, description mise en forme, sous-tâches cochables, catégorie, projet, auteur, priorité, échéance facultative, pièces jointes (photos compactées et fichiers, cinq maximum)
+- Saisie d'une tâche : titre, description mise en forme, sous-tâches cochables, catégorie, projet, auteur, priorité, échéance facultative, récurrence facultative (chaque semaine, toutes les deux semaines, chaque mois), pièces jointes (photos compactées et fichiers, cinq maximum)
 - Numérotation lisible et stable de chaque tâche (format AAAA-NNN, exemple 2026-001), attribuée une seule fois, incluse dans la recherche
 - Statuts : Nouvelle, En cours, Stand-by, En retard ; Terminée et Annulée archivent la tâche
 - Vue Kanban : colonnes par statut, fiches compactes, synthèse IA sous le titre, progression des sous-tâches, badge d'échéance, filtres rapides, déplacement d'une fiche par appui long et glissement
@@ -23,8 +23,8 @@ Application web progressive (PWA) de gestion des tâches : saisie, numérotation
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.96 : tâches récurrentes (chaque semaine, deux semaines, chaque mois), occurrence suivante créée automatiquement à la mise en Terminée, badge sur les fiches
 - 1.0.95 : archive, correction du masquage, les sous-tâches s'ouvrent et se referment réellement avec le descriptif
-- 1.0.94 : archive, les sous-tâches sont masquées d'emblée, le bouton « Découvrir le descriptif » révèle le descriptif et les sous-tâches ensemble
 
 ## Installation
 
