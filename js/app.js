@@ -41,7 +41,14 @@
    cascade donnait .sous-taches (display:flex) gagnante sur .cachee à
    spécificité égale, la règle .sous-taches.cachee du CSS rétablit
    l'effet du bouton « Découvrir le descriptif ». */
-var VERSION = "1.0.95";
+/* v1.0.96 : tâches récurrentes — récurrence choisie à la saisie et à
+   l'édition (aucune, chaque semaine, toutes les deux semaines, chaque
+   mois) ; une tâche récurrente passée en Terminée crée automatiquement
+   l'occurrence suivante, échéance recalculée depuis l'échéance terminée
+   (ou la date du jour) et sous-tâches rendues à faire ; badge ↻ sur les
+   fiches de la liste et du Kanban ; une tâche annulée ou supprimée
+   n'engendre aucune occurrence. */
+var VERSION = "1.0.96";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -60,6 +67,15 @@ var STATUTS = [
   { id: "retard", label: "En retard", classe: "statut-retard" },
   { id: "acceptee", label: "Annulée", classe: "statut-acceptee" },
   { id: "soldee", label: "Terminée", classe: "statut-soldee" }
+];
+
+/* v1.0.96 : récurrences d'une tâche ; la valeur vide signifie « sans
+   récurrence », « court » est le libellé du badge de fiche. */
+var RECURRENCES = [
+  { id: "", label: "Sans récurrence", court: "" },
+  { id: "hebdo", label: "Chaque semaine", court: "semaine" },
+  { id: "2sem", label: "Toutes les deux semaines", court: "2 semaines" },
+  { id: "mensuel", label: "Chaque mois", court: "mois" }
 ];
 
 var PRIORITES = [
@@ -254,6 +270,8 @@ function completer(i) {
     /* v1.0.66 : échéance facultative (AAAA-MM-JJ) et sous-tâches
        cochables de la tâche ; vides pour les données anciennes. */
     echeance: /^\d{4}-\d{2}-\d{2}$/.test(i.echeance || "") ? i.echeance : "",
+    /* v1.0.96 : récurrence (vide pour les données anciennes). */
+    recurrence: (i.recurrence === "hebdo" || i.recurrence === "2sem" || i.recurrence === "mensuel") ? i.recurrence : "",
     sousTaches: (Array.isArray(i.sousTaches) ? i.sousTaches : []).map(function (s) {
       return { t: String((s && s.t) || "").trim(), f: !!(s && s.f) };
     }).filter(function (s) { return s.t; }),
@@ -578,6 +596,15 @@ function badgeEcheance(i, archive) {
     i.echeance.slice(8, 10) + "/" + i.echeance.slice(5, 7) + "</span>";
 }
 
+/* v1.0.96 : badge de récurrence (↻) sur les fiches de la liste et du
+   Kanban, avec le libellé complet en infobulle. */
+function badgeRecurrence(i) {
+  if (!i.recurrence) return "";
+  var r = RECURRENCES.filter(function (x) { return x.id === i.recurrence; })[0];
+  if (!r) return "";
+  return '<span class="badge recurrence" title="Tâche récurrente : ' + r.label.toLowerCase() + '">↻ ' + r.court + '</span>';
+}
+
 /* Filtre d'échéance : toutes, dépassée (avant aujourd'hui), aujourd'hui,
    cette semaine (aujourd'hui à aujourd'hui + 6 jours), sans échéance. */
 function tacheDansEcheance(i, filtre) {
@@ -897,6 +924,8 @@ function carteIdee(i, archive) {
           (i.categorie ? '<span class="badge">' + echapper(i.categorie) + '</span>' : '') +
           /* v1.0.66 : badge d'échéance, rouge quand elle est dépassée. */
           badgeEcheance(i, archive) +
+          /* v1.0.96 : badge de récurrence. */
+          badgeRecurrence(i) +
           '<span class="badge statut ' + st.classe + '">' + st.label + '</span>' +
         '</div>' +
         /* v1.0.66 : étapes cochables de la tâche, sous la description.
@@ -991,6 +1020,8 @@ function carteKanban(i) {
            dépassée) sur la fiche du Kanban. */
         (progression.total ? '<span class="badge sous-taches-badge">' + progression.faites + "/" + progression.total + '</span>' : '') +
         badgeEcheance(i, false) +
+        /* v1.0.96 : badge de récurrence sur la fiche du Kanban. */
+        badgeRecurrence(i) +
       '</div>' +
       '<div class="kanban-meta">' + echapper(i.auteur) + ' · ' + i.date + '</div>' +
     '</div>'
@@ -1173,7 +1204,9 @@ function ajouterIdee() {
     date: aujourdhui(),
     /* v1.0.66 : échéance facultative et sous-tâches de la saisie. */
     echeance: $("echeance").value,
-    sousTaches: lireSousTaches($("sous-taches").value)
+    sousTaches: lireSousTaches($("sous-taches").value),
+    /* v1.0.96 : récurrence de la tâche. */
+    recurrence: $("recurrence").value
   }));
   idees[0].pieces = piecesNouvelles.slice();
   sauvegarder();
@@ -1184,6 +1217,7 @@ function ajouterIdee() {
   $("description").innerHTML = "";
   $("priorite").value = "normale";
   $("echeance").value = "";
+  $("recurrence").value = "";
   $("sous-taches").value = "";
   piecesNouvelles.length = 0;
   rendreZonePieces("liste-pieces", piecesNouvelles, "pieces-message");
@@ -1192,9 +1226,51 @@ function ajouterIdee() {
   if (vue === "ajouter") changerVue("idees");
 }
 
+/* v1.0.96 : occurrence suivante d'une tâche récurrente terminée. La
+   nouvelle échéance part de l'échéance terminée si elle est valide, sinon
+   de la date du jour, décalée de la période ; la copie redevient active
+   et nouvelle avec un numéro frais, ses sous-tâches sont rendues à faire
+   et la récurrence se propage ; pièces jointes et description sont
+   conservées comme à la duplication. */
+function creerOccurrenceSuivante(i) {
+  var r = RECURRENCES.filter(function (x) { return x.id === i.recurrence; })[0];
+  if (!r) return;
+  var base = echeanceValide(i.echeance) ? i.echeance : aujourdhui();
+  var d = new Date(base + "T12:00");
+  if (i.recurrence === "hebdo") d.setDate(d.getDate() + 7);
+  else if (i.recurrence === "2sem") d.setDate(d.getDate() + 14);
+  else d.setMonth(d.getMonth() + 1);
+  var deux = function (n) { return (n < 10 ? "0" : "") + n; };
+  var prochaine = d.getFullYear() + "-" + deux(d.getMonth() + 1) + "-" + deux(d.getDate());
+  idees.unshift(completer({
+    id: nouvelId(),
+    titre: i.titre,
+    description: i.description,
+    categorie: i.categorie,
+    projet: i.projet || "",
+    numero: prochainNumero(aujourdhui().slice(0, 4)),
+    auteur: i.auteur,
+    statut: "nouvelle",
+    priorite: i.priorite,
+    recurrence: i.recurrence,
+    date: aujourdhui(),
+    dateMaj: "",
+    archivee: false,
+    dateArchive: "",
+    echeance: prochaine,
+    sousTaches: (i.sousTaches || []).map(function (s) { return { t: s.t, f: false }; }),
+    pieces: (i.pieces || []).slice()
+  }));
+  montrerToast("Tâche récurrente (" + r.label.toLowerCase() + ") : occurrence suivante créée, échéance le " +
+    prochaine.slice(8, 10) + "/" + prochaine.slice(5, 7) + ".");
+}
+
 function archiver(id) {
   var i = trouver(id);
   if (!i) return;
+  /* v1.0.96 : seule la mise en Terminée engendre l'occurrence suivante ;
+     la récurrence d'une tâche annulée ou supprimée s'arrête net. */
+  if (i.recurrence) creerOccurrenceSuivante(i);
   i.archivee = true;
   i.statut = "soldee";
   i.dateArchive = aujourdhui();
@@ -1294,6 +1370,8 @@ function ouvrirEdition(id) {
   $("edit-categorie").value = i.categorie;
   $("edit-projet").value = i.projet || "";
   $("edit-priorite").value = i.priorite;
+  /* v1.0.96 : récurrence dans la fenêtre de modification. */
+  $("edit-recurrence").value = i.recurrence || "";
   remplirStatutsEdition(i);
   /* v1.0.66 : échéance et sous-tâches dans la fenêtre de modification. */
   $("edit-echeance").value = echeanceValide(i.echeance) ? i.echeance : "";
@@ -1322,6 +1400,8 @@ function enregistrerEdition() {
   i.categorie = $("edit-categorie").value.trim();
   i.projet = $("edit-projet").value.trim();
   i.priorite = $("edit-priorite").value;
+  /* v1.0.96 : récurrence enregistrée avec la fiche. */
+  i.recurrence = $("edit-recurrence").value;
   i.statut = $("edit-statut").value;
   i.description = lireEditeur($("edit-description"));
   /* v1.0.66 : échéance et sous-tâches enregistrées avec la fiche. */
