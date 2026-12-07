@@ -257,6 +257,24 @@ h3 { font-size: 10.5px; color: var(--muted2); text-transform: uppercase; letter-
 .statut-nouvelle, .prio-normale { background: rgba(139, 92, 246, 0.15); color: var(--accenttx); }
 .statut-soldee, .prio-basse { background: var(--input); color: var(--muted2); }
 
+/* = v1.0.101 : Vue Aujourd'hui = */
+/* Groupes disjoints du point d'entrée d'action : titre de groupe en
+   petites capitales colorées par nature (retard rouge, jour accent,
+   démarrage orange, en cours bleu), compteur en badge discret, fiches
+   usuelles en dessous. */
+.auj-groupe { margin-bottom: 6px; }
+.auj-titre { font-size: 12.5px; font-weight: 700; margin: 14px 0 8px; padding: 0 2px;
+  text-transform: uppercase; letter-spacing: .4px; }
+.auj-compte { display: inline-block; min-width: 20px; padding: 1px 7px; margin-left: 6px;
+  border-radius: 10px; background: var(--input); color: var(--muted2);
+  font-size: 11px; font-weight: 600; text-align: center; }
+.auj-retard .auj-titre { color: var(--del); }
+.auj-retard .auj-compte { background: rgba(239, 68, 68, 0.15); color: var(--del); }
+.auj-jour .auj-titre { color: var(--accent); }
+.auj-jour .auj-compte { background: rgba(139, 92, 246, 0.15); color: var(--accenttx); }
+.auj-demarrage .auj-titre { color: #f97316; }
+.auj-cours .auj-titre { color: #2563eb; }
+
 /* = Collection Vinyle : input / select / textarea / label = */
 input, select, textarea { width: 100%; background: var(--input); border: 1px solid var(--line);
   color: var(--fg); border-radius: 11px; padding: 11px 12px; font-size: 15px; margin-bottom: 10px; outline: none; }

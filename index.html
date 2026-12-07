@@ -29,6 +29,10 @@
   </header>
 
   <nav class="nav" id="nav">
+    <button data-vue="aujourd'hui">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+      <span>Aujourd'hui</span>
+    </button>
     <button data-vue="idees" class="act">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.4 8.8a5.4 5.4 0 0 0-10.8 0c0 2.1 1.1 3.2 2 4.2.6.8 1 1.5 1 2.4h4.8c0-.9.4-1.6 1-2.4.9-1 2-2.1 2-4.2z"/><path d="M9.3 17.9h5.4"/><path d="M10.3 20.7h3.4"/></svg>
       <span>Tâches</span>
@@ -56,6 +60,14 @@
   </nav>
 
   <main class="conteneur">
+    <!-- Vue Aujourd'hui -->
+    <section id="vue-aujourd'hui" class="vue cachee">
+      <h2 class="titre-vue">Aujourd'hui</h2>
+      <p class="aide" id="aujourd'hui-date"></p>
+      <section id="aujourd'hui-liste" class="liste"></section>
+      <p id="aujourd'hui-vide" class="empty cachee">Rien à traiter aujourd'hui : aucune tâche en retard, à échéance, à démarrer ou en cours.</p>
+    </section>
+
     <!-- Vue Tâches -->
     <section id="vue-idees" class="vue">
       <section class="stats-mini" id="stats-mini"></section>

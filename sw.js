@@ -1,5 +1,5 @@
-const CACHE = "gestion-taches-1.0.100";
-const NOTES = "Formulaire d'ajout : chaque date porte son libellé (échéance, début du Gantt, récurrence) et tous les champs hors le titre partagent la même largeur.";
+const CACHE = "gestion-taches-1.0.101";
+const NOTES = "Vue Aujourd'hui : les tâches en retard, à échéance ou à démarrer le jour même et celles en cours sont réunies en un point d'entrée, par priorité.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icons/icon.svg", "./icons/favicon.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
