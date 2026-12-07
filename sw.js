@@ -1,5 +1,5 @@
-const CACHE = "gestion-taches-1.0.97";
-const NOTES = "Vue Gantt : les tâches actives sont tracées de leur date de début (à défaut la date de saisie) à leur échéance, sur une piste graduée en semaines.";
+const CACHE = "gestion-taches-1.0.98";
+const NOTES = "Vue Gantt : chaque tâche affiche son titre et ses dates en clair au-dessus d'une barre pleine largeur, franchement colorée par son statut, sur une piste graduée en semaines.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icons/icon.svg", "./icons/favicon.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
