@@ -1,5 +1,5 @@
-const CACHE = "gestion-taches-1.0.101";
-const NOTES = "Vue Aujourd'hui : les tâches en retard, à échéance ou à démarrer le jour même et celles en cours sont réunies en un point d'entrée, par priorité.";
+const CACHE = "gestion-taches-1.1.0";
+const NOTES = "Numérotation : passage à la série 1.1 ; chaque prochaine mise à jour incrémentera le deuxième chiffre de la version.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icons/icon.svg", "./icons/favicon.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

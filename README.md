@@ -25,8 +25,8 @@ Application web progressive (PWA) de gestion des tâches : saisie, numérotation
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.1.0 : passage à la série 1.1 : chaque nouvelle mise à jour incrémentera désormais le deuxième chiffre de la version
 - 1.0.101 : vue Aujourd'hui, point d'entrée quotidien : tâches en retard, à échéance le jour même, à démarrer le jour même et en cours, réunies en groupes disjoints ordonnés par priorité, fiches et actions complètes en place, raccourci ?vue=aujourd'hui
-- 1.0.100 : formulaire d'ajout clarifié : libellés visibles des dates et de la récurrence (Échéance, Début (Gantt), Récurrence, au standard de la fenêtre de modification) et largeur standardisée de tous les champs, hors celui du titre
 
 ## Installation
 
