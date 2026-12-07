@@ -48,7 +48,15 @@
    (ou la date du jour) et sous-tâches rendues à faire ; badge ↻ sur les
    fiches de la liste et du Kanban ; une tâche annulée ou supprimée
    n'engendre aucune occurrence. */
-var VERSION = "1.0.96";
+/* v1.0.97 : diagramme de Gantt — champ facultatif « début » à la saisie
+   et à l'édition (à défaut, la barre part de la date de saisie) ; vue
+   Gantt entre Kanban et Archive : chaque tâche active est une barre de
+   son début à son échéance, posée sur une piste graduée en semaines,
+   colorée par son statut, trait vertical à la date du jour ; un appui
+   sur une ligne ouvre la modification ; les tâches sans échéance sont
+   marquées d'un point ; l'occurrence suivante d'une récurrence repart
+   sans début (elle n'a pas encore commencé). */
+var VERSION = "1.0.97";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -270,6 +278,9 @@ function completer(i) {
     /* v1.0.66 : échéance facultative (AAAA-MM-JJ) et sous-tâches
        cochables de la tâche ; vides pour les données anciennes. */
     echeance: /^\d{4}-\d{2}-\d{2}$/.test(i.echeance || "") ? i.echeance : "",
+    /* v1.0.97 : début facultatif du Gantt (AAAA-MM-JJ), vide pour les
+       données anciennes : la barre part alors de la date de saisie. */
+    debut: /^\d{4}-\d{2}-\d{2}$/.test(i.debut || "") ? i.debut : "",
     /* v1.0.96 : récurrence (vide pour les données anciennes). */
     recurrence: (i.recurrence === "hebdo" || i.recurrence === "2sem" || i.recurrence === "mensuel") ? i.recurrence : "",
     sousTaches: (Array.isArray(i.sousTaches) ? i.sousTaches : []).map(function (s) {
@@ -813,6 +824,8 @@ function changerVue(nouvelle) {
   }
   if (nouvelle === "statistiques") rendreStatistiques();
   if (nouvelle === "kanban") rendreKanban();
+  /* v1.0.97 : le Gantt se dessine à l'entrée dans la vue. */
+  if (nouvelle === "gantt") rendreGantt();
   if (nouvelle === "archive") rendreArchive();
   if (nouvelle === "ia") remplirSelectIA();
   window.scrollTo(0, 0);
@@ -1204,6 +1217,8 @@ function ajouterIdee() {
     date: aujourdhui(),
     /* v1.0.66 : échéance facultative et sous-tâches de la saisie. */
     echeance: $("echeance").value,
+    /* v1.0.97 : début facultatif du Gantt, lu à la saisie. */
+    debut: echeanceValide($("debut").value) ? $("debut").value : "",
     sousTaches: lireSousTaches($("sous-taches").value),
     /* v1.0.96 : récurrence de la tâche. */
     recurrence: $("recurrence").value
@@ -1217,6 +1232,7 @@ function ajouterIdee() {
   $("description").innerHTML = "";
   $("priorite").value = "normale";
   $("echeance").value = "";
+  $("debut").value = "";
   $("recurrence").value = "";
   $("sous-taches").value = "";
   piecesNouvelles.length = 0;
@@ -1258,6 +1274,9 @@ function creerOccurrenceSuivante(i) {
     archivee: false,
     dateArchive: "",
     echeance: prochaine,
+    /* v1.0.97 : l'occurrence suivante repart sans début : elle n'a pas
+       encore commencé, sa barre partira de sa date de saisie. */
+    debut: "",
     sousTaches: (i.sousTaches || []).map(function (s) { return { t: s.t, f: false }; }),
     pieces: (i.pieces || []).slice()
   }));
@@ -1329,8 +1348,10 @@ function dupliquerIdee(id) {
     archivee: false,
     dateArchive: "",
     /* v1.0.66 : l'échéance est conservée, les sous-tâches sont copiées
-       avec leurs étapes rendues à faire (la copie repart de zéro). */
+       avec leurs étapes rendues à faire (la copie repart de zéro).
+       v1.0.97 : le début du Gantt est conservé lui aussi. */
     echeance: i.echeance || "",
+    debut: i.debut || "",
     sousTaches: (i.sousTaches || []).map(function (s) { return { t: s.t, f: false }; }),
     pieces: (i.pieces || []).slice()
   });
@@ -1375,6 +1396,8 @@ function ouvrirEdition(id) {
   remplirStatutsEdition(i);
   /* v1.0.66 : échéance et sous-tâches dans la fenêtre de modification. */
   $("edit-echeance").value = echeanceValide(i.echeance) ? i.echeance : "";
+  /* v1.0.97 : début du Gantt dans la fenêtre de modification. */
+  $("edit-debut").value = echeanceValide(i.debut) ? i.debut : "";
   $("edit-sous-taches").value = ecrireSousTaches(i.sousTaches);
   $("edit-description").innerHTML = descriptionHTML(i.description);
   piecesEnEdition.length = 0;
@@ -1406,6 +1429,8 @@ function enregistrerEdition() {
   i.description = lireEditeur($("edit-description"));
   /* v1.0.66 : échéance et sous-tâches enregistrées avec la fiche. */
   i.echeance = echeanceValide($("edit-echeance").value) ? $("edit-echeance").value : "";
+  /* v1.0.97 : début du Gantt enregistré avec la fiche. */
+  i.debut = echeanceValide($("edit-debut").value) ? $("edit-debut").value : "";
   i.sousTaches = lireSousTaches($("edit-sous-taches").value);
   i.pieces = piecesEnEdition.slice();
   if (i.archivee && i.statut !== "soldee" && i.statut !== "acceptee") {
@@ -1419,6 +1444,104 @@ function enregistrerEdition() {
   fermerEdition();
   rendre();
   if (vue === "archive") rendreArchive();
+  /* v1.0.97 : la modification peut venir du Gantt : la vue est rafraîchie. */
+  if (vue === "gantt") rendreGantt();
+}
+
+/* ---------- Vue Gantt (v1.0.97) ---------- */
+
+/* Début effectif d'une tâche pour le Gantt : le champ facultatif
+   « début » s'il est renseigné, sinon la date de saisie. */
+function debutEffectif(i) {
+  if (echeanceValide(i.debut)) return i.debut;
+  return echeanceValide(i.date) ? i.date : aujourdhui();
+}
+
+/* Écart en jours entiers entre deux dates ISO (b - a). */
+function ecartJours(a, b) {
+  return Math.round((new Date(b + "T12:00") - new Date(a + "T12:00")) / 86400000);
+}
+
+/* Date ISO d'un objet Date. */
+function isoDe(d) {
+  var deux = function (n) { return (n < 10 ? "0" : "") + n; };
+  return d.getFullYear() + "-" + deux(d.getMonth() + 1) + "-" + deux(d.getDate());
+}
+
+/* v1.0.97 : rendu du diagramme de Gantt. Fenêtre : du début effectif le
+   plus tôt à l'échéance (ou au début) le plus tardif, aujourd'hui
+   compris, arrondie aux semaines entières (lundi à dimanche) ; chaque
+   tâche active est une ligne, barre du début à l'échéance colorée par
+   son statut, point si elle est sans échéance ; trait vertical à la
+   date du jour. Un appui sur une ligne ouvre la modification. */
+function rendreGantt() {
+  var cont = $("gantt");
+  var actives = idees.filter(function (i) { return !i.archivee; });
+  if (!actives.length) {
+    cont.innerHTML = '<p class="aide">Aucune tâche active à afficher sur le Gantt.</p>';
+    cont.style.removeProperty("--semaines");
+    cont.style.removeProperty("--auj");
+    return;
+  }
+  var auj = aujourdhui();
+  var min = auj, max = auj;
+  var lignes = [];
+  for (var t = 0; t < actives.length; t++) {
+    var d = debutEffectif(actives[t]);
+    var e = echeanceValide(actives[t].echeance) ? actives[t].echeance : "";
+    if (d < min) min = d;
+    if (d > max) max = d;
+    if (e > max) max = e;
+    lignes.push({ i: actives[t], debut: d, fin: e });
+  }
+  /* Chronologique : du début le plus tôt au plus tard, puis par
+     échéance, puis par numéro lisible. */
+  lignes.sort(function (a, b) {
+    if (a.debut !== b.debut) return a.debut < b.debut ? -1 : 1;
+    if (a.fin !== b.fin) return a.fin < b.fin ? -1 : 1;
+    return a.i.numero < b.i.numero ? -1 : 1;
+  });
+  /* Arrondi de la fenêtre aux semaines entières : lundi à dimanche. */
+  var dl = new Date(min + "T12:00");
+  dl.setDate(dl.getDate() - ((dl.getDay() + 6) % 7));
+  var dh = new Date(max + "T12:00");
+  dh.setDate(dh.getDate() + ((7 - dh.getDay()) % 7));
+  var j0 = isoDe(dl), j1 = isoDe(dh);
+  var jours = ecartJours(j0, j1) + 1;
+  var semaines = jours / 7;
+  var pct = function (iso) { return Math.round(ecartJours(j0, iso) / jours * 1000) / 10; };
+  var jjmm = function (iso) { return iso.slice(8, 10) + "/" + iso.slice(5, 7); };
+  var html = '<div class="gantt-semaines">';
+  for (var s = 0; s < semaines; s++) {
+    var lundi = new Date(dl.getTime() + s * 7 * 86400000);
+    html += '<div class="gantt-semaine">' + lundi.getDate() + "/" + (lundi.getMonth() + 1 < 10 ? "0" : "") + (lundi.getMonth() + 1) + "</div>";
+  }
+  html += "</div>";
+  for (var l = 0; l < lignes.length; l++) {
+    var i = lignes[l].i;
+    var st = statutInfo(i.statut);
+    var gauche = Math.max(0, Math.min(100, pct(lignes[l].debut)));
+    var fin = lignes[l].fin && lignes[l].fin >= lignes[l].debut ? lignes[l].fin : "";
+    var barre;
+    if (fin) {
+      var largeur = Math.max(Math.round((ecartJours(j0, fin) + 1 - ecartJours(j0, lignes[l].debut)) / jours * 1000) / 10, 1);
+      barre = '<div class="gantt-barre ' + st.classe + '" style="left:' + gauche + '%;width:' + largeur + '%"></div>';
+    } else {
+      barre = '<div class="gantt-barre gantt-point ' + st.classe + '" style="left:' + gauche + '%"></div>';
+    }
+    html +=
+      '<div class="gantt-ligne" data-id="' + i.id + '" title="' +
+        echapper((i.numero ? i.numero + " · " : "") + i.titre) + (fin ? " · du " + jjmm(lignes[l].debut) + " au " + jjmm(fin) : " · sans échéance") + '">' +
+        '<div class="gantt-titre">' +
+          (i.numero ? '<span class="badge numero">' + echapper(i.numero) + "</span>" : "") +
+          '<span class="gantt-texte">' + echapper(i.titre) + "</span>" +
+        "</div>" +
+        '<div class="gantt-piste">' + barre + "</div>" +
+      "</div>";
+  }
+  cont.innerHTML = html;
+  cont.style.setProperty("--semaines", String(semaines));
+  cont.style.setProperty("--auj", (Math.round((ecartJours(j0, auj) + 0.5) / jours * 1000) / 10) + "%");
 }
 
 /* ---------- Vue Statistiques ---------- */
@@ -2628,6 +2751,12 @@ function brancherEvenements() {
   $("filtre-echeance").addEventListener("change", function (e) { filtreEcheance = e.target.value; rendreListe(); });
   $("kanban-filtre-priorite").addEventListener("change", function (e) { kanbanFiltrePriorite = e.target.value; rendreKanban(); });
   $("kanban-filtre-echeance").addEventListener("change", function (e) { kanbanFiltreEcheance = e.target.value; rendreKanban(); });
+  /* v1.0.97 : un appui sur une ligne du Gantt ouvre la modification. */
+  $("gantt").addEventListener("click", function (e) {
+    var ligne = e.target && e.target.closest ? e.target.closest(".gantt-ligne") : null;
+    if (!ligne) return;
+    ouvrirEdition(ligne.getAttribute("data-id"));
+  });
   /* v1.0.38 : filtres de l'archive, indépendants de la liste active. */
   $("archive-recherche").addEventListener("input", function (e) { archiveRecherche = e.target.value; rendreArchive(); });
   $("archive-tri").addEventListener("change", function (e) { archiveTri = e.target.value; rendreArchive(); });
@@ -2799,5 +2928,5 @@ rendre();
 /* v1.0.82 : raccourcis d'application (manifeste) : ?vue= ouvre directement la vue demandée. */
 (function () {
   var vueDemandee = new URLSearchParams(location.search).get("vue");
-  if (["idees", "ajouter", "kanban", "archive", "statistiques", "ia"].indexOf(vueDemandee) !== -1) changerVue(vueDemandee);
+  if (["idees", "ajouter", "kanban", "gantt", "archive", "statistiques", "ia"].indexOf(vueDemandee) !== -1) changerVue(vueDemandee);
 })();
