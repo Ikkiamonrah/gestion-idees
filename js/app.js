@@ -80,7 +80,11 @@
    actions de fiche disponibles en place. */
 /* v1.1.0 : passage à la série 1.1 : chaque nouvelle mise à jour incrémente
    désormais le deuxième chiffre de la version. */
-var VERSION = "1.1.0";
+/* v1.1.1 : vue Calendrier des échéances : grille mensuelle lundi-dimanche,
+   pastille de comptage par journée (zéro inclus, rouge pour un jour passé
+   non soldé), journée choisie ouverte en détail avec ses tâches, actions
+   de fiche en place et création directe à cette date. */
+var VERSION = "1.1.1";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -940,6 +944,8 @@ function changerVue(nouvelle) {
   if (nouvelle === "gantt") rendreGantt();
   /* v1.0.101 : la vue Aujourd'hui se dessine à l'entrée dans la vue. */
   if (nouvelle === "aujourd'hui") rendreAujourdhui();
+  /* v1.1.1 : le Calendrier se dessine à l'entrée dans la vue. */
+  if (nouvelle === "calendrier") rendreCalendrier();
   if (nouvelle === "archive") rendreArchive();
   if (nouvelle === "ia") remplirSelectIA();
   window.scrollTo(0, 0);
@@ -1109,6 +1115,9 @@ function rendre() {
      actives : tout changement (statut, archivage, édition, sous-tâche
      cochée) rafraîchit aussi la vue ouverte. */
   if (vue === "aujourd'hui") rendreAujourdhui();
+  /* v1.1.1 : le Calendrier se rafraîchit avec le reste des vues actives ;
+     le mois et la journée choisis persistent pendant la session. */
+  if (vue === "calendrier") rendreCalendrier();
 }
 
 /* ---------- Vue Kanban (v1.0.48) ---------- */
@@ -1732,6 +1741,108 @@ function rendreAujourdhui() {
     groupeAujourdhui("En cours", "auj-cours", aujTrier(enCours));
   var vues = enRetard.length + duJour.length + aDemarrer.length + enCours.length;
   $("aujourd'hui-vide").classList.toggle("cachee", vues > 0);
+}
+
+/* ---------- Vue Calendrier (v1.1.1) ---------- */
+
+/* Mois affiché et journée choisie persistent pendant la session : le
+   rafraîchissement des vues ne les perd pas. */
+var calAnnee = null, calMois = null, calJour = null;
+var CAL_MOIS = ["janvier", "février", "mars", "avril", "mai", "juin",
+  "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+var CAL_JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
+var CAL_JOURS_COURTS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
+
+function calDeux(n) { return (n < 10 ? "0" : "") + n; }
+function calIso(a, m, j) { return a + "-" + calDeux(m + 1) + "-" + calDeux(j); }
+
+/* Tâches actives à échéance ce jour-là, au tri de la vue Aujourd'hui. */
+function tachesDuJour(iso) {
+  var l = idees.filter(function (i) { return !i.archivee && echeanceValide(i.echeance) && i.echeance === iso; });
+  return aujTrier(l);
+}
+
+/* Comptage des échéances actives, en un seul passage sur les tâches. */
+function calComptage() {
+  var compte = {};
+  idees.forEach(function (i) {
+    if (!i.archivee && echeanceValide(i.echeance)) compte[i.echeance] = (compte[i.echeance] || 0) + 1;
+  });
+  return compte;
+}
+
+function rendreCalendrier() {
+  var auj = aujourdhui();
+  if (calJour === null) calJour = auj;
+  if (calAnnee === null) {
+    calAnnee = parseInt(auj.slice(0, 4), 10);
+    calMois = parseInt(auj.slice(5, 7), 10) - 1;
+  }
+  $("cal-mois").textContent = CAL_MOIS[calMois].charAt(0).toUpperCase() + CAL_MOIS[calMois].slice(1) + " " + calAnnee;
+  $("cal-entetes").innerHTML = CAL_JOURS_COURTS.map(function (j) { return "<span>" + j + "</span>"; }).join("");
+  var compte = calComptage();
+  var decal = (new Date(calAnnee, calMois, 1).getDay() + 6) % 7;
+  var html = "";
+  for (var k = 0; k < 42; k++) {
+    var d = new Date(calAnnee, calMois, 1 - decal + k);
+    var iso = calIso(d.getFullYear(), d.getMonth(), d.getDate());
+    var cls = "cal-jour";
+    if (d.getMonth() !== calMois) cls += " hors-mois";
+    if (iso === auj) cls += " jour-actuel";
+    if (iso === calJour) cls += " choisi";
+    /* v1.1.1 : jour passé portant encore des tâches actives : pastille rouge. */
+    if (iso < auj && compte[iso]) cls += " passe";
+    html += '<div class="' + cls + '" data-cal="' + iso + '"><span class="num">' + d.getDate() + '</span><span class="cnt">' + (compte[iso] || 0) + "</span></div>";
+  }
+  $("cal-grille").innerHTML = html;
+  var cellules = $("cal-grille").querySelectorAll(".cal-jour");
+  for (var c = 0; c < cellules.length; c++) {
+    cellules[c].addEventListener("click", (function (isoCellule) {
+      return function () { calJour = isoCellule; rendreCalendrier(); };
+    })(cellules[c].getAttribute("data-cal")));
+  }
+  rendreJourCalendrier();
+}
+
+/* Détail de la journée choisie : ses tâches, les actions de fiche en
+   place, et la création directe à cette date. */
+function rendreJourCalendrier() {
+  var l = tachesDuJour(calJour);
+  var d = new Date(calJour + "T12:00");
+  /* Le tableau est lundi-dimanche : l'index de getDay (dimanche = 0) est ramené à ce repère. */
+  var titre = CAL_JOURS[(d.getDay() + 6) % 7] + " " + d.getDate() + " " + CAL_MOIS[d.getMonth()] + " " + d.getFullYear();
+  var html = '<h3 class="cal-jour-titre">' + titre + "</h3>";
+  html += l.map(function (i) { return carteIdee(i, false); }).join("");
+  html += '<button class="btn-primaire cal-ajout" id="cal-ajout">+ Ajouter une tâche à cette date</button>';
+  $("cal-liste").innerHTML = html;
+  /* v1.1.1 : la journée choisie pré-remplit l'échéance du formulaire. */
+  $("cal-ajout").addEventListener("click", function () {
+    $("echeance").value = calJour;
+    changerVue("ajouter");
+  });
+  $("cal-vide").textContent = "Aucune tâche à échéance ce jour-là.";
+  $("cal-vide").classList.toggle("cachee", l.length > 0);
+}
+
+function calMoisPrec() {
+  calMois--;
+  if (calMois < 0) { calMois = 11; calAnnee--; }
+  rendreCalendrier();
+}
+
+function calMoisSuiv() {
+  calMois++;
+  if (calMois > 11) { calMois = 0; calAnnee++; }
+  rendreCalendrier();
+}
+
+/* Retour au mois courant : la journée du jour redevient la choisie. */
+function calMoisCourant() {
+  var auj = aujourdhui();
+  calAnnee = parseInt(auj.slice(0, 4), 10);
+  calMois = parseInt(auj.slice(5, 7), 10) - 1;
+  calJour = auj;
+  rendreCalendrier();
 }
 
 /* ---------- Vue Statistiques ---------- */
@@ -2921,6 +3032,11 @@ function brancherEvenements() {
   /* v1.0.39 : l'ajout d'idée vit uniquement dans le menu Idées. */
   $("btn-nouvelle-idee").addEventListener("click", function () { changerVue("ajouter"); });
   $("btn-annuler-ajout").addEventListener("click", function () { changerVue("idees"); });
+  /* v1.1.1 : navigation du Calendrier : mois précédent, mois suivant,
+     retour au mois courant. */
+  $("cal-prec").addEventListener("click", calMoisPrec);
+  $("cal-suiv").addEventListener("click", calMoisSuiv);
+  $("cal-maintenant").addEventListener("click", calMoisCourant);
   /* v1.0.42 : pièces jointes, formulaire et fenêtre d'édition. */
   $("champ-pieces").addEventListener("change", function (e) {
     ajouterFichiers(piecesNouvelles, e.target.files || [], "liste-pieces", "pieces-message");
@@ -3009,6 +3125,9 @@ function brancherEvenements() {
   $("liste").addEventListener("change", surChangementStatutActif);
   $("aujourd'hui-liste").addEventListener("click", surClicCarteActive);
   $("aujourd'hui-liste").addEventListener("change", surChangementStatutActif);
+  /* v1.1.1 : actions de fiche du détail du jour du Calendrier. */
+  $("cal-liste").addEventListener("click", surClicCarteActive);
+  $("cal-liste").addEventListener("change", surChangementStatutActif);
 
   $("liste-archive").addEventListener("click", function (e) {
     /* v1.0.66 : cases des sous-tâches cochables depuis l'archive. */
@@ -3126,5 +3245,5 @@ rendre();
 /* v1.0.82 : raccourcis d'application (manifeste) : ?vue= ouvre directement la vue demandée. */
 (function () {
   var vueDemandee = new URLSearchParams(location.search).get("vue");
-  if (["idees", "ajouter", "kanban", "gantt", "archive", "statistiques", "ia", "aujourd'hui"].indexOf(vueDemandee) !== -1) changerVue(vueDemandee);
+  if (["idees", "ajouter", "kanban", "gantt", "archive", "statistiques", "ia", "aujourd'hui", "calendrier"].indexOf(vueDemandee) !== -1) changerVue(vueDemandee);
 })();
