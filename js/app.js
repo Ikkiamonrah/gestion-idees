@@ -78,7 +78,9 @@
    retard, à échéance le jour même, à démarrer le jour même et en cours
    sont réunies en groupes disjoints, ordonnées par priorité, avec les
    actions de fiche disponibles en place. */
-var VERSION = "1.0.101";
+/* v1.1.0 : passage à la série 1.1 : chaque nouvelle mise à jour incrémente
+   désormais le deuxième chiffre de la version. */
+var VERSION = "1.1.0";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
