@@ -61,7 +61,16 @@
    la place qu'il faut, les dates se lisent en texte (« 24/11 → 15/12 »,
    « dès le 05/12 ») et les barres prennent les couleurs franches des
    statuts au lieu des teintes pâles des badges. */
-var VERSION = "1.0.98";
+/* v1.0.99 : robustesse — des données locales illisibles (JSON invalide ou
+   non-tableau) ne plantent plus l'application : le cliché est mis à l'abri
+   dans une clé de récupération et les démonstrations prennent le relais ;
+   les entrées hors format sont écartées, les tâches sans identifiant en
+   reçoivent un ; l'échappement des contextes d'attribut couvre les
+   guillemets (un titre en contenant ne brise plus l'infobulle du Gantt ni
+   les listes de projets et de catégories) ; une date au bon format mais
+   inexistante (2026-13-40, 2026-02-31) est refusée comme une date hors
+   format. */
+var VERSION = "1.0.99";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -69,6 +78,10 @@ var CLE_REGLAGES = "gestion-idees-reglages";
    l'éventuel cliché restant est purgé au démarrage. */
 var CLE_SAUVEGARDE = "gestion-idees-sauvegarde";
 var CLE_GITHUB = "gestion-idees-github";
+/* v1.0.99 : cliché de récupération des données illisibles ou altérées :
+   le contenu d'origine y est copié avant tout repli, il n'est jamais
+   écrasé par l'application. */
+var CLE_RECUPERATION = "gestion-idees-recuperation";
 
 /* v1.1.0 : le statut « Soldée » est renommé « Terminée » : une tâche est
    terminée puis archivée ; l'identifiant soldee et la classe CSS sont
@@ -124,7 +137,7 @@ function projetsUtilises() {
 
 function remplirProjets() {
   var projets = projetsUtilises();
-  $("liste-projets").innerHTML = projets.map(function (p) { return '<option value="' + echapper(p) + '"></option>'; }).join("");
+  $("liste-projets").innerHTML = projets.map(function (p) { return '<option value="' + echapperAttr(p) + '"></option>'; }).join("");
 }
 
 var IDEES_DEMO = [
@@ -153,11 +166,60 @@ var kanbanFiltreEcheance = "toutes";
 
 /* ---------- Stockage ---------- */
 
+/* v1.0.99 : repli contrôlé — le cliché illisible ou non-tableau est mis à
+   l'abri dans CLE_RECUPERATION, l'utilisateur en est averti par un toast
+   et les démonstrations prennent le relais plutôt qu'un plantage. */
+function replierSurDemos(brut) {
+  try {
+    localStorage.setItem(CLE_RECUPERATION, brut);
+  } catch (e) { /* récupération impossible : on ne bloque pas le démarrage */ }
+  idees = IDEES_DEMO.slice();
+  numeroterIdees();
+  /* Toast au chargement : l'élément existe dès l'HTML d'origine, la
+     fonction se contente de l'afficher, elle ne crée rien. */
+  montrerToast("Données locales illisibles : elles ont été mises à l'abri, les tâches de démonstration sont affichées.");
+}
+
 function chargerDonnees() {
   try {
     var brut = localStorage.getItem(CLE_DONNEES);
     if (brut) {
-      idees = JSON.parse(brut);
+      /* v1.0.99 : un JSON valide mais non-tableau (objet, nombre, chaîne)
+         ou un tableau fourre-tout ne détruit plus la session : le cliché
+         part en récupération et les démonstrations prennent le relais. */
+      var donnees = null;
+      try {
+        donnees = JSON.parse(brut);
+      } catch (e) {
+        replierSurDemos(brut);
+        return;
+      }
+      if (!Array.isArray(donnees)) {
+        replierSurDemos(brut);
+        return;
+      }
+      /* v1.0.99 : les entrées qui ne sont pas des objets (nombres, textes,
+         null) sont écartées du tableau ; le cliché d'origine part en
+         récupération pour ne rien perdre. */
+      var objetComptes = 0;
+      var nbBrut = donnees.length;
+      donnees = donnees.filter(function (i) {
+        if (i && typeof i === "object") { objetComptes++; return true; }
+        return false;
+      });
+      if (objetComptes < nbBrut) {
+        try {
+          localStorage.setItem(CLE_RECUPERATION, brut);
+        } catch (e) { /* récupération impossible : on continue */ }
+      }
+      /* v1.0.99 : une tâche sans identifiant en reçoit un (import ou
+         écriture ancienne), l'attribution est persistée. */
+      var complete = false;
+      for (var j = 0; j < donnees.length; j++) {
+        if (!donnees[j].id) { donnees[j].id = nouvelId(); complete = true; }
+      }
+      idees = donnees;
+      if (complete) sauvegarder();
       /* v1.1.0 : les deux migrations s'appliquent dès ce chargement
          (l'ancien « || » court-circuitait l'archivage des annulées
          quand le statut « Refusée » venait d'être migré). */
@@ -170,8 +232,20 @@ function chargerDonnees() {
     }
     var ancien = localStorage.getItem(CLE_ANCIENNE);
     if (ancien) {
-      var liste = JSON.parse(ancien);
-      idees = liste.map(function (i) {
+      /* v1.0.99 : même garde pour l'ancien stockage : un contenu
+         non-tableau part en récupération au lieu de planter. */
+      var ancienDonnees = null;
+      try {
+        ancienDonnees = JSON.parse(ancien);
+      } catch (e) {
+        replierSurDemos(ancien);
+        return;
+      }
+      if (!Array.isArray(ancienDonnees)) {
+        replierSurDemos(ancien);
+        return;
+      }
+      idees = ancienDonnees.map(function (i) {
         return completer(i);
       });
       /* v1.0.78 : la numérotation ne court-circuite plus l'archivage
@@ -265,7 +339,9 @@ function archiverAnnulees() {
 
 function completer(i) {
   return {
-    id: i.id,
+    /* v1.0.99 : identifiant attribué si l'entrée n'en porte aucun
+       (ancien stockage, sauvegarde importée incomplète). */
+    id: i.id || nouvelId(),
     titre: i.titre,
     description: i.description || "",
     /* v1.2.0 : synthèse IA affichée sur la fiche du Kanban. */
@@ -281,11 +357,14 @@ function completer(i) {
     archivee: !!i.archivee,
     dateArchive: i.dateArchive || "",
     /* v1.0.66 : échéance facultative (AAAA-MM-JJ) et sous-tâches
-       cochables de la tâche ; vides pour les données anciennes. */
-    echeance: /^\d{4}-\d{2}-\d{2}$/.test(i.echeance || "") ? i.echeance : "",
+       cochables de la tâche ; vides pour les données anciennes.
+       v1.0.99 : la garde echeanceValide rejette aussi les dates au bon
+       format mais inexistantes (2026-13-40, 2026-02-31). */
+    echeance: echeanceValide(i.echeance || "") ? i.echeance : "",
     /* v1.0.97 : début facultatif du Gantt (AAAA-MM-JJ), vide pour les
-       données anciennes : la barre part alors de la date de saisie. */
-    debut: /^\d{4}-\d{2}-\d{2}$/.test(i.debut || "") ? i.debut : "",
+       données anciennes : la barre part alors de la date de saisie.
+       v1.0.99 : même garde d'existence que l'échéance. */
+    debut: echeanceValide(i.debut || "") ? i.debut : "",
     /* v1.0.96 : récurrence (vide pour les données anciennes). */
     recurrence: (i.recurrence === "hebdo" || i.recurrence === "2sem" || i.recurrence === "mensuel") ? i.recurrence : "",
     sousTaches: (Array.isArray(i.sousTaches) ? i.sousTaches : []).map(function (s) {
@@ -371,6 +450,14 @@ function echapper(t) {
   var d = document.createElement("div");
   d.textContent = t == null ? "" : t;
   return d.innerHTML;
+}
+
+/* v1.0.99 : échappement des contextes d'attribut — echapper couvre les
+   chevrons et l'esperluette mais pas les guillemets, que l'analyseur HTML
+   d'un title= ou d'un value= referme prématurément ; chaque guillemet
+   devient donc &quot; en plus de l'échappement usuel. */
+function echapperAttr(t) {
+  return echapper(t).replace(/"/g, "&quot;");
 }
 
 /* ---------- Éditeur de texte enrichi (descriptions) ----------
@@ -598,9 +685,19 @@ function ecrireSousTaches(liste) {
   return (liste || []).map(function (s) { return (s.f ? "[x] " : "") + s.t; }).join("\n");
 }
 
-/* Une échéance n'est retenue que si elle est une date AAAA-MM-JJ. */
+/* Une échéance n'est retenue que si elle est une date AAAA-MM-JJ.
+   v1.0.99 : contrôle d'existence par aller-retour — l'analyseur de
+   V8 normalise « 2026-02-31T12:00 » en 3 mars, de sorte qu'un simple
+   isNaN laisse passer des dates inexistantes ; la date lue doit donc
+   revenir identique à la date écrite (2026-13-40 et 2026-02-31 sont
+   refusées comme n'importe quel texte hors format). */
 function echeanceValide(e) {
-  return /^\d{4}-\d{2}-\d{2}$/.test(e || "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(e || "")) return false;
+  var d = new Date(e + "T12:00");
+  return !isNaN(d.getTime()) &&
+    d.getFullYear() === parseInt(e.slice(0, 4), 10) &&
+    d.getMonth() + 1 === parseInt(e.slice(5, 7), 10) &&
+    d.getDate() === parseInt(e.slice(8, 10), 10);
 }
 
 /* Étiquette du badge d'échéance : « Échéance : 05/12 » ; dépassée si la
@@ -755,7 +852,7 @@ function rendreZonePieces(idListe, liste, idMessage) {
     var p = liste[i];
     var retirer = '<button type="button" class="piece-retirer" data-index="' + i + '" title="Retirer la pièce">✕</button>';
     if (estImage(p)) {
-      html += '<div class="piece-apercu"><img src="' + p.donnees + '" alt="' + echapper(p.nom) + '">' + retirer + '</div>';
+      html += '<div class="piece-apercu"><img src="' + p.donnees + '" alt="' + echapperAttr(p.nom) + '">' + retirer + '</div>';
     } else {
       html += '<div class="piece-fichier"><span>' + echapper(p.nom) + '</span>' + retirer + '</div>';
     }
@@ -781,9 +878,9 @@ function piecesCarte(i) {
   var html = '<div class="pieces-carte">';
   for (var p = 0; p < liste.length; p++) {
     if (estImage(liste[p])) {
-      html += '<a href="' + liste[p].donnees + '" target="_blank" rel="noopener"><img src="' + liste[p].donnees + '" alt="' + echapper(liste[p].nom) + '"></a>';
+      html += '<a href="' + liste[p].donnees + '" target="_blank" rel="noopener"><img src="' + liste[p].donnees + '" alt="' + echapperAttr(liste[p].nom) + '"></a>';
     } else {
-      html += '<a class="piece-lien" href="' + liste[p].donnees + '" target="_blank" rel="noopener" download="' + echapper(liste[p].nom) + '">' + echapper(liste[p].nom) + '</a>';
+      html += '<a class="piece-lien" href="' + liste[p].donnees + '" target="_blank" rel="noopener" download="' + echapperAttr(liste[p].nom) + '">' + echapper(liste[p].nom) + '</a>';
     }
   }
   return html + '</div>';
@@ -970,7 +1067,7 @@ function carteIdee(i, archive) {
 
 function remplirCategories() {
   var cats = categoriesUtilisees();
-  $("liste-categories").innerHTML = cats.map(function (c) { return '<option value="' + echapper(c) + '"></option>'; }).join("");
+  $("liste-categories").innerHTML = cats.map(function (c) { return '<option value="' + echapperAttr(c) + '"></option>'; }).join("");
   remplirSelectCategories("filtre-categorie", cats);
   remplirSelectCategories("archive-filtre-categorie", cats);
 }
@@ -982,7 +1079,7 @@ function remplirSelectCategories(idSelect, cats) {
   if (!sel) return;
   var courant = sel.value;
   sel.innerHTML = '<option value="toutes">Toutes catégories</option>' +
-    cats.map(function (c) { return '<option value="' + echapper(c) + '">' + echapper(c) + '</option>'; }).join("");
+    cats.map(function (c) { return '<option value="' + echapperAttr(c) + '">' + echapper(c) + '</option>'; }).join("");
   sel.value = "toutes";
   for (var i = 0; i < cats.length; i++) {
     if (cats[i] === courant) { sel.value = courant; break; }
@@ -1540,7 +1637,7 @@ function rendreGantt() {
     var dates = fin ? jjmm(lignes[l].debut) + " → " + jjmm(fin) : "dès le " + jjmm(lignes[l].debut);
     html +=
       '<div class="gantt-ligne" data-id="' + i.id + '" title="' +
-        echapper((i.numero ? i.numero + " · " : "") + i.titre) + (fin ? " · du " + jjmm(lignes[l].debut) + " au " + jjmm(fin) : " · sans échéance") + '">' +
+        echapperAttr((i.numero ? i.numero + " · " : "") + i.titre) + (fin ? " · du " + jjmm(lignes[l].debut) + " au " + jjmm(fin) : " · sans échéance") + '">' +
         '<div class="gantt-entete">' +
           (i.numero ? '<span class="badge numero">' + echapper(i.numero) + "</span>" : "") +
           '<span class="gantt-texte">' + echapper(i.titre) + "</span>" +
