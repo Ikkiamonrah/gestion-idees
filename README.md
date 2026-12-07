@@ -19,7 +19,7 @@ Application web progressive (PWA) de gestion des tâches : saisie, numérotation
 - Statistiques : total des tâches, actives et archivées réunis en une seule ligne explicite, suivi des actions, répartitions par statut, priorité et catégorie, top 5 des projets, tendance mensuelle sur six mois
 - Assistant IA (Mistral AI ou Google Gemini) : reformulation, plan d'action, catégorisation, analyse, indicateurs, risques, synthèse enregistrée sur la tâche et affichée sur le Kanban, récapitulatif hebdomadaire
 - Réglages : thème, fournisseur et clé IA, rappels, export et import JSON, export CSV et Excel, import CSV, synchronisation GitHub, réinitialisation
-- Application installable, fonctionne hors connexion, interface adaptative smartphone, tablette et ordinateur, notifications et confirmations internes, fermeture des fenêtres par la touche Échap
+- Application installable, fonctionne hors connexion, interface adaptative smartphone, tablette et ordinateur, notifications et confirmations internes, carte de mise à jour avec bouton Recharger, fermeture des fenêtres par la touche Échap
 
 ## Historique des mises à jour
 
