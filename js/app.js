@@ -56,7 +56,12 @@
    sur une ligne ouvre la modification ; les tâches sans échéance sont
    marquées d'un point ; l'occurrence suivante d'une récurrence repart
    sans début (elle n'a pas encore commencé). */
-var VERSION = "1.0.97";
+/* v1.0.98 : Gantt lisible — chaque ligne porte un en-tête (numéro, titre,
+   dates en clair) au-dessus d'une piste pleine largeur : le titre garde
+   la place qu'il faut, les dates se lisent en texte (« 24/11 → 15/12 »,
+   « dès le 05/12 ») et les barres prennent les couleurs franches des
+   statuts au lieu des teintes pâles des badges. */
+var VERSION = "1.0.98";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -1473,7 +1478,10 @@ function isoDe(d) {
    compris, arrondie aux semaines entières (lundi à dimanche) ; chaque
    tâche active est une ligne, barre du début à l'échéance colorée par
    son statut, point si elle est sans échéance ; trait vertical à la
-   date du jour. Un appui sur une ligne ouvre la modification. */
+   date du jour. Un appui sur une ligne ouvre la modification.
+   v1.0.98 : l'en-tête de la ligne (numéro, titre, dates en clair) est
+   posé AU-DESSUS de la piste pleine largeur, pour que le titre ne soit
+   plus écrasé et que les dates se lisent sans décoder la barre. */
 function rendreGantt() {
   var cont = $("gantt");
   var actives = idees.filter(function (i) { return !i.archivee; });
@@ -1529,12 +1537,14 @@ function rendreGantt() {
     } else {
       barre = '<div class="gantt-barre gantt-point ' + st.classe + '" style="left:' + gauche + '%"></div>';
     }
+    var dates = fin ? jjmm(lignes[l].debut) + " → " + jjmm(fin) : "dès le " + jjmm(lignes[l].debut);
     html +=
       '<div class="gantt-ligne" data-id="' + i.id + '" title="' +
         echapper((i.numero ? i.numero + " · " : "") + i.titre) + (fin ? " · du " + jjmm(lignes[l].debut) + " au " + jjmm(fin) : " · sans échéance") + '">' +
-        '<div class="gantt-titre">' +
+        '<div class="gantt-entete">' +
           (i.numero ? '<span class="badge numero">' + echapper(i.numero) + "</span>" : "") +
           '<span class="gantt-texte">' + echapper(i.titre) + "</span>" +
+          '<span class="gantt-dates">' + dates + "</span>" +
         "</div>" +
         '<div class="gantt-piste">' + barre + "</div>" +
       "</div>";
