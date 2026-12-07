@@ -74,7 +74,11 @@
    (échéance, début du Gantt, récurrence, au standard de la fenêtre de
    modification) et tous les champs hors le titre partagent la même
    largeur dans la grille. */
-var VERSION = "1.0.100";
+/* v1.0.101 : vue Aujourd'hui, point d'entrée d'action : les tâches en
+   retard, à échéance le jour même, à démarrer le jour même et en cours
+   sont réunies en groupes disjoints, ordonnées par priorité, avec les
+   actions de fiche disponibles en place. */
+var VERSION = "1.0.101";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -932,6 +936,8 @@ function changerVue(nouvelle) {
   if (nouvelle === "kanban") rendreKanban();
   /* v1.0.97 : le Gantt se dessine à l'entrée dans la vue. */
   if (nouvelle === "gantt") rendreGantt();
+  /* v1.0.101 : la vue Aujourd'hui se dessine à l'entrée dans la vue. */
+  if (nouvelle === "aujourd'hui") rendreAujourdhui();
   if (nouvelle === "archive") rendreArchive();
   if (nouvelle === "ia") remplirSelectIA();
   window.scrollTo(0, 0);
@@ -1097,6 +1103,10 @@ function rendre() {
   rendreFiltres();
   rendreListe();
   rendreKanban();
+  /* v1.0.101 : la vue Aujourd'hui se rafraîchit avec le reste des vues
+     actives : tout changement (statut, archivage, édition, sous-tâche
+     cochée) rafraîchit aussi la vue ouverte. */
+  if (vue === "aujourd'hui") rendreAujourdhui();
 }
 
 /* ---------- Vue Kanban (v1.0.48) ---------- */
@@ -1653,6 +1663,73 @@ function rendreGantt() {
   cont.innerHTML = html;
   cont.style.setProperty("--semaines", String(semaines));
   cont.style.setProperty("--auj", (Math.round((ecartJours(j0, auj) + 0.5) / jours * 1000) / 10) + "%");
+}
+
+/* ---------- Vue Aujourd'hui (v1.0.101) ---------- */
+
+/* Point d'entrée d'action : plutôt que de chercher dans la liste ou le
+   Kanban, la vue réunit au même endroit ce qui réclame une décision le
+   jour même. Quatre groupes disjoints, chacun ordonné par priorité puis
+   échéance : En retard (échéance dépassée), À échéance aujourd'hui, À
+   démarrer aujourd'hui (début prévu le jour même), En cours (statut
+   En cours sans urgence de date). Une tâche n'apparaît que dans le
+   groupe le plus urgent ; une tâche En cours à échéance dépassée reste
+   dans En retard, où elle est vue en premier. */
+
+/* Date du jour en toutes lettres : « Lundi 7 décembre 2026 ». */
+function dateLisible() {
+  var d = new Date();
+  var jours = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+  var mois = ["janvier", "février", "mars", "avril", "mai", "juin",
+    "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+  return jours[d.getDay()] + " " + d.getDate() + " " + mois[d.getMonth()] + " " + d.getFullYear();
+}
+
+/* Ordre d'un groupe de la vue : priorité la plus forte en tête,
+   puis l'échéance la plus proche ; sans échéance en fin de groupe. */
+function aujTrier(liste) {
+  return liste.slice().sort(function (a, b) {
+    var pa = rangPriorite(a.priorite);
+    var pb = rangPriorite(b.priorite);
+    if (pa !== pb) return pa - pb;
+    var ea = echeanceValide(a.echeance) ? a.echeance : "9999-99-99";
+    var eb = echeanceValide(b.echeance) ? b.echeance : "9999-99-99";
+    return ea < eb ? -1 : (ea > eb ? 1 : 0);
+  });
+}
+
+/* Un groupe rendu avec son titre, son compteur et les fiches usuelles :
+   les actions de fiche (statut, archiver, dupliquer, modifier,
+   supprimer) sont disponibles en place, comme dans la liste. */
+function groupeAujourdhui(titre, classe, liste) {
+  if (!liste.length) return "";
+  return (
+    '<section class="auj-groupe ' + classe + '">' +
+      '<h3 class="auj-titre">' + titre + ' <span class="auj-compte">' + liste.length + "</span></h3>" +
+      liste.map(function (i) { return carteIdee(i, false); }).join("") +
+    "</section>"
+  );
+}
+
+function rendreAujourdhui() {
+  var auj = aujourdhui();
+  var actives = idees.filter(function (i) { return !i.archivee; });
+  var enRetard = [], duJour = [], aDemarrer = [], enCours = [];
+  for (var t = 0; t < actives.length; t++) {
+    var i = actives[t];
+    if (echeanceValide(i.echeance) && i.echeance < auj) enRetard.push(i);
+    else if (echeanceValide(i.echeance) && i.echeance === auj) duJour.push(i);
+    else if (echeanceValide(i.debut) && i.debut === auj) aDemarrer.push(i);
+    else if (i.statut === "etude") enCours.push(i);
+  }
+  $("aujourd'hui-date").textContent = dateLisible();
+  $("aujourd'hui-liste").innerHTML =
+    groupeAujourdhui("En retard", "auj-retard", aujTrier(enRetard)) +
+    groupeAujourdhui("À échéance aujourd'hui", "auj-jour", aujTrier(duJour)) +
+    groupeAujourdhui("À démarrer aujourd'hui", "auj-demarrage", aujTrier(aDemarrer)) +
+    groupeAujourdhui("En cours", "auj-cours", aujTrier(enCours));
+  var vues = enRetard.length + duJour.length + aDemarrer.length + enCours.length;
+  $("aujourd'hui-vide").classList.toggle("cachee", vues > 0);
 }
 
 /* ---------- Vue Statistiques ---------- */
@@ -2874,7 +2951,10 @@ function brancherEvenements() {
   $("archive-filtre-categorie").addEventListener("change", rendreArchive);
   $("archive-filtre-priorite").addEventListener("change", rendreArchive);
 
-  $("liste").addEventListener("click", function (e) {
+  /* v1.0.101 : les fiches actives partagent le même comportement dans la
+     liste et dans la vue Aujourd'hui ; les deux délégués sont factorisés
+     en fonctions nommées et branchés sur les deux conteneurs. */
+  function surClicCarteActive(e) {
     /* v1.0.66 : un appui sur la case d'une sous-tâche la coche ou la
        décoche depuis la fiche, sans ouvrir la fenêtre de modification. */
     var stCliquee = e.target && e.target.closest ? e.target.closest("[data-soustache]") : null;
@@ -2909,9 +2989,9 @@ function brancherEvenements() {
       /* Fiche cliquable : un appui ailleurs sur la carte ouvre la modification. */
       ouvrirEdition(id);
     }
-  });
+  }
 
-  $("liste").addEventListener("change", function (e) {
+  function surChangementStatutActif(e) {
     if (e.target.matches('[data-action="statut"]')) {
       var i = trouver(e.target.closest(".idee").getAttribute("data-id"));
       if (!i) return;
@@ -2921,7 +3001,12 @@ function brancherEvenements() {
       sauvegarder();
       rendre();
     }
-  });
+  }
+
+  $("liste").addEventListener("click", surClicCarteActive);
+  $("liste").addEventListener("change", surChangementStatutActif);
+  $("aujourd'hui-liste").addEventListener("click", surClicCarteActive);
+  $("aujourd'hui-liste").addEventListener("change", surChangementStatutActif);
 
   $("liste-archive").addEventListener("click", function (e) {
     /* v1.0.66 : cases des sous-tâches cochables depuis l'archive. */
@@ -3039,5 +3124,5 @@ rendre();
 /* v1.0.82 : raccourcis d'application (manifeste) : ?vue= ouvre directement la vue demandée. */
 (function () {
   var vueDemandee = new URLSearchParams(location.search).get("vue");
-  if (["idees", "ajouter", "kanban", "gantt", "archive", "statistiques", "ia"].indexOf(vueDemandee) !== -1) changerVue(vueDemandee);
+  if (["idees", "ajouter", "kanban", "gantt", "archive", "statistiques", "ia", "aujourd'hui"].indexOf(vueDemandee) !== -1) changerVue(vueDemandee);
 })();
