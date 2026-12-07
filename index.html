@@ -45,6 +45,10 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 5h9M4 12h13M4 19h6"/></svg>
       <span>Gantt</span>
     </button>
+    <button data-vue="calendrier">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+      <span>Calendrier</span>
+    </button>
     <button data-vue="archive">
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="3" rx="0.5"/><path d="M3.5 6v6.5h9V6"/><path d="M6.5 9h3"/></svg>
       <span>Archive</span>
@@ -130,6 +134,22 @@
       <h2 class="titre-vue">Gantt</h2>
       <p class="aide" id="gantt-aide">Tâches actives tracées de leur date de début (à défaut, leur date de saisie) jusqu'à leur échéance, graduées par semaine ; le titre et les dates de chaque tâche sont affichés en clair au-dessus de sa barre. Un appui sur une ligne ouvre sa modification.</p>
       <section class="gantt" id="gantt"></section>
+    </section>
+
+    <!-- Vue Calendrier -->
+    <section id="vue-calendrier" class="vue cachee">
+      <h2 class="titre-vue">Calendrier</h2>
+      <p class="aide">Les échéances du mois se lisent d'un coup d'œil : chaque journée porte une pastille du nombre de tâches à échéance, rouge pour un jour passé non soldé. Un appui sur une journée ouvre ses tâches avec leurs actions, et la création directe à cette date.</p>
+      <div class="cal-barre">
+        <button id="cal-prec" class="btn-discret">◀</button>
+        <span id="cal-mois"></span>
+        <button id="cal-suiv" class="btn-discret">▶</button>
+        <button id="cal-maintenant" class="btn-discret">Ce mois</button>
+      </div>
+      <div class="cal-jours" id="cal-entetes"></div>
+      <div class="cal-grille" id="cal-grille"></div>
+      <section class="liste" id="cal-liste"></section>
+      <p class="empty cachee" id="cal-vide"></p>
     </section>
 
     <!-- Vue Ajouter -->

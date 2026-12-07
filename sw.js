@@ -1,5 +1,5 @@
-const CACHE = "gestion-taches-1.1.0";
-const NOTES = "Numérotation : passage à la série 1.1 ; chaque prochaine mise à jour incrémentera le deuxième chiffre de la version.";
+const CACHE = "gestion-taches-1.1.1";
+const NOTES = "Vue Calendrier : les échéances du mois se lisent d'un coup d'œil, chaque journée porte sa pastille et ouvre ses tâches, avec création directe à cette date.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icons/icon.svg", "./icons/favicon.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

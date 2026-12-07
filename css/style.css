@@ -699,3 +699,32 @@ select.mini { font-size: 12.5px; padding: 8px 22px 8px 9px; margin: 0; width: au
 .carte-maj #btn-plus-tard { background: var(--btnsec); color: var(--btnsectx); border: 1px solid var(--line);
   box-shadow: none; border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* = v1.1.1 : Vue Calendrier = */
+/* Grille mensuelle lundi-dimanche : barre de navigation du mois, en-têtes
+   de jours, cellules portant leur numéro et une pastille de comptage
+   (zéro inclus), rouge pour un jour passé non soldé. */
+.cal-barre { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; }
+.cal-barre #cal-mois { flex: 1; text-align: center; font-size: 15px; font-weight: 700; text-transform: capitalize; }
+.cal-jours, .cal-grille { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-jours span { text-align: center; font-size: 11px; font-weight: 700; color: var(--muted2);
+  text-transform: uppercase; letter-spacing: .4px; padding: 2px 0; }
+.cal-jour { display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  gap: 3px; min-height: 62px; padding: 5px 2px; border: 1px solid var(--line); border-radius: 10px;
+  cursor: pointer; transition: border-color .15s, background .15s; }
+.cal-jour:hover { border-color: var(--accent); }
+.cal-jour .num { font-size: 12px; font-weight: 600; }
+.cal-jour .cnt { display: flex; align-items: center; justify-content: center; width: 18px; height: 18px;
+  border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff;
+  font-size: 10.5px; font-weight: 700; }
+.cal-jour.hors-mois { opacity: .45; }
+.cal-jour.jour-actuel { border-color: var(--accent); background: rgba(139, 92, 246, .08); }
+.cal-jour.passe .cnt { background: var(--del); }
+.cal-jour.choisi { outline: 2px solid var(--accent); outline-offset: 1px; }
+.cal-jour-titre { font-size: 13px; font-weight: 700; margin: 18px 0 8px; }
+.cal-ajout { margin-top: 10px; }
+@media (max-width: 640px) {
+  .cal-jour { min-height: 46px; padding: 3px 1px; }
+  .cal-jour .num { font-size: 10.5px; }
+  .cal-jour .cnt { width: 15px; height: 15px; font-size: 8.5px; }
+}

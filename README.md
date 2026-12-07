@@ -12,6 +12,7 @@ Application web progressive (PWA) de gestion des tâches : saisie, numérotation
 - Vue Aujourd'hui : les tâches en retard, à échéance ou à démarrer le jour même et celles en cours sont réunies en groupes disjoints ordonnés par priorité, avec les actions de fiche disponibles en place ; un point d'entrée quotidien pour agir sans chercher
 - Vue Kanban : colonnes par statut, fiches compactes, synthèse IA sous le titre, progression des sous-tâches, badge d'échéance, filtres rapides, déplacement d'une fiche par appui long et glissement
 - Vue Gantt : titre et dates de chaque tâche active affichés en clair au-dessus d'une barre pleine largeur, tracée de leur début (à défaut la date de saisie) à leur échéance, couleur franche du statut, piste graduée en semaines, trait à la date du jour, tâches sans échéance marquées d'un point, un appui sur une ligne ouvre sa modification
+- Vue Calendrier : les échéances du mois en grille lundi-dimanche, chaque journée porte une pastille du nombre de tâches (zéro inclus, rouge pour un jour passé non soldé), jour actuel et journée choisie surlignés ; un appui ouvre les tâches du jour avec leurs actions et la création directe à cette date
 - Liste des tâches : changement de statut direct, sous-tâches cochables sur les fiches, tri et filtres (statut, catégorie, priorité, échéance, recherche plein texte)
 - Duplication d'une tâche depuis la liste ou l'archive : copie active et nouvelle, datée du jour, sous-tâches rendues à faire
 - Rappels d'échéance par notification locale : à l'ouverture, la veille et le jour même de l'échéance, une seule fois par échéance (Réglages)
@@ -25,8 +26,8 @@ Application web progressive (PWA) de gestion des tâches : saisie, numérotation
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.1.1 : vue Calendrier : grille mensuelle des échéances avec pastille de comptage par journée (zéro inclus, rouge pour un jour passé non soldé), jour actuel et journée choisie surlignés, détail du jour avec actions de fiche et ajout direct à cette date, raccourci ?vue=calendrier
 - 1.1.0 : passage à la série 1.1 : chaque nouvelle mise à jour incrémentera désormais le deuxième chiffre de la version
-- 1.0.101 : vue Aujourd'hui, point d'entrée quotidien : tâches en retard, à échéance le jour même, à démarrer le jour même et en cours, réunies en groupes disjoints ordonnés par priorité, fiches et actions complètes en place, raccourci ?vue=aujourd'hui
 
 ## Installation
 
