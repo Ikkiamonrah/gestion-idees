@@ -1,5 +1,5 @@
-const CACHE = "gestion-taches-1.0.98";
-const NOTES = "Vue Gantt : chaque tâche affiche son titre et ses dates en clair au-dessus d'une barre pleine largeur, franchement colorée par son statut, sur une piste graduée en semaines.";
+const CACHE = "gestion-taches-1.0.99";
+const NOTES = "Robustesse : des données locales illisibles ne bloquent plus l'application (cliché mis à l'abri, avertissement affiché), les guillemets des titres ne brisent plus les attributs, les dates inexistantes sont écartées.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icons/icon.svg", "./icons/favicon.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
