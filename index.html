@@ -37,6 +37,10 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="4" height="14" rx="1"/></svg>
       <span>Kanban</span>
     </button>
+    <button data-vue="gantt">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 5h9M4 12h13M4 19h6"/></svg>
+      <span>Gantt</span>
+    </button>
     <button data-vue="archive">
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="3" rx="0.5"/><path d="M3.5 6v6.5h9V6"/><path d="M6.5 9h3"/></svg>
       <span>Archive</span>
@@ -109,6 +113,13 @@
       <section class="kanban" id="kanban"></section>
     </section>
 
+    <!-- Vue Gantt -->
+    <section id="vue-gantt" class="vue cachee">
+      <h2 class="titre-vue">Gantt</h2>
+      <p class="aide" id="gantt-aide">Tâches actives tracées de leur date de début (à défaut, leur date de saisie) jusqu'à leur échéance, graduées par semaine. Un appui sur une ligne ouvre sa modification.</p>
+      <section class="gantt" id="gantt"></section>
+    </section>
+
     <!-- Vue Ajouter -->
     <section id="vue-ajouter" class="vue cachee">
       <section class="carte carte-formulaire">
@@ -128,6 +139,7 @@
             <option value="urgente">Priorité urgente</option>
           </select>
           <input type="date" id="echeance" aria-label="Échéance de la tâche" title="Échéance" />
+          <input type="date" id="debut" aria-label="Début de la tâche (Gantt)" title="Début (à défaut, la date de saisie)" />
           <select id="recurrence" aria-label="Récurrence de la tâche" title="Récurrence">
             <option value="" selected>Sans récurrence</option>
             <option value="hebdo">Chaque semaine</option>
@@ -343,6 +355,10 @@
         <div>
           <label for="edit-echeance">Échéance</label>
           <input type="date" id="edit-echeance" title="Échéance" />
+        </div>
+        <div>
+          <label for="edit-debut">Début</label>
+          <input type="date" id="edit-debut" title="Début (à défaut, la date de saisie)" />
         </div>
         <div>
           <label for="edit-recurrence">Récurrence</label>
