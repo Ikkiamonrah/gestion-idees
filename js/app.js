@@ -70,7 +70,11 @@
    les listes de projets et de catégories) ; une date au bon format mais
    inexistante (2026-13-40, 2026-02-31) est refusée comme une date hors
    format. */
-var VERSION = "1.0.99";
+/* v1.0.100 : formulaire d'ajout, chaque date porte son libellé visible
+   (échéance, début du Gantt, récurrence, au standard de la fenêtre de
+   modification) et tous les champs hors le titre partagent la même
+   largeur dans la grille. */
+var VERSION = "1.0.100";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
