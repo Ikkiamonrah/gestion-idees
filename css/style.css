@@ -382,9 +382,20 @@ button:disabled { opacity: .5; }
 
 /* Grilles de saisie : mise en page propre à l'application, champs au standard
    (les marges du standard sont portées par l'espacement de la grille) */
-.grille-formulaire { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 10px; align-items: start; }
+/* v1.0.100 : largeur standardisée des champs du formulaire d'ajout — hors
+   le titre (2fr), chaque champ occupe une colonne égale (1fr), y compris
+   la priorité qui était auparavant laissée à son contenu (auto). */
+.grille-formulaire { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; gap: 10px; align-items: start; }
 .grille-formulaire .editeur { grid-column: 1 / -1; }
 .grille-formulaire > * { margin-bottom: 0; }
+/* v1.0.100 : dates et récurrence du formulaire d'ajout libellées comme
+   dans la fenêtre de modification (Échéance, Début (Gantt), Récurrence) :
+   chaque bloc s'aligne sous Auteur, Catégorie et Projet et garde la
+   largeur standard d'une colonne de la grille. */
+.grille-formulaire .bloc-champ input, .grille-formulaire .bloc-champ select { margin-bottom: 0; }
+.grille-formulaire .bloc-echeance { grid-column: 2; }
+.grille-formulaire .bloc-debut { grid-column: 3; }
+.grille-formulaire .bloc-recurrence { grid-column: 4; }
 /* v1.0.66 : zone de saisie des sous-tâches (une par ligne) dans le
    formulaire d'ajout, sur toute la largeur, au standard des champs ;
    le champ d'échéance (date) occupe une colonne de la grille. */
@@ -596,6 +607,10 @@ select.mini { font-size: 12.5px; padding: 8px 22px 8px 9px; margin: 0; width: au
 @media (max-width: 767px) {
   .grille-formulaire { grid-template-columns: 1fr 1fr; }
   .grille-formulaire .editeur { grid-column: 1 / -1; }
+  /* v1.0.100 : sur smartphone, les blocs libellés des dates et de la
+     récurrence reprennent le placement automatique deux par deux
+     (priorité puis échéance, début puis récurrence). */
+  .grille-formulaire .bloc-echeance, .grille-formulaire .bloc-debut, .grille-formulaire .bloc-recurrence { grid-column: auto; }
   #btn-ajouter { grid-column: 1 / -1; }
   .grille-ia { grid-template-columns: 1fr; }
   .barre-outils select { flex: 1 1 45%; }

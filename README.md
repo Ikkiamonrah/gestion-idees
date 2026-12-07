@@ -6,7 +6,7 @@ Application web progressive (PWA) de gestion des tâches : saisie, numérotation
 
 ## Fonctionnalités
 
-- Saisie d'une tâche : titre, description mise en forme, sous-tâches cochables, catégorie, projet, auteur, priorité, échéance facultative, début facultatif (date de départ du Gantt, à défaut la date de saisie), récurrence facultative (chaque semaine, toutes les deux semaines, chaque mois), pièces jointes (photos compactées et fichiers, cinq maximum)
+- Saisie d'une tâche : titre, description mise en forme, sous-tâches cochables, catégorie, projet, auteur, priorité, échéance facultative, début facultatif (date de départ du Gantt, à défaut la date de saisie), récurrence facultative (chaque semaine, toutes les deux semaines, chaque mois), pièces jointes (photos compactées et fichiers, cinq maximum) ; dates et récurrence libellées, champs de largeur standardisée hors le titre
 - Numérotation lisible et stable de chaque tâche (format AAAA-NNN, exemple 2026-001), attribuée une seule fois, incluse dans la recherche
 - Statuts : Nouvelle, En cours, Stand-by, En retard ; Terminée et Annulée archivent la tâche
 - Vue Kanban : colonnes par statut, fiches compactes, synthèse IA sous le titre, progression des sous-tâches, badge d'échéance, filtres rapides, déplacement d'une fiche par appui long et glissement
@@ -24,8 +24,8 @@ Application web progressive (PWA) de gestion des tâches : saisie, numérotation
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.100 : formulaire d'ajout clarifié : libellés visibles des dates et de la récurrence (Échéance, Début (Gantt), Récurrence, au standard de la fenêtre de modification) et largeur standardisée de tous les champs, hors celui du titre
 - 1.0.99 : correctifs de robustesse : des données locales illisibles ne bloquent plus l'application (cliché mis à l'abri, avertissement affiché, démonstrations en secours), entrées hors format écartées et identifiants manquants attribués, guillemets des titres, catégories, projets et pièces sécurisés dans les attributs HTML, dates au format valide mais inexistantes (2026-02-31) refusées
-- 1.0.98 : vue Gantt retravaillée pour la lisibilité : titre et dates en clair au-dessus d'une piste pleine largeur, barres aux couleurs franches des statuts, survol des lignes
 
 ## Installation
 

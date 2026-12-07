@@ -1,5 +1,5 @@
-const CACHE = "gestion-taches-1.0.99";
-const NOTES = "Robustesse : des données locales illisibles ne bloquent plus l'application (cliché mis à l'abri, avertissement affiché), les guillemets des titres ne brisent plus les attributs, les dates inexistantes sont écartées.";
+const CACHE = "gestion-taches-1.0.100";
+const NOTES = "Formulaire d'ajout : chaque date porte son libellé (échéance, début du Gantt, récurrence) et tous les champs hors le titre partagent la même largeur.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icons/icon.svg", "./icons/favicon.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

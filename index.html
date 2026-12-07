@@ -138,14 +138,23 @@
             <option value="haute">Priorité haute</option>
             <option value="urgente">Priorité urgente</option>
           </select>
-          <input type="date" id="echeance" aria-label="Échéance de la tâche" title="Échéance" />
-          <input type="date" id="debut" aria-label="Début de la tâche (Gantt)" title="Début (à défaut, la date de saisie)" />
-          <select id="recurrence" aria-label="Récurrence de la tâche" title="Récurrence">
-            <option value="" selected>Sans récurrence</option>
-            <option value="hebdo">Chaque semaine</option>
-            <option value="2sem">Toutes les deux semaines</option>
-            <option value="mensuel">Chaque mois</option>
-          </select>
+          <div class="bloc-champ bloc-echeance">
+            <label for="echeance">Échéance</label>
+            <input type="date" id="echeance" aria-label="Échéance de la tâche" title="Échéance" />
+          </div>
+          <div class="bloc-champ bloc-debut">
+            <label for="debut">Début (Gantt)</label>
+            <input type="date" id="debut" aria-label="Début de la tâche (Gantt)" title="Début (à défaut, la date de saisie)" />
+          </div>
+          <div class="bloc-champ bloc-recurrence">
+            <label for="recurrence">Récurrence</label>
+            <select id="recurrence" aria-label="Récurrence de la tâche" title="Récurrence">
+              <option value="" selected>Sans récurrence</option>
+              <option value="hebdo">Chaque semaine</option>
+              <option value="2sem">Toutes les deux semaines</option>
+              <option value="mensuel">Chaque mois</option>
+            </select>
+          </div>
           <div class="barre-format" id="barre-format" role="toolbar" aria-label="Mise en forme de la description">
             <button type="button" data-format="bold" title="Gras" aria-label="Gras"><b>G</b></button>
             <button type="button" data-format="italic" title="Italique" aria-label="Italique"><i>I</i></button>
