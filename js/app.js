@@ -84,7 +84,12 @@
    pastille de comptage par journée (zéro inclus, rouge pour un jour passé
    non soldé), journée choisie ouverte en détail avec ses tâches, actions
    de fiche en place et création directe à cette date. */
-var VERSION = "1.1.1";
+/* v1.1.2 : standardisation du thème par défaut avec la famille : sombre
+   au premier lancement (réglage par défaut « dark », racine CSS sombre,
+   flash clair supprimé), le choix Clair reste disponible aux réglages et
+   Système suit la préférence de l'appareil ; les réglages déjà
+   enregistrés sont conservés tels quels. */
+var VERSION = "1.1.2";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -161,7 +166,7 @@ var IDEES_DEMO = [
 ];
 
 var idees = [];
-var reglages = { theme: "system", iaProvider: "mistral", iaCle: "", derniereSauvegardeIdees: "" };
+var reglages = { theme: "dark", iaProvider: "mistral", iaCle: "", derniereSauvegardeIdees: "" };
 var vue = "idees";
 var filtreStatut = "tous";
 var tri = "recent";
