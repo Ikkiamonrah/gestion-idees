@@ -26,8 +26,8 @@ Application web progressive (PWA) de gestion des tâches : saisie, numérotation
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.1.2 : standardisation du thème par défaut : sombre au premier lancement comme les trois autres applications, le choix Clair reste aux réglages et Système suit la préférence de l'appareil, les réglages enregistrés sont conservés
 - 1.1.1 : vue Calendrier : grille mensuelle des échéances avec pastille de comptage par journée (zéro inclus, rouge pour un jour passé non soldé), jour actuel et journée choisie surlignés, détail du jour avec actions de fiche et ajout direct à cette date, raccourci ?vue=calendrier
-- 1.1.0 : passage à la série 1.1 : chaque nouvelle mise à jour incrémentera désormais le deuxième chiffre de la version
 
 ## Installation
 

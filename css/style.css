@@ -14,24 +14,15 @@
    archive, assistant IA, réglages) composés exclusivement à partir des primitives
    de Collection Vinyle. Écarts fonctionnels documentés en commentaire. ===== */
 
+/* v1.1.2 : standardisation du thème par défaut avec la famille : la racine
+   porte désormais le thème SOMBRE (premier lancement et peinture avant script
+   sans flash clair), le thème clair devient l'option html[data-theme="light"],
+   exactement comme dans les trois autres applications. */
+
 :root {
   font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-  color-scheme: light;
-  --accent: #8b5cf6; --accent2: #6366f1;
-  --card: rgba(20, 24, 38, 0.045); --line: rgba(20, 24, 38, 0.14);
-  --bg: #f2f3f8; --fg: #1b1e27;
-  --muted: #5b6373; --muted2: #6a7183; --accenttx: #6d28d9;
-  --btnsec: rgba(20, 24, 38, 0.06); --btnsectx: #3b4152;
-  --panel: #ffffff; --input: rgba(20, 24, 38, 0.05);
-  --headbg: rgba(242, 243, 248, 0.8); --navbg: rgba(242, 243, 248, 0.92);
-  --overlay: rgba(28, 30, 40, 0.35); --glow1: rgba(139, 92, 246, 0.10); --glow2: rgba(99, 102, 241, 0.07);
-  --grad1: #7c3aed; --grad2: #4f46e5; --mod: #7c3aed; --del: #dc2626; --def1: #c2410c;
-  --phbg: #e4e6ee; --phic: #aab1c2; --toast: #ffffff;
-  --ok: #15803d; /* statut Acceptée : hors référentiel Collection Vinyle */
-}
-
-html[data-theme="dark"] {
   color-scheme: dark;
+  --accent: #8b5cf6; --accent2: #6366f1;
   --card: rgba(255, 255, 255, 0.045); --line: rgba(255, 255, 255, 0.09);
   --bg: #0b0d14; --fg: #eceef4;
   --muted: #8b93a7; --muted2: #7d8499; --accenttx: #c4b5fd;
@@ -42,6 +33,20 @@ html[data-theme="dark"] {
   --grad1: #c4b5fd; --grad2: #a5b4fc; --mod: #a78bfa; --del: #f87171; --def1: #fdba74;
   --phbg: #141826; --phic: #3a3f55; --toast: #1d2232;
   --ok: #4ade80;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --card: rgba(20, 24, 38, 0.045); --line: rgba(20, 24, 38, 0.14);
+  --bg: #f2f3f8; --fg: #1b1e27;
+  --muted: #5b6373; --muted2: #6a7183; --accenttx: #6d28d9;
+  --btnsec: rgba(20, 24, 38, 0.06); --btnsectx: #3b4152;
+  --panel: #ffffff; --input: rgba(20, 24, 38, 0.05);
+  --headbg: rgba(242, 243, 248, 0.8); --navbg: rgba(242, 243, 248, 0.92);
+  --overlay: rgba(28, 30, 40, 0.35); --glow1: rgba(139, 92, 246, 0.10); --glow2: rgba(99, 102, 241, 0.07);
+  --grad1: #7c3aed; --grad2: #4f46e5; --mod: #7c3aed; --del: #dc2626; --def1: #c2410c;
+  --phbg: #e4e6ee; --phic: #aab1c2; --toast: #ffffff;
+  --ok: #15803d; /* statut Acceptée : hors référentiel Collection Vinyle */
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }

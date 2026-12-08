@@ -1,5 +1,5 @@
-const CACHE = "gestion-taches-1.1.1";
-const NOTES = "Vue Calendrier : les échéances du mois se lisent d'un coup d'œil, chaque journée porte sa pastille et ouvre ses tâches, avec création directe à cette date.";
+const CACHE = "gestion-taches-1.1.2";
+const NOTES = "Thème : sombre par défaut au premier lancement, comme les trois autres applications ; le choix Clair reste aux réglages et Système suit la préférence de l'appareil.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icons/icon.svg", "./icons/favicon.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
