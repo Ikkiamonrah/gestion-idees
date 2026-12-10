@@ -1,6 +1,6 @@
-const CACHE = "gestion-taches-1.1.2";
-const NOTES = "Thème : sombre par défaut au premier lancement, comme les trois autres applications ; le choix Clair reste aux réglages et Système suit la préférence de l'appareil.";
-const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icons/icon.svg", "./icons/favicon.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
+const CACHE = "gestion-taches-1.1.3";
+const NOTES = "Icônes : l'ampoule blanche passe sur le fond radial sombre plein cadre au gabarit de la famille, le dossier icons/ est retiré, les icônes vivent à la racine et sont régénérées par GitHub Actions.";
+const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
 self.addEventListener("install", e => {

@@ -26,8 +26,8 @@ Application web progressive (PWA) de gestion des tâches : saisie, numérotation
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.1.3 : icônes au gabarit de la famille : ampoule blanche sur fond radial sombre plein cadre, dossier icons/ retiré, icônes régénérées à la racine par GitHub Actions
 - 1.1.2 : standardisation du thème par défaut : sombre au premier lancement comme les trois autres applications, le choix Clair reste aux réglages et Système suit la préférence de l'appareil, les réglages enregistrés sont conservés
-- 1.1.1 : vue Calendrier : grille mensuelle des échéances avec pastille de comptage par journée (zéro inclus, rouge pour un jour passé non soldé), jour actuel et journée choisie surlignés, détail du jour avec actions de fiche et ajout direct à cette date, raccourci ?vue=calendrier
 
 ## Installation
 
@@ -48,7 +48,8 @@ Seules les deux dernières mises à jour sont conservées ici pour simplifier la
 - `js/app.js` : logique de l'application
 - `sw.js` : service worker assurant le cache et le fonctionnement hors connexion
 - `manifest.webmanifest` : manifeste PWA (installation mobile)
-- `icons/` : icônes vectorielle et PNG de l'application
+- `icon.svg`, `icon-192.png`, `icon-512.png` : icônes de l'application
+- `scripts/icones.js` et `.github/workflows/icones.yml` : génération et publication automatiques des icônes PNG
 - `tools/` : scripts utilitaires du dépôt
 - `.github/workflows/` : déploiement automatique sur GitHub Pages
 
