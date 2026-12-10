@@ -89,7 +89,11 @@
    flash clair supprimé), le choix Clair reste disponible aux réglages et
    Système suit la préférence de l'appareil ; les réglages déjà
    enregistrés sont conservés tels quels. */
-var VERSION = "1.1.2";
+/* v1.1.3 : icônes au gabarit de la famille : ampoule blanche sur fond
+   radial sombre plein cadre (standard Collection Vinyles), dossier
+   icons/ retiré, icônes vectorielle et PNG régénérées à la racine du
+   dépôt par GitHub Actions. */
+var VERSION = "1.1.3";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
