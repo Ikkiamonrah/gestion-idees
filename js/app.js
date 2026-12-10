@@ -93,7 +93,11 @@
    radial sombre plein cadre (standard Collection Vinyles), dossier
    icons/ retiré, icônes vectorielle et PNG régénérées à la racine du
    dépôt par GitHub Actions. */
-var VERSION = "1.1.3";
+/* v1.1.4 : icônes : la trame couleur de la famille s'applique au
+   symbole : le globe de l'ampoule prend le dégradé d'accent violet
+   (#a78bfa → #6d5ae0, standard Collection Vinyles), cône et culot
+   blancs conservés ; les icônes PNG sont régénérées par le workflow. */
+var VERSION = "1.1.4";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
