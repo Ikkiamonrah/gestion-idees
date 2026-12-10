@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /* Gestion des tâches — génération des icônes PNG de l'application.
    Rasterise le dessin d'icon.svg (fond radial sombre au gabarit de la
-   famille, ampoule blanche à vis du culot) en icon-192.png et
+   famille, ampoule au globe coloré du dégradé d'accent, cône et culot
+   blancs) en icon-192.png et
    icon-512.png, sans aucune dépendance : Node seul (module zlib).
    Exécuté par GitHub Actions (.github/workflows/icones.yml) pour que le
    dépôt contienne les icônes requises par le manifeste (installation en
@@ -126,13 +127,33 @@ function dansFilet(x, y) {
 
 /* ---------- Scène (calques composés de l'arrière vers l'avant) ---------- */
 
+const ACCENT1 = [167, 139, 250];  /* #a78bfa : dégradé d'accent de la famille */
+const ACCENT2 = [109, 90, 224];   /* #6d5ae0 */
+const GLOBE_BBOX = [
+  GLOBE.cx - GLOBE.r, GLOBE.cy - GLOBE.r,
+  GLOBE.cx + GLOBE.r, GLOBE.cy + GLOBE.r,
+];
+
+function accent(x, y) {
+  /* Dégradé linéaire d'accent du gabarit (diagonale de la boîte, cf. #lbl d'icon.svg). */
+  const t = Math.min(1, Math.max(0,
+    ((x - GLOBE_BBOX[0]) / (GLOBE_BBOX[2] - GLOBE_BBOX[0]) +
+     (y - GLOBE_BBOX[1]) / (GLOBE_BBOX[3] - GLOBE_BBOX[1])) / 2));
+  return [
+    ACCENT1[0] + (ACCENT2[0] - ACCENT1[0]) * t,
+    ACCENT1[1] + (ACCENT2[1] - ACCENT1[1]) * t,
+    ACCENT1[2] + (ACCENT2[2] - ACCENT1[2]) * t,
+  ];
+}
+
 function couleur(x, y) {
   if (dansRect(x, y) > 0) return [0, 0, 0, 0];
+  const dansGlobe = Math.hypot(x - GLOBE.cx, y - GLOBE.cy) <= GLOBE.r;
   const ampoule =
-    (Math.hypot(x - GLOBE.cx, y - GLOBE.cy) <= GLOBE.r) ||
+    dansGlobe ||
     dansPolygone(x, y, CONE) ||
     (sdCulot(x, y) <= 0);
-  if (ampoule && !dansFilet(x, y)) return [255, 255, 255, 255];
+  if (ampoule && !dansFilet(x, y)) return dansGlobe ? [...accent(x, y), 255] : [255, 255, 255, 255];
   return [...fond(x, y), 255];
 }
 

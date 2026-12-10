@@ -1,5 +1,5 @@
-const CACHE = "gestion-taches-1.1.3";
-const NOTES = "Icônes : l'ampoule blanche passe sur le fond radial sombre plein cadre au gabarit de la famille, le dossier icons/ est retiré, les icônes vivent à la racine et sont régénérées par GitHub Actions.";
+const CACHE = "gestion-taches-1.1.4";
+const NOTES = "Icônes : la trame couleur de la famille s'applique au symbole, le globe de l'ampoule prend le dégradé d'accent violet du gabarit, cône et culot blancs conservés ; les icônes PNG sont régénérées.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

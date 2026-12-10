@@ -26,8 +26,8 @@ Application web progressive (PWA) de gestion des tâches : saisie, numérotation
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.1.4 : icônes : le globe de l'ampoule prend le dégradé d'accent violet de la trame couleur de la famille, le reste du symbole reste blanc
 - 1.1.3 : icônes au gabarit de la famille : ampoule blanche sur fond radial sombre plein cadre, dossier icons/ retiré, icônes régénérées à la racine par GitHub Actions
-- 1.1.2 : standardisation du thème par défaut : sombre au premier lancement comme les trois autres applications, le choix Clair reste aux réglages et Système suit la préférence de l'appareil, les réglages enregistrés sont conservés
 
 ## Installation
 

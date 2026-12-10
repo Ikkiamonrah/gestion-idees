@@ -4,6 +4,10 @@
       <stop offset="0" stop-color="#232941"/>
       <stop offset="1" stop-color="#0b0d14"/>
     </radialGradient>
+    <linearGradient id="lbl" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a78bfa"/>
+      <stop offset="1" stop-color="#6d5ae0"/>
+    </linearGradient>
     <mask id="filets">
       <rect width="64" height="64" fill="#fff"/>
       <rect x="22.5" y="53.375" width="19" height="1" fill="#000"/>
@@ -12,7 +16,7 @@
   </defs>
   <rect width="64" height="64" rx="14" fill="url(#bg)"/>
   <g fill="#fff" mask="url(#filets)" transform="matrix(.93 0 0 .93 2.24 2.24)">
-    <circle cx="32" cy="28.125" r="16.25"/>
+    <circle cx="32" cy="28.125" r="16.25" fill="url(#lbl)"/>
     <path d="M21.925 39.875h20.15l-3.25 11.5H25.175z"/>
     <rect x="24.75" y="50.875" width="14.5" height="7.25" rx="1.25"/>
   </g>
