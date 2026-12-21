@@ -100,7 +100,8 @@
 /* v1.1.6 : rail latéral aligné sur Notion et Planning Famille en mode paysage sur PC. */
 /* v1.1.7 : bloc KPI responsive aligné sur Notion dans Tâches et Statistiques. */
 /* v1.1.8 : pleine largeur de toutes les vues alignée sur Notion. */
-var VERSION = "1.1.8";
+/* v1.1.9 : tuiles alignées sur les couleurs finales de Notion. */
+var VERSION = "1.1.9";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
