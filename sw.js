@@ -1,5 +1,5 @@
-const CACHE = "gestion-taches-1.1.6";
-const NOTES = "Interface : barre supérieure avec recherche globale et thème rapide, rail latéral aligné sur Notion et Planning Famille et cartes modernisées.";
+const CACHE = "gestion-taches-1.1.7";
+const NOTES = "Interface : bloc KPI responsive et largeurs de page alignés sur Notion dans Tâches et Statistiques, avec filtres conservés.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
