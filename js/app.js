@@ -98,7 +98,8 @@
    (#a78bfa → #6d5ae0, standard Collection Vinyles), cône et culot
    blancs conservés ; les icônes PNG sont régénérées par le workflow. */
 /* v1.1.6 : rail latéral aligné sur Notion et Planning Famille en mode paysage sur PC. */
-var VERSION = "1.1.6";
+/* v1.1.7 : bloc KPI responsive aligné sur Notion dans Tâches et Statistiques. */
+var VERSION = "1.1.7";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -973,33 +974,42 @@ function changerVue(nouvelle) {
 
 /* ---------- Vue Tâches ---------- */
 
+
+/* KPI commun : les quatre icônes et les quatre teintes reprennent Notion. */
+var KPI_COLORS = ["#8b5cf6", "#fb7185", "#fbbf24", "#34d399"];
+var KPI_ICONS = [
+  '<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+  '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  '<path d="M12 22c4 0 7-2.8 7-6.5 0-3-2-5.5-4.5-7.5.2 2-1 3.5-2.5 4.5.5-3.5-1.5-6.5-4-8 .5 4-3 6.5-3 11C5 19.2 8 22 12 22Z"/>',
+  '<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>'
+];
+function kpiGrid(cards) {
+  return cards.map(function (c, i) {
+    var n = i % 4;
+    return '<div class="kpi-modern" data-kpi="' + n + '" style="--kpi-color:' + KPI_COLORS[n] + '">' +
+      '<div class="kpi-top-modern"><span class="kpi-icon-modern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + KPI_ICONS[n] + '</svg></span></div>' +
+      '<b>' + c[0] + '</b><span class="kpi-label-modern">' + c[1] + '</span></div>';
+  }).join("");
+}
+
 function rendreStatsMini() {
-  var html = "";
-  /* v1.1.1 : comptage en un seul passage sur les tâches (le compteur
-     global relevisait la liste une fois par statut affiché). */
-  var compteMini = { tous: 0 };
-  for (var t = 0; t < idees.length; t++) {
-    if (!idees[t].archivee) {
-      compteMini.tous++;
-      compteMini[idees[t].statut] = (compteMini[idees[t].statut] || 0) + 1;
-    }
-  }
-  html += '<div class="stat' + (filtreStatut === "tous" ? " act" : "") + '" data-statut="tous"><div class="nombre">' + compteMini.tous + '</div><div class="libelle">Toutes</div></div>';
-  for (var i = 0; i < STATUTS.length; i++) {
-    var s = STATUTS[i];
-    /* v1.0.53 : Annulée vit dans l'archive, comme Soldée : les deux
-       statuts n'ont plus de compteur d'idées actives. */
-    if (s.id === "soldee" || s.id === "acceptee") continue;
-    html += '<div class="stat' + (filtreStatut === s.id ? " act" : "") + '" data-statut="' + s.id + '"><div class="nombre">' + (compteMini[s.id] || 0) + '</div><div class="libelle">' + s.label + '</div></div>';
-  }
-  $("stats-mini").innerHTML = html;
-  var cartes = $("stats-mini").querySelectorAll(".stat");
-  for (var k = 0; k < cartes.length; k++) {
-    cartes[k].addEventListener("click", function () {
-      filtreStatut = this.getAttribute("data-statut");
-      rendre();
-    });
-  }
+  var actives = idees.filter(function (i) { return !i.archivee; });
+  var auj = aujourdhui();
+  var retards = actives.filter(function (i) {
+    return i.statut === "retard" || (echeanceValide(i.echeance) && i.echeance < auj);
+  });
+  var priorities = actives.filter(function (i) { return i.priorite === "urgente" || i.priorite === "haute"; });
+  var soldees = idees.filter(function (i) { return i.archivee && i.statut === "soldee"; }).length;
+  var taux = actives.length + soldees > 0 ? Math.round(soldees / (actives.length + soldees) * 100) : 0;
+  $("stats-mini").innerHTML = kpiGrid([
+    [actives.length, "Actions ouvertes"],
+    [retards.length, "En retard"],
+    [priorities.length, "Priorités"],
+    [taux + " %", "Taux de réalisation"]
+  ]);
+  var cartes = $("stats-mini").querySelectorAll(".kpi-modern");
+  if (cartes[0]) cartes[0].addEventListener("click", function () { filtreStatut = "tous"; rendre(); });
+  if (cartes[1]) cartes[1].addEventListener("click", function () { filtreStatut = "retard"; rendre(); });
 }
 
 function rendreFiltres() {
@@ -1893,16 +1903,15 @@ function rendreStatistiques() {
   var total = idees.length;
   var actives = idees.filter(function (i) { return !i.archivee; });
   var archivees = total - actives.length;
-  /* v1.0.92 : les trois compteurs (total, actives, archivées) sont
-     compactés en une seule tuile sur une ligne, aux libellés explicites ;
-     l'accord suit le nombre (singulier uniquement pour 1). */
-  var accord = function (n, mot) { return mot + (n === 1 ? "" : "s"); };
-  $("stat-cartes").innerHTML =
-    '<div class="carte stat" style="cursor:default"><div>' +
-    '<span class="nombre">' + total + '</span> <span class="libelle">' + accord(total, "tâche") + ' au total :</span>' +
-    ' <span class="nombre">' + actives.length + '</span> <span class="libelle">' + accord(actives.length, "active") + ',</span>' +
-    ' <span class="nombre">' + archivees + '</span> <span class="libelle">' + accord(archivees, "archivée") + '</span>' +
-    '</div></div>';
+  /* v1.1.7 : quatre indicateurs homogènes à ceux de la vue Tâches. */
+  var soldeesStats = idees.filter(function (i) { return i.statut === "soldee"; }).length;
+  var tauxStats = actives.length + soldeesStats > 0 ? Math.round(soldeesStats / (actives.length + soldeesStats) * 100) : 0;
+  $("stat-cartes").innerHTML = kpiGrid([
+    [total, "Tâches au total"],
+    [actives.length, "Actions ouvertes"],
+    [archivees, "Archivées"],
+    [tauxStats + " %", "Taux de réalisation"]
+  ]);
 
   /* Suivi des actions : en cours vs archivées, avec parts en pourcentage. */
   var pctEnCours = total > 0 ? Math.round(actives.length / total * 100) : 0;
