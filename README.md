@@ -20,15 +20,15 @@ Application web progressive (PWA) de gestion des tâches : saisie, numérotation
 - Statistiques : total des tâches, actives et archivées réunis en une seule ligne explicite, suivi des actions, répartitions par statut, priorité et catégorie, top 5 des projets, tendance mensuelle sur six mois
 - Assistant IA (Mistral AI ou Google Gemini) : reformulation, plan d'action, catégorisation, analyse, indicateurs, risques, synthèse enregistrée sur la tâche et affichée sur le Kanban, récapitulatif hebdomadaire
 - Réglages : thème, fournisseur et clé IA, rappels, export et import JSON, export CSV et Excel, import CSV, synchronisation GitHub, réinitialisation
-- Interface : barre supérieure avec recherche globale des tâches et sélecteur rapide de thème, navigation latérale élargie sur grand écran et cartes modernisées
+- Interface : barre supérieure avec recherche globale des tâches et sélecteur rapide de thème, rail latéral aligné sur Notion et Planning Famille à partir de 761 px et cartes modernisées
 - Application installable, fonctionne hors connexion, interface adaptative smartphone, tablette et ordinateur, notifications et confirmations internes, carte de mise à jour avec bouton Recharger, fermeture des fenêtres par la touche Échap
 
 ## Historique des mises à jour
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.1.6 : barre latérale alignée sur Notion et Planning Famille en mode paysage sur PC : rail de 76 px à partir de 761 px, boutons de 48 px, icônes de 20 px et libellés masqués
 - 1.1.5 : interface alignée sur la maquette Notion : recherche globale, thème rapide, navigation latérale élargie et cartes modernisées
-- 1.1.4 : icônes : le globe de l'ampoule prend le dégradé d'accent violet de la trame couleur de la famille, le reste du symbole reste blanc
 
 ## Installation
 

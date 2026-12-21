@@ -1,5 +1,5 @@
-const CACHE = "gestion-taches-1.1.5";
-const NOTES = "Interface : barre supérieure avec recherche globale et thème rapide, navigation latérale élargie et cartes modernisées sur grand écran.";
+const CACHE = "gestion-taches-1.1.6";
+const NOTES = "Interface : barre supérieure avec recherche globale et thème rapide, rail latéral aligné sur Notion et Planning Famille et cartes modernisées.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
