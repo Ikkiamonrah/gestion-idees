@@ -97,7 +97,7 @@
    symbole : le globe de l'ampoule prend le dégradé d'accent violet
    (#a78bfa → #6d5ae0, standard Collection Vinyles), cône et culot
    blancs conservés ; les icônes PNG sont régénérées par le workflow. */
-var VERSION = "1.1.4";
+var VERSION = "1.1.5";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
@@ -927,6 +927,12 @@ function appliquerTheme() {
   else document.documentElement.setAttribute("data-theme", "light");
   var mt = document.querySelector ? document.querySelector('meta[name="theme-color"]') : null;
   if (mt) mt.setAttribute("content", sombre ? "#0b0d14" : "#f2f3f8");
+  var rapid = $("btn-theme-rapid");
+  if (rapid) {
+    var label = sombre ? "Activer le thème clair" : "Activer le thème sombre";
+    rapid.title = label;
+    rapid.setAttribute("aria-label", label);
+  }
   if (ecouteurSysteme) ecouteurSysteme.removeEventListener("change", surChangementSysteme);
   ecouteurSysteme = null;
   if (reglages.theme === "system") {
@@ -3062,7 +3068,40 @@ function brancherEvenements() {
   brancherZonePieces("liste-pieces", piecesNouvelles, "pieces-message");
   brancherZonePieces("edit-liste-pieces", piecesEnEdition, "edit-pieces-message");
   $("titre").addEventListener("keydown", function (e) { if (e.key === "Enter") ajouterIdee(); });
-  $("recherche").addEventListener("input", function (e) { recherche = e.target.value; rendreListe(); });
+  $("recherche").addEventListener("input", function (e) {
+    recherche = e.target.value;
+    var global = $("global-search");
+    if (global) global.value = recherche;
+    rendreListe();
+  });
+  /* v1.1.5 : recherche globale synchronisée avec la vue Tâches. */
+  $("global-search").addEventListener("input", function (e) {
+    recherche = e.target.value;
+    var local = $("recherche");
+    if (local) local.value = recherche;
+    if (vue !== "idees") changerVue("idees");
+    rendreListe();
+  });
+  $("global-search").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      if (vue !== "idees") changerVue("idees");
+      rendreListe();
+    } else if (e.key === "Escape") {
+      e.target.value = "";
+      recherche = "";
+      var local = $("recherche");
+      if (local) local.value = "";
+      rendreListe();
+      e.target.blur();
+    }
+  });
+  $("btn-theme-rapid").addEventListener("click", function () {
+    var clair = document.documentElement.getAttribute("data-theme") === "light";
+    reglages.theme = clair ? "dark" : "light";
+    sauvegarderReglages();
+    appliquerTheme();
+  });
   $("tri").addEventListener("change", function (e) { tri = e.target.value; rendreListe(); });
   $("filtre-categorie").addEventListener("change", rendreListe);
   $("filtre-priorite").addEventListener("change", rendreListe);
