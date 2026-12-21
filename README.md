@@ -27,8 +27,8 @@ Application web progressive (PWA) de gestion des tâches : saisie, numérotation
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.1.9 : tuiles alignées sur les couleurs finales de Notion
 - 1.1.8 : pleine largeur de toutes les vues alignée sur Notion, sans plafond de 1500 px
-- 1.1.7 : bloc KPI responsive et largeurs de page alignés sur Notion dans Tâches et Statistiques
 
 ## Installation
 

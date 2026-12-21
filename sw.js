@@ -1,5 +1,5 @@
-const CACHE = "gestion-taches-1.1.8";
-const NOTES = "Interface : pleine largeur de toutes les vues alignée sur Notion, KPI et filtres conservés.";
+const CACHE = "gestion-taches-1.1.9";
+const NOTES = "Interface : tuiles alignées sur les couleurs de Notion, pleine largeur, KPI et filtres conservés.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
