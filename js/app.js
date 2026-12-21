@@ -97,7 +97,8 @@
    symbole : le globe de l'ampoule prend le dégradé d'accent violet
    (#a78bfa → #6d5ae0, standard Collection Vinyles), cône et culot
    blancs conservés ; les icônes PNG sont régénérées par le workflow. */
-var VERSION = "1.1.5";
+/* v1.1.6 : rail latéral aligné sur Notion et Planning Famille en mode paysage sur PC. */
+var VERSION = "1.1.6";
 var CLE_DONNEES = "gestion-idees-v2";
 var CLE_ANCIENNE = "gestion-idees-v1";
 var CLE_REGLAGES = "gestion-idees-reglages";
